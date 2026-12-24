@@ -243,8 +243,7 @@ const cellAt = e => {
   const r = canvas.getBoundingClientRect(), clamp = (v, n) => Math.max(0, Math.min(n - 1, Math.floor(v)));
   return [clamp((e.clientX - r.left) / r.width * COLS, COLS), clamp((e.clientY - r.top) / r.height * ROWS, ROWS)];
 };
-let lastCell = '', pointer = 'mouse';
-addEventListener('pointerdown', e => { pointer = e.pointerType; }, true);
+let lastCell = '';
 function hover(e) {
   const [x, y] = cellAt(e);
   if (x + ',' + y !== lastCell) { lastCell = x + ',' + y; push(EV.MOVE, x, y, e.shiftKey, e.ctrlKey); }
@@ -260,10 +259,19 @@ canvas.addEventListener('pointerup', e => {
   if (e.pointerType === 'touch' || e.button === 1) return;
   push(e.button === 2 ? EV.RIGHT_UP : EV.UP, ...cellAt(e), e.shiftKey, e.ctrlKey);
 });
-// A finger that scrolls the map must not also walk there, so touch acts on click, which scrolling cancels.
-canvas.addEventListener('click', e => {
-  if ((e.pointerType || pointer) !== 'touch') return;     // older Safari clicks do not say what made them
-  const at = cellAt(e);
+// Taps are recognised here rather than left to the browser's own click event, which iPhones label differently.
+// A finger that moves or is taken over by scrolling or zooming is not a tap.
+let touch = null;
+canvas.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') return;
+  touch = touch || !e.isPrimary ? null : { id: e.pointerId, x: e.clientX, y: e.clientY, at: cellAt(e) };
+});
+canvas.addEventListener('pointercancel', () => { touch = null; });
+canvas.addEventListener('pointerup', e => {
+  if (!touch || e.pointerId !== touch.id) return;
+  const { x, y, at } = touch;
+  touch = null;
+  if (Math.hypot(e.clientX - x, e.clientY - y) > 14) return;
   push(EV.DOWN, ...at); push(EV.UP, ...at);
 });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
