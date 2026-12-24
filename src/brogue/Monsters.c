@@ -22,6 +22,7 @@
  */
 
 #include "Rogue.h"
+#include "Lethe.h"
 #include "GlobalsBase.h"
 #include "Globals.h"
 
@@ -285,7 +286,7 @@ void monsterName(char *buf, const creature *monst, boolean includeArticle) {
 
             return;
         }
-        sprintf(buf, "%s%s", (includeArticle ? (monst->creatureState == MONSTER_ALLY ? "your " : "the ") : ""),
+        sprintf(buf, "%s%s", (includeArticle && !monst->given[0] ? (monst->creatureState == MONSTER_ALLY ? "your " : "the ") : ""),
                 monst->info.monsterName);
         //monsterText[monst->info.monsterID].name);
         return;
@@ -579,6 +580,12 @@ creature *cloneMonster(creature *monst, boolean announce, boolean placeClone) {
 
     newMonst->carriedMonster = NULL; // Temporarily remove anything it's carrying.
 
+    if (monst->given[0]) {      // the same shape, but not the same person
+        strcpy(newMonst->info.monsterName, monst->kindName);
+        newMonst->given[0] = '\0';
+        newMonst->trait = newMonst->deeds = newMonst->growth = 0;
+        newMonst->traitSeen = false;
+    }
     initializeGender(newMonst);
     newMonst->bookkeepingFlags &= ~(MB_LEADER | MB_CAPTIVE | MB_WEAPON_AUTO_ID);
     newMonst->bookkeepingFlags |= MB_FOLLOWER;
@@ -2992,6 +2999,8 @@ static boolean allyFlees(creature *ally, creature *closestEnemy) {
     if (!closestEnemy) {
         return false; // No one to flee from.
     }
+    const short mind = letheAllyFlees(ally, closestEnemy);
+    if (mind >= 0) return mind;
 
     if (ally->info.maxHP <= 1 || (ally->status[STATUS_LIFESPAN_REMAINING]) > 0) { // Spectral blades and timed allies should never flee.
         return false;
@@ -3096,6 +3105,9 @@ static void moveAlly(creature *monst) {
         }
     }
 
+    closestMonster = letheAllyTarget(monst, closestMonster, &shortestDistance);
+    letheAllyLooks(monst);
+
     // Weak allies in the presence of enemies seek safety;
     if (allyFlees(monst, closestMonster)) {
         if (monsterHasBoltEffect(monst, BE_BLINKING)
@@ -3149,6 +3161,8 @@ static void moveAlly(creature *monst) {
             leashLength++; // If the ally is adjacent to a monster at the end of its leash, it shouldn't be prevented from attacking.
         }
     }
+
+    leashLength = letheAllyLeash(monst, closestMonster, leashLength);
 
     if (closestMonster
         && (distanceBetween((pos){x, y}, player.loc) < leashLength || (monst->bookkeepingFlags & MB_DOES_NOT_TRACK_LEADER))
@@ -4528,6 +4542,14 @@ void monsterDetails(char buf[], const creature *monst) {
         // If the monster is not a beached whale, print the ordinary flavor text.
         sprintf(newText, "     %s\n     ", monsterText[monst->info.monsterID].flavorText);
         strcat(buf, newText);
+    }
+
+    letheCreatureStory(newText, monst);
+    if (newText[0]) {
+        encodeMessageColor(buf, strlen(buf), &tellingColor);
+        strcat(buf, newText);
+        strcat(buf, "\n     ");
+        encodeMessageColor(buf, strlen(buf), &white);
     }
 
     if (monst->mutationIndex >= 0) {

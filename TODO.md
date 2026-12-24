@@ -52,10 +52,14 @@ The map keeps its current look. The detail goes into the sidebar.
 - [x] Title music, made in the game out of four old-machine voices. Starts at the first touch, because browsers insist.
 - [x] Checked by machine: thousands of generated levels, every room complete and reachable, and nothing else shut in behind it.
 
-## Round 6: the dungeon remembers
-- [ ] Event memory and the death chronicle.
-- [ ] Grudges: named monsters who survive, take your things and wear them.
-- [ ] Items that carry their history.
-- [ ] Companions: a name, a line of past and exactly one trait, which only bends what allies already do. They grow by deeds, with a cap, and get a line in the chronicle when they die. No requests, loot shares or moral objections.
+## Round 6, v0.10: the dungeon remembers (done)
+- [x] Event memory, and a last page that tells the run: first the one line you would read aloud at dinner, then what it leaves out. Kept in Past lives.
+- [x] Grudges: someone you left alive (or who robbed you) gets a name, helps itself to armor or a weapon you left behind, and finds you one to three levels down. One at a time, five at most in a run.
+- [x] Weapons, armor, rings, staffs, wands and charms carry their past: where you found them, what they have killed or turned aside, who stole them, what you paid.
+- [x] Companions: a name, a line of past and exactly one trait (coward, vengeful, loyal, hungry for glory, quiet, curious), hinted at in what the prisoner says and named once you have seen it. They grow by deeds, three steps at most. No requests, loot shares or moral objections.
+- [x] Checked by machine: long random games compared turn by turn with their own replays, so that a saved run always comes back as it was.
+
+## Still open
+- [ ] The first few legendaries (from round 4). Agree on them with Arthur first.
 
 Ideas that are not decided yet live in [IDEAS.md](IDEAS.md). They move here only when Arthur says so.

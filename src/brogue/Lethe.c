@@ -12,9 +12,11 @@
 #include "Lethe.h"
 
 letheState lethe;
+const color tellingColor = {64, 72, 100, 0, 0, 0, 0, false};
 char uiChoices[3][40];
 #ifdef LETHE_TEST
 short lethe_force = 0;       // the test page can ask for a room
+boolean lethe_trace = false;
 #endif
 
 #define HERE (&lethe.levels[rogue.depthLevel])
@@ -325,16 +327,32 @@ void letheStashChest(void) {
 // Someone is gone for good. Forget them, or a stranger who happens to be put in the same place in memory would be taken for them.
 void letheGone(const creature *monst) {
     for (short i = 0; i < 50; i++) if (lethe.levels[i].owner == monst) lethe.levels[i].owner = NULL;
+    if (lethe.grudge == monst) lethe.grudge = NULL;
 }
 
 void letheLevelReady(void) {
     letheLevel *here = HERE;
+    for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {
+        creature *monst = nextCreature(&it);
+        if (monst->bookkeepingFlags & MB_CAPTIVE) letheChristen(monst);
+    }
+    letheArrived();
+#ifdef LETHE_TEST
+    if (lethe_force == 60) {            // a level that is all known, with a prisoner by the stairs
+        for (short i = 0; i < DCOLS; i++) for (short j = 0; j < DROWS; j++) if (!cellHasTerrainFlag((pos){ i, j }, T_OBSTRUCTS_PASSABILITY) || cellHasTMFlag((pos){ i, j }, TM_CONNECTS_LEVEL)) pmap[i][j].flags |= MAGIC_MAPPED;
+        pmapAt(rogue.downLoc)->flags |= DISCOVERED;
+        pos p;
+        getQualifyingLocNear(&p, player.loc, true, 0, T_PATHING_BLOCKER, HAS_PLAYER | HAS_MONSTER | HAS_STAIRS | HAS_ITEM, false, false);
+        creature *m = spawnHorde(0, p, 0, (HORDE_MACHINE_KENNEL | HORDE_LEADER_CAPTIVE));
+        if (m) letheChristen(m);
+    }
+#endif
     here->owner = NULL;
     if (!here->chest.x || here->secret == CHEST_MIMIC || !rand_percent(30)) return;
     short count = 0;
     for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {
         creature *monst = nextCreature(&it);
-        if ((monst->info.flags & (MONST_MALE | MONST_FEMALE)) && !(monst->bookkeepingFlags & (MB_CAPTIVE | MB_FOLLOWER | MB_IS_DORMANT))
+        if (lethePerson(monst) && !(monst->bookkeepingFlags & (MB_CAPTIVE | MB_FOLLOWER | MB_IS_DORMANT))
             && !(monst->info.flags & (MONST_RESTRICTED_TO_LIQUID | MONST_IMMOBILE | MONST_INANIMATE))
             && !(pmapAt(monst->loc)->flags & IS_IN_MACHINE) && rand_range(0, count++) == 0) here->owner = monst;
     }
@@ -378,6 +396,10 @@ static void sendHunters(void) {     // something that was not here hears of you
 
 static void openChest(boolean smashed) {
     letheLevel *here = HERE;
+#ifdef LETHE_TEST
+    extern boolean lethe_trace;
+    if (lethe_trace) printf("T chest smashed%i secret%i known%i owner%i halluc%i\n", smashed, here->secret, here->secretKnown, here->owner != NULL, player.status[STATUS_HALLUCINATING]);
+#endif
     const pos chest = here->chest;
     char buf[COLS * 3], name[COLS * 3];
 
@@ -398,6 +420,7 @@ static void openChest(boolean smashed) {
         pmapAt(chest)->flags |= HAS_MONSTER;
         refreshDungeonCell(chest);
         uiEvent("trap", player.loc, chest, 0, NULL);
+        remember(5, "opened a chest on depth %i that had teeth in it", rogue.depthLevel);
         messageWithColor("the lid opens by itself, and it has teeth!", &badMessageColor, 0);
         rogue.disturbed = true;
         return;
@@ -543,6 +566,7 @@ static void bumpVoice(pos door, boolean *acted) {
     updateVision(true);
     uiEvent("unlock", player.loc, door, 0, NULL);
     if (HERE->liar) {
+        remember(5, "believed a voice behind a door on depth %i", rogue.depthLevel);
         messageWithColor("the voice laughs, and it is not one voice.", &badMessageColor, 0);
         for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {
             creature *monst = nextCreature(&it);
@@ -571,7 +595,9 @@ boolean letheMayTake(pos loc) {
     return confirm("Take it, and give up 10 health for good?", false);
 }
 
-static void payToll(void) {
+static void payToll(item *theItem) {
+    remember(6, "gave up part of yourself to the boatman on depth %i", rogue.depthLevel);
+    strcpy(theItem->past, "You paid for it with 10 health, for good.");
     player.info.maxHP -= 10;
     player.currentHP = max(1, min(player.currentHP, player.info.maxHP));
     messageWithColor("something is taken out of you, neatly, like a coin out of a purse. (-10 maximum health)", &badMessageColor, 0);
@@ -595,6 +621,7 @@ static void weigh(pos pan, const item *taken) {
         deleteItem(given);
         uiEvent("unlock", other, other, 0, NULL);
     } else {
+        remember(5, "cheated the scales on depth %i", rogue.depthLevel);
         messageWithColor("the scales tip with a crash that goes all the way down. Something has been told about you.", &badMessageColor, 0);
         uiEvent("trap", pan, pan, 0, NULL);
         aggravateMonsters(DCOLS, pan.x, pan.y, &gray);
@@ -611,6 +638,7 @@ static void rob(pos altar) {
     refreshDungeonCell(altar);
     if (taken == 1) message("nothing happens. You were told that much.", 0);
     else if (taken == 2) {
+        remember(5, "read TAKE ONE, on depth %i, and took two", rogue.depthLevel);
         messageWithColor("the walls let out a long breath, and it stinks!", &badMessageColor, 0);
         uiEvent("trap", altar, altar, 0, NULL);
         spawnDungeonFeature(altar.x, altar.y, &dungeonFeatureCatalog[DF_POISON_GAS_CLOUD_POTION], true, false);
@@ -627,7 +655,7 @@ void lethePickedUp(pos loc, item *theItem) {
     else if (cellHasTerrainType(loc, SCALE_LADEN)) weigh(loc, theItem);
     else if (cellHasTerrainType(loc, PRICE_ALTAR)) {
         pmapAt(loc)->layers[DUNGEON] = ALTAR_INERT;
-        payToll();
+        payToll(theItem);
     }
 }
 
@@ -655,9 +683,11 @@ boolean letheDescribe(char *buf, pos loc) {
 // The first time you set eyes on whoever is lying there, you learn what there is to learn.
 void letheTurn(void) {
 #ifdef LETHE_TEST
-    if (lethe_force == 50) { player.info.maxHP = max(player.info.maxHP, 300); player.currentHP = player.info.maxHP; player.status[STATUS_NUTRITION] = STOMACH_SIZE; }      // a tester who does not die
+    { extern boolean lethe_trace; if (lethe_trace) { long sum = 0; for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *m = nextCreature(&it); sum = sum * 31 + m->loc.x * 100 + m->loc.y + m->currentHP * 7; } printf("T %lu d%i %i,%i hp%i gold%li mon%li picked%i\n", rogue.absoluteTurnNumber, rogue.depthLevel, player.loc.x, player.loc.y, player.currentHP, rogue.gold, sum, HERE->picked); } }
+    if (lethe_force == 50 || lethe_force == 60) { player.info.maxHP = max(player.info.maxHP, 300); player.currentHP = player.info.maxHP; player.status[STATUS_NUTRITION] = STOMACH_SIZE; }      // a tester who does not die
 #endif
     letheLevel *here = HERE;
+    letheRemembers();
     if (rogue.gameHasEnded || !here->room || here->met) return;
     for (short i = max(0, player.loc.x - 9); i <= min(DCOLS - 1, player.loc.x + 9); i++) {
         for (short j = max(0, player.loc.y - 9); j <= min(DROWS - 1, player.loc.y + 9); j++) {
@@ -668,8 +698,13 @@ void letheTurn(void) {
             tellRoom(title, text, rogue.depthLevel);
             if (!title[0]) return;
             sprintf(buf, "Someone was here. (%s)", title);
-            messageWithColor(buf, &lightBlue, 0);
+            messageWithColor(buf, &tellingColor, 0);
             uiStory(title, text, (pos){ i, j });
+            if (here->room <= LR_STORIES) {
+                static const char *const found[] = { "", "found the shop that %s kept, on depth %i", "found the last watch of %s, on depth %i", "found where %s had been waiting, on depth %i", "found what was left of %s, who prayed, on depth %i",
+                    "found the cell of %s, on depth %i", "read what %s had written on the walls of depth %i", "found %s, and a good dog, on depth %i", "walked in the garden %s made, on depth %i" };
+                remember(3, found[here->room], names[hash(rogue.depthLevel, 1) % (sizeof(names) / sizeof(*names))], rogue.depthLevel);
+            }
             return;
         }
     }

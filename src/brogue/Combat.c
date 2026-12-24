@@ -22,6 +22,7 @@
  */
 
 #include "Rogue.h"
+#include "Lethe.h"
 #include "GlobalsBase.h"
 #include "Globals.h"
 
@@ -1187,6 +1188,7 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
             } else {
                 combatMessage(buf, (damage > 0 ? messageColorFromVictim(defender) : &white));
             }
+            letheKilled(attacker, defender);
             killCreature(defender, false);
             if (&player == defender) {
                 gameOver(attacker->info.monsterName, false);
@@ -1260,6 +1262,7 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
 
         return true;
     } else { // if the attack missed
+        if (defender == &player) letheTurnedAside(attacker);
         if (!rogue.blockCombatText) {
             if (sightUnseen) {
                 if (!rogue.heardCombatThisTurn) {
@@ -1594,6 +1597,7 @@ boolean inflictDamage(creature *attacker, creature *defender,
         const boolean fatal = defender->currentHP <= damage;
         uiEvent(defender == &player ? (fatal ? "die" : "hurt") : fatal ? "kill" : "hit", attacker ? attacker->loc : defender->loc, defender->loc, damage, NULL);
     }
+    letheHurt(attacker, defender, damage);
     if (defender->currentHP <= damage) { // killed
         defender->currentHP = 0;
         return true;
@@ -1686,6 +1690,9 @@ void killCreature(creature *decedent, boolean administrativeDeath) {
             message(buf, 0);
         }
     }
+
+    if (!administrativeDeath) letheDied(decedent);
+    else if (decedent == lethe.grudge) lethe.grudge = NULL;
 
     if (decedent == &player) { // the player died
         // game over handled elsewhere

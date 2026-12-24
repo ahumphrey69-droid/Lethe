@@ -42,7 +42,7 @@ function understand(look, data) {
     else if ((m = /You have an? (\d+)% chance to hit.*?in (\d+) hit/.exec(t))) facts.push({ cls: 'good', text: `You hit ${m[1]}% of the time and could kill in ${plural(+m[2], 'hit')}` });
     else if (c && /no direct damage|immune to your attacks|slay .* in one stroke|renders you immune|writhes helplessly|hits for \d+-\d+ damage/.test(t)) facts.push({ cls: '', text: t });
     else { story.push(p); continue; }
-    facts[facts.length - 1].full = p;
+    if (c && !c.enemy) facts.pop(); else facts[facts.length - 1].full = p;        // how a friend might kill you is not worth knowing
   }
   return { ...look, creature: c || null, facts, story, all };
 }

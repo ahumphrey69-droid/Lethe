@@ -999,6 +999,8 @@ item *addItemToPack(item *theItem) {
     item *previousItem, *tempItem;
     char itemLetter;
 
+    letheGot(theItem);
+
     // Can the item stack with another in the inventory?
     if (theItem->category & (FOOD|POTION|SCROLL|GEM)) {
         for (tempItem = packItems->nextItem; tempItem != NULL; tempItem = tempItem->nextItem) {
@@ -2821,6 +2823,13 @@ void itemDetails(char *buf, const item *theItem) {
         default:
             break;
     }
+    letheItemStory(buf2, theItem);
+    if (buf2[0]) {
+        strcat(buf, "\n\n");
+        encodeMessageColor(buf, strlen(buf), &tellingColor);
+        strcat(buf, buf2);
+        encodeMessageColor(buf, strlen(buf), &white);
+    }
 }
 
 static boolean displayMagicCharForItem(item *theItem) {
@@ -3938,6 +3947,7 @@ static boolean polymorph(creature *monst) {
     } while (monsterCatalog[newMonsterIndex].flags & (MONST_INANIMATE | MONST_NO_POLYMORPH) // Can't turn something into an inanimate object or lich/phoenix/warden.
              || newMonsterIndex == monst->info.monsterID); // Can't stay the same monster.
     monst->info = monsterCatalog[newMonsterIndex]; // Presto change-o!
+    letheRename(monst);
 
     monst->currentHP = max(1, max(healthFraction * monst->info.maxHP / 1000, monst->info.maxHP - previousDamageTaken));
 

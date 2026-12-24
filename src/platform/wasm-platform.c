@@ -322,6 +322,11 @@ static void putCreatures(void) {
             putText(mutationCatalog[monst->mutationIndex].title);
             put(",");
         }
+        if (monst->traitSeen && !fooled) {
+            static const char *const traits[TRAIT_COUNT] = { "", "coward", "vengeful", "loyal", "hungry for glory", "quiet", "curious" };
+            put("\"trait\":\"%s\",", traits[monst->trait]);
+        }
+        if (monst == lethe.grudge && !fooled) put("\"grudge\":true,");
         if (fooled) put("\"states\":[]"); else putStatuses(monst);
         put("}");
     }
@@ -494,6 +499,20 @@ void uiStory(const char *title, const char *text, pos where) {
     hostStory(json);
 }
 
+void uiStoryOf(const char *title, const char *text, const creature *who) {
+    if (rogue.playbackMode || rogue.playbackFastForward || rogue.gameHasEnded) return;
+    jsonLength = 0;
+    lastJson[0] = '\0';
+    put("{\"name\":");
+    putText(title);
+    put(",");
+    putSprite(who->info.displayChar, who->info.foreColor ? who->info.foreColor : &white);
+    put(",\"text\":");
+    putText(text);
+    put("}");
+    hostStory(json);
+}
+
 static void report(void) {
     if (!rogue.gameInProgress || levels == NULL || rogue.gameHasEnded || uiContext == UI_ACKNOWLEDGE || uiContext == UI_TEXT) return;
 
@@ -592,6 +611,13 @@ void uiRunEnded(const char *how, int won) {
         itemName(worn[i], buf, true, true, NULL);
         if (count++) put(",");
         putText(buf);
+    }
+    put("],\"story\":[");
+    char lines[8][300];
+    count = letheChronicle(lines, how);
+    for (int i = 0; i < count; i++) {
+        if (i) put(",");
+        putText(lines[i]);
     }
     put("]}");
     hostRunEnded(json);
@@ -733,6 +759,7 @@ int wasmMain(int argc, char *argv[]) {
 EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
     const pos east = { player.loc.x + a, player.loc.y + b };
     switch (what) {
+        case 16: { extern boolean lethe_trace; lethe_trace = a; return a; }
         case 10: { extern short lethe_force; lethe_force = a; return a; }
         case 11: { for (short x = 0; x < DCOLS; x++) for (short y = 0; y < DROWS; y++) if (pmap[x][y].layers[DUNGEON] == a || pmap[x][y].layers[SURFACE] == a) return x * 100 + y; return -1; }
         case 12: return lethe.levels[rogue.depthLevel].room * 100 + (lethe.levels[rogue.depthLevel].chest.x ? 10 + lethe.levels[rogue.depthLevel].secret : 0);
@@ -740,7 +767,7 @@ EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
         case 14: return player.loc.x * 100 + player.loc.y;
         case 15: lethe.levels[rogue.depthLevel].secret = a; return a;
         case 1: pmapAt(east)->layers[DUNGEON] = SECRET_DOOR; pmapAt(east)->flags |= DISCOVERED; return 1;
-        case 2: { creature *m = generateMonster(a, false, false); pos p; getQualifyingLocNear(&p, player.loc, true, 0, T_PATHING_BLOCKER, HAS_PLAYER | HAS_MONSTER, false, false); m->loc = p; pmapAt(p)->flags |= HAS_MONSTER; m->creatureState = b; return p.x * 100 + p.y; }
+        case 2: { creature *m = generateMonster(a, false, false); pos p; getQualifyingLocNear(&p, player.loc, true, 0, T_PATHING_BLOCKER, HAS_PLAYER | HAS_MONSTER, false, false); m->loc = p; pmapAt(p)->flags |= HAS_MONSTER; m->creatureState = b == 9 ? MONSTER_WANDERING : b; if (b == 9) { m->bookkeepingFlags |= MB_CAPTIVE; letheChristen(m); } return p.x * 100 + p.y; }
         case 3: return pmapAt(east)->layers[DUNGEON];
         case 4: { int n = 0; for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *m = nextCreature(&it); if (m->creatureState == MONSTER_TRACKING_SCENT) n++; } return n; }
         case 5: rogue.depthLevel = a; return a;

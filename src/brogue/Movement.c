@@ -534,6 +534,7 @@ void becomeAllyWith(creature *monst) {
     monst->bookkeepingFlags |= MB_FOLLOWER;
     monst->leader = &player;
     monst->bookkeepingFlags &= ~(MB_CAPTIVE | MB_SEIZED);
+    letheJoined(monst);
     refreshDungeonCell(monst->loc);
 }
 
@@ -542,7 +543,7 @@ void freeCaptive(creature *monst) {
 
     becomeAllyWith(monst);
     monsterName(monstName, monst, false);
-    sprintf(buf, "you free the grateful %s and gain a faithful ally.", monstName);
+    sprintf(buf, monst->given[0] ? "you free %s, who will go with you." : "you free the grateful %s and gain a faithful ally.", monstName);
     message(buf, 0);
 }
 
@@ -976,8 +977,10 @@ boolean playerMoves(short direction) {
 
             if (defender->bookkeepingFlags & MB_CAPTIVE) {
                 monsterName(monstName, defender, false);
-                sprintf(buf, "Free the captive %s?", monstName);
-                if (committed || confirm(buf, false)) {
+                char ask[COLS * 8];
+                letheCaptiveLine(ask, defender);
+                sprintf(ask + strlen(ask), "%sFree the captive %s?", ask[0] ? "\n\n" : "", monstName);
+                if (committed || confirm(ask, false)) {
                     committed = true;
                     if (cellHasTMFlag((pos){ newX, newY }, TM_PROMOTES_WITH_KEY) && keyInPackFor((pos){ newX, newY })) {
                         useKeyAt(keyInPackFor((pos){ newX, newY }), newX, newY);

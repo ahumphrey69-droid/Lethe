@@ -1481,6 +1481,10 @@ typedef struct item {
     unsigned long spawnTurnNumber;
     unsigned long lastUsed[3];         // Absolute turns last applied
     struct item *nextItem;
+    short foundDepth;                   // where it first came into your hands; -1 if you brought it with you
+    short deeds;                        // what it has done there: kills, or blows turned aside
+    char lastDeed[40];
+    char past[120];                     // the one thing worth telling about it
 } item;
 
 typedef struct itemTable {
@@ -2357,6 +2361,15 @@ typedef struct creature {
     struct creature *leader;                 // only if monster is a follower
     struct creature *carriedMonster; // when vampires turn into bats, one of the bats restores the vampire when it dies
     struct item *carriedItem;                // only used for monsters
+    // What the dungeon remembers of it (Memory.c):
+    char given[20];                     // its own name, if we know it
+    char kindName[40];                  // what it was called before that
+    short trait;                        // for companions: one of letheTraits
+    boolean traitSeen;
+    short pastLine;
+    short deeds, growth;
+    long joinedTurn;
+    short wounds, hurt;                 // damage done to you, and by you
 } creature;
 
 typedef struct creatureListNode {

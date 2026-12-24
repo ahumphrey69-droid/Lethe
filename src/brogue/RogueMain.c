@@ -642,6 +642,12 @@ void startLevel(short oldLevelNumber, short stairDirection) {
             monst->mapToMe = NULL;
         }
     }
+    if (oldLevelNumber != rogue.depthLevel && levels[oldLevelNumber-1].visited) {
+        const short to = rogue.depthLevel;
+        rogue.depthLevel = oldLevelNumber;
+        letheLeaving();
+        rogue.depthLevel = to;
+    }
     levels[oldLevelNumber-1].items = floorItems->nextItem;
 
     for (i=0; i<DCOLS; i++) {
@@ -1087,6 +1093,7 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
     if (!rogue.playbackMode) {
         if (rogue.quit) strcpy(buf, "Gave up");
         else if (useCustomPhrasing) strcpy(buf, killedBy);
+        else if (isupper(killedBy[0])) sprintf(buf, "Killed by %s", killedBy);
         else sprintf(buf, "Killed by a%s %s", (isVowelish(killedBy) ? "n" : ""), killedBy);
         uiRunEnded(buf, 0);
     }
@@ -1169,7 +1176,9 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
         blackOutScreen();
     } else {
         screenDisplayBuffer dbuf = displayBuffer;
+#ifndef BROGUE_WASM
         funkyFade(&dbuf, &black, 0, 120, mapToWindowX(player.loc.x), mapToWindowY(player.loc.y), false);
+#endif
     }
 
     if (useCustomPhrasing) {
@@ -1205,6 +1214,7 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
 
     strcpy(theEntry.description, highScoreText);
 
+#ifndef BROGUE_WASM      // the page tells the story of the run itself
     if (!rogue.quit) {
         printString(buf, (COLS - strLenWithoutEscapes(buf)) / 2, ROWS / 2, &gray, &black, 0);
 
@@ -1221,6 +1231,7 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
 
         displayMoreSign();
     }
+#endif
 
     if (serverMode) {
         blackOutScreen();

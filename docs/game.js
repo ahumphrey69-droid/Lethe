@@ -49,7 +49,7 @@ let known = new Map();    // file name -> "size:time" as last stored
    Kept as two complete copies, written in turn, each with a checksum. A copy that cannot be read is skipped, never
    deleted: only a death (or giving up, or winning) ends a run, and that is written down the instant it happens. */
 
-const RULES = '3';                            // which version of the rules this build plays by
+const RULES = '4';                            // which version of the rules this build plays by
 const checksum = bytes => { let h = 0x811c9dc5; for (let i = 0; i < bytes.length; i++) h = Math.imul(h ^ bytes[i], 0x01000193); return h >>> 0; };
 
 const Run = {
