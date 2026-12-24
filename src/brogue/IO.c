@@ -605,6 +605,7 @@ void mainInputLoop(void) {
 
         do {
             textDisplayed = false;
+            uiLookText[0] = '\0';
 
             // Draw the cursor and path
             if (isPosInMap(oldTargetLoc)) {
@@ -814,7 +815,11 @@ void mainInputLoop(void) {
                 playingBack = rogue.playbackMode;
                 rogue.playbackMode = false;
             } else {
+                const unsigned long turnBefore = rogue.playerTurnNumber;
                 executeEvent(&theEvent);
+                if (rogue.playerTurnNumber != turnBefore) {
+                    rogue.cursorLoc = INVALID_POS; // Having acted, stop looking at whatever it was.
+                }
                 if (rogue.playbackMode) {
                     playingBack = true;
                     rogue.playbackMode = false;
@@ -1978,6 +1983,8 @@ void restoreDisplayBuffer(const SavedDisplayBuffer *savedBuf) {
 
 // draws overBuf over the current display with per-cell pseudotransparency as specified in overBuf.
 enum uiContexts uiContext = UI_DIALOG;
+char uiLookText[COLS * 100] = "";
+pos uiLookLoc;
 static enum screenLayers overlayLayer = LAYER_POPUP;
 
 // Overlays the main screen's own buttons, which are not a pop-up.
@@ -4510,7 +4517,7 @@ void highlightScreenCell(short x, short y, const color *highlightColor, short st
 
 // Like `armorValueIfUnenchanted` for the currently-equipped armor, but takes the penalty from
 // donning into account.
-static float estimatedArmorValue(void) {
+float estimatedArmorValue(void) {
     float retVal = armorValueIfUnenchanted(rogue.armor) - player.status[STATUS_DONNING];
     return max(0, retVal);
 }
@@ -5071,9 +5078,8 @@ short printTextBox(char *textBuf, short x, short y, short width,
 }
 
 void printMonsterDetails(const creature *monst) {
-    char textBuf[COLS * 100];
-    monsterDetails(textBuf, monst);
-    printTextBox(textBuf, monst->loc.x, 0, 0, &white, &black, NULL, 0);
+    monsterDetails(uiLookText, monst);
+    uiLookLoc = monst->loc;
 }
 
 // Displays the item info box with the dark blue background.
@@ -5159,8 +5165,6 @@ unsigned long printCarriedItemDetails(item *theItem,
 
 // Returns true if an action was taken.
 void printFloorItemDetails(const item *theItem) {
-    char textBuf[COLS * 100];
-    itemDetails(textBuf, theItem);
-
-    printTextBox(textBuf, theItem->loc.x, 0, 0, &white, &black, NULL, 0);
+    itemDetails(uiLookText, theItem);
+    uiLookLoc = theItem->loc;
 }

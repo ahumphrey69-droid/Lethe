@@ -56,6 +56,7 @@ const Host = window.Host = {
   present(cells, layers, state) {
     View.update(M.HEAPU8.slice(cells, cells + COLS * ROWS * 8), M.HEAPU8.slice(layers, layers + COLS * ROWS), M.HEAP32.subarray(state >> 2, (state >> 2) + FIELDS.length));
   },
+  report(json) { Side.report(JSON.parse(json)); },
   poll(out) {
     const e = Input.next();
     if (!e) return 0;

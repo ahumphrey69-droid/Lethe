@@ -18,9 +18,9 @@ emcc -O2 $LINKFLAGS $OBJ/*.o -o $OUT/brogue.js \
   -s MODULARIZE=1 -s EXPORT_NAME=createBrogue -s ENVIRONMENT=web,node -s INVOKE_RUN=0 \
   -s EXPORTED_FUNCTIONS=_main,_malloc,_free -s EXPORTED_RUNTIME_METHODS=FS,callMain,HEAPU8,HEAP32 \
   -s FORCE_FILESYSTEM=1
-cp web/index.html web/game.js web/view.js web/controls.js web/sw.js web/manifest.webmanifest web/icon-*.png bin/assets/tiles.png LICENSE.txt $OUT/
+cp web/index.html web/game.js web/view.js web/sidebar.js web/controls.js web/sw.js web/manifest.webmanifest web/icon-*.png bin/assets/tiles.png LICENSE.txt $OUT/
 touch $OUT/.nojekyll
 # Every build gets its own version stamp, made from the contents, so a browser never mixes two builds.
-VERSION=$(cat $OUT/{brogue.js,brogue.wasm,game.js,view.js,controls.js,index.html,sw.js,tiles.png} | sha256sum | cut -c1-10)
+VERSION=$(cat $OUT/{brogue.js,brogue.wasm,game.js,view.js,sidebar.js,controls.js,index.html,sw.js,tiles.png} | sha256sum | cut -c1-10)
 sed -i "s/@VERSION@/$VERSION/g" $OUT/index.html $OUT/sw.js
 ls -la $OUT

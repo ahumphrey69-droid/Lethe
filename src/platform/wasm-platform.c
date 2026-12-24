@@ -10,11 +10,13 @@
  */
 #include <limits.h>
 #include <math.h>
+#include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
 #include <emscripten.h>
 #include "platform.h"
 #include "GlobalsBase.h"
+#include "Globals.h"
 
 #define PAUSE_BETWEEN_EVENT_POLLING 36
 #define HEADER_LENGTH 36 // RECORDING_HEADER_LENGTH in Recordings.c
@@ -28,7 +30,7 @@ static boolean screenChanged = true;
 
 // Everything the page needs to know beyond the picture. The order is mirrored in web/game.js.
 enum { S_CONTEXT, S_IN_GAME, S_PLAYER_X, S_PLAYER_Y, S_CURSOR_X, S_CURSOR_Y, S_HP, S_MAX_HP,
-       S_HOSTILES, S_SEEN, S_DEPTH, S_NUTRITION, S_NUTRITION_MAX, S_COUNT };
+       S_HOSTILES, S_SEEN, S_DEPTH, S_NUTRITION, S_NUTRITION_MAX, S_TURN, S_COUNT };
 static int state[S_COUNT];
 static enum graphicsModes showGraphics = TEXT_GRAPHICS;
 
@@ -36,6 +38,7 @@ EM_JS(void, hostPresent, (const void *cellData, const void *layerData, const int
     Host.present(cellData, layerData, stateData);
 });
 EM_JS(int, hostPoll, (int *out), { return Host.poll(out); });
+EM_JS(void, hostReport, (const char *json), { Host.report(UTF8ToString(json)); });
 EM_JS(int, hostHasInput, (int motionCounts), { return Host.hasInput(motionCounts); });
 EM_JS(int, hostModifier, (int which), { return Host.modifier(which); });
 EM_JS(void, hostSyncFiles, (void), { Host.syncFiles(); });
@@ -145,7 +148,8 @@ static void updateState(enum uiContexts context) {
         [S_SEEN] = (inGame && context == UI_PLAY) ? hostilesInView(true) : state[S_SEEN],
         [S_DEPTH] = rogue.depthLevel,
         [S_NUTRITION] = player.status[STATUS_NUTRITION],
-        [S_NUTRITION_MAX] = STOMACH_SIZE
+        [S_NUTRITION_MAX] = STOMACH_SIZE,
+        [S_TURN] = rogue.playerTurnNumber
     };
     if (memcmp(now, state, sizeof(now))) {
         memcpy(state, now, sizeof(now));
@@ -166,6 +170,212 @@ static void updateScreen(enum uiContexts context) {
     if (screenChanged) {
         hostPresent(cells, layers, state);
         screenChanged = false;
+    }
+}
+
+/*
+The report: what the sidebar shows, as JSON. Built whenever the game starts waiting for the player and sent only
+if it has changed. It reads the game and changes nothing; whatever randomness it touches is the cosmetic kind.
+*/
+static char json[60000], lastJson[60000];
+static size_t jsonLength;
+
+static void put(const char *format, ...) {
+    va_list args;
+    va_start(args, format);
+    jsonLength += vsnprintf(json + jsonLength, sizeof(json) - jsonLength, format, args);
+    va_end(args);
+    if (jsonLength >= sizeof(json)) jsonLength = sizeof(json) - 1;
+}
+
+// Text may hold Brogue's color codes, which are control characters; the page decodes them.
+static void putText(const char *text) {
+    put("\"");
+    for (; *text; text++) {
+        const unsigned char c = *text;
+        if (c < 32 || c == '"' || c == '\\' || c > 126) put("\\u%04x", c); else put("%c", c);
+    }
+    put("\"");
+}
+
+static void putSprite(enum displayGlyph glyph, const color *c) {
+    put("\"glyph\":%i,\"color\":[%i,%i,%i]", fontIndex(glyph), channel(c->red), channel(c->green), channel(c->blue));
+}
+
+static void putStatuses(const creature *monst) {
+    char buf[COLS * 2];
+    int count = 0;
+    put("\"states\":[");
+    for (int i = 0; i < NUMBER_OF_STATUS_EFFECTS; i++) {
+        if (monst->status[i] <= 0 || i == STATUS_NUTRITION || (!statusEffectCatalog[i].name[0] && i != STATUS_LEVITATING && i != STATUS_POISONED)) continue;
+        const boolean good = (i == STATUS_TELEPATHIC || i == STATUS_LEVITATING || i == STATUS_HASTED || i == STATUS_IMMUNE_TO_FIRE
+                              || i == STATUS_EXPLOSION_IMMUNITY || i == STATUS_SHIELDED || i == STATUS_INVISIBLE);
+        const boolean neutral = (i == STATUS_SEARCHING || i == STATUS_DONNING || i == STATUS_LIFESPAN_REMAINING);
+        if (i == STATUS_WEAKENED) {
+            sprintf(buf, "Weakened %i", monst->weaknessAmount);
+        } else if (i == STATUS_LEVITATING) {
+            strcpy(buf, monst == &player ? "Levitating" : "Flying");
+        } else if (i == STATUS_POISONED) {
+            sprintf(buf, "%s", monst->status[i] * monst->poisonAmount >= monst->currentHP ? "Fatal poison" : "Poisoned");
+            if (monst->poisonAmount > 1) sprintf(buf + strlen(buf), " x%i", monst->poisonAmount);
+        } else {
+            strcpy(buf, statusEffectCatalog[i].name);
+        }
+        put("%s{\"name\":", count++ ? "," : "");
+        putText(buf);
+        put(",\"kind\":\"%s\",\"left\":%i,\"of\":%i}", neutral ? "plain" : good ? "good" : "bad", monst->status[i], monst->maxStatus[i]);
+    }
+    put("]");
+}
+
+static const char *mood(const creature *monst) {
+    if (monst->bookkeepingFlags & MB_CAPTIVE) return "captive";
+    if (monst->info.flags & MONST_INANIMATE) return "";
+    if ((monst->info.flags & MONST_RESTRICTED_TO_LIQUID) && !cellHasTMFlag(monst->loc, TM_ALLOWS_SUBMERGING)) return "helpless";
+    switch (monst->creatureState) {
+        case MONSTER_SLEEPING: return "asleep";
+        case MONSTER_ALLY: return "ally";
+        case MONSTER_FLEEING: return "fleeing";
+        case MONSTER_WANDERING:
+            if ((monst->bookkeepingFlags & MB_FOLLOWER) && monst->leader) {
+                if (monst->leader->info.flags & MONST_IMMOBILE) return "worshiping";
+                if (monst->leader->bookkeepingFlags & MB_CAPTIVE) return "guarding";
+            }
+            return "wandering";
+        default:
+            return monst->ticksUntilTurn > max(0, player.ticksUntilTurn) + player.movementSpeed ? "off balance" : "hunting";
+    }
+}
+
+static void putCreatures(void) {
+    char buf[COLS * 2];
+    int count = 0;
+    const boolean fooled = player.status[STATUS_HALLUCINATING] && !player.status[STATUS_TELEPATHIC];
+    put("\"creatures\":[");
+    for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it) && count < 40;) {
+        creature *monst = nextCreature(&it);
+        if (!canSeeMonster(monst) || (monst->info.flags & MONST_NOT_LISTED_IN_SIDEBAR)) continue;
+        enum displayGlyph glyph;
+        color fore, back;
+        getCellAppearance(monst->loc, &glyph, &fore, &back);
+        monsterName(buf, monst, false);
+        upperCase(buf);
+        put("%s{\"name\":", count++ ? "," : "");
+        putText(buf);
+        put(",\"x\":%i,\"y\":%i,", monst->loc.x, monst->loc.y);
+        putSprite(glyph, &fore);
+        put(",\"hp\":%i,\"maxHp\":%i,\"mood\":\"%s\",\"enemy\":%s,", monst->currentHP,
+            (monst->info.flags & MONST_INVULNERABLE) ? 0 : monst->info.maxHP, fooled ? "dancing" : mood(monst),
+            monstersAreEnemies(&player, monst) && !(monst->bookkeepingFlags & MB_CAPTIVE) ? "true" : "false");
+        if (monst->mutationIndex >= 0 && !fooled) {
+            put("\"mutation\":");
+            putText(mutationCatalog[monst->mutationIndex].title);
+            put(",");
+        }
+        if (fooled) put("\"states\":[]"); else putStatuses(monst);
+        put("}");
+    }
+    put("]");
+}
+
+static void putThing(int *count, const char *name, const char *kind, pos loc) {
+    put("%s{\"name\":", (*count)++ ? "," : "");
+    putText(name);
+    put(",\"kind\":\"%s\",\"x\":%i,\"y\":%i}", kind, loc.x, loc.y);
+}
+
+static void putThings(void) {
+    char buf[COLS * 3];
+    int count = 0;
+    put("\"things\":[");
+    for (item *theItem = floorItems->nextItem; theItem != NULL && count < 30; theItem = theItem->nextItem) {
+        if (playerCanSeeOrSense(theItem->loc.x, theItem->loc.y)) {
+            describedItemName(theItem, buf, sizeof(buf));
+            putThing(&count, buf, "item", theItem->loc);
+        }
+    }
+    for (short x = 0; x < DCOLS; x++) {
+        for (short y = 0; y < DROWS && count < 45; y++) {
+            if (cellHasTMFlag((pos){ x, y }, TM_LIST_IN_SIDEBAR) && playerCanSeeOrSense(x, y)) {
+                putThing(&count, tileCatalog[pmap[x][y].layers[layerWithTMFlag(x, y, TM_LIST_IN_SIDEBAR)]].description, "place", (pos){ x, y });
+            }
+        }
+    }
+    put("]");
+}
+
+static void putGear(void) {
+    char buf[COLS * 3];
+    item *const worn[] = { rogue.weapon, rogue.armor, rogue.ringLeft, rogue.ringRight };
+    const char *const slots[] = { "weapon", "armor", "ring", "ring" };
+    int count = 0;
+    put("\"gear\":[");
+    for (int i = 0; i < 4; i++) {
+        item *theItem = worn[i];
+        if (!theItem) continue;
+        itemName(theItem, buf, true, false, NULL);
+        put("%s{\"slot\":\"%s\",\"name\":", count++ ? "," : "", slots[i]);
+        putText(buf);
+        put(",\"cursed\":%s}", (theItem->flags & ITEM_IDENTIFIED) && theItem->enchant1 < 0 ? "true" : "false");
+    }
+    put("]");
+}
+
+static void report(void) {
+    if (!rogue.gameInProgress || levels == NULL || rogue.gameHasEnded || uiContext == UI_ACKNOWLEDGE || uiContext == UI_TEXT) return;
+
+    const short oldRNG = rogue.RNG;
+    rogue.RNG = RNG_COSMETIC;
+
+    jsonLength = 0;
+    enum displayGlyph glyph;
+    color fore, back;
+    getCellAppearance(player.loc, &glyph, &fore, &back);
+    put("{\"you\":{");
+    putSprite(G_PLAYER, &fore);
+    const boolean armorKnown = !rogue.armor || (rogue.armor->flags & ITEM_IDENTIFIED);
+    put(",\"strength\":%i,\"weak\":%s,\"armor\":%i,\"armorKnown\":%s,\"stealth\":%i,\"gold\":%li,\"hunger\":\"%s\",",
+        rogue.strength - player.weaknessAmount, player.weaknessAmount ? "true" : "false",
+        armorKnown ? (int) displayedArmorValue() : (int) estimatedArmorValue(), armorKnown ? "true" : "false",
+        rogue.stealthRange, rogue.gold,
+        player.status[STATUS_NUTRITION] > HUNGER_THRESHOLD ? "" : player.status[STATUS_NUTRITION] > WEAK_THRESHOLD ? "Hungry"
+            : player.status[STATUS_NUTRITION] > FAINT_THRESHOLD ? "Weak with hunger" : player.status[STATUS_NUTRITION] > 0 ? "Fainting" : "Starving");
+    putStatuses(&player);
+    put("},");
+    putGear();
+    put(",");
+    putCreatures();
+    put(",");
+    putThings();
+    if (uiLookText[0] && uiContext == UI_PLAY) {
+        char name[COLS * 3];
+        creature *monst = monsterAtLoc(uiLookLoc);
+        item *theItem = itemAtLoc(uiLookLoc);
+        put(",\"look\":{\"x\":%i,\"y\":%i,", uiLookLoc.x, uiLookLoc.y);
+        getCellAppearance(uiLookLoc, &glyph, &fore, &back);
+        // The square is lit up as the cursor, so take the thing's own color where it has one.
+        if (monst && canSeeMonster(monst)) {
+            monsterName(name, monst, false);
+            put("\"kind\":\"creature\",");
+            putSprite(glyph, monst->info.foreColor ? monst->info.foreColor : &white);
+        } else {
+            if (theItem) describedItemName(theItem, name, sizeof(name)); else name[0] = '\0';
+            put("\"kind\":\"item\",");
+            putSprite(theItem ? theItem->displayChar : glyph, theItem && theItem->foreColor ? theItem->foreColor : &itemColor);
+        }
+        upperCase(name);
+        put(",\"name\":");
+        putText(name);
+        put(",\"text\":");
+        putText(uiLookText);
+        put("}");
+    }
+    put("}");
+
+    rogue.RNG = oldRNG;
+    if (strcmp(json, lastJson)) {
+        strcpy(lastJson, json);
+        hostReport(json);
     }
 }
 
@@ -242,6 +452,7 @@ static boolean _pauseForMilliseconds(short ms, PauseBehavior behavior) {
 }
 
 static void _nextKeyOrMouseEvent(rogueEvent *returnEvent, boolean textInput, boolean colorsDance) {
+    report();
     updateScreen(uiContext);
     autosave();
     hostSyncFiles();

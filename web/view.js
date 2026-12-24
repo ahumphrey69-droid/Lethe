@@ -5,14 +5,13 @@
 
 const COLS = 100, ROWS = 34;                       // the game's whole grid
 const MAP = { x: 21, y: 3, w: 79, h: 29 };         // where the dungeon sits in it
-const SIDE = 20;                                   // columns of sidebar
 const UI = { BUSY: 0, PLAY: 1, TARGET: 2, ACK: 3, TEXT: 4, DIALOG: 5 };
 const POPUP = 1;
 const $ = id => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 // The game's state, in the order of the enum in wasm-platform.c.
-const game = { context: UI.DIALOG, inGame: 0, x: 0, y: 0, cursorX: -1, cursorY: -1, hp: 0, maxHp: 0, hostiles: 0, seen: 0, depth: 0, food: 0, maxFood: 1 };
+const game = { context: UI.DIALOG, inGame: 0, x: 0, y: 0, cursorX: -1, cursorY: -1, hp: 0, maxHp: 0, hostiles: 0, seen: 0, depth: 0, food: 0, maxFood: 1, turn: 0 };
 const FIELDS = Object.keys(game);
 
 const canvas = $('screen'), stage = $('stage');
@@ -21,7 +20,7 @@ const View = {
   gl: null, cells: null, layers: null,
   mapCells: new Uint8Array(MAP.w * MAP.h * 8),     // the dungeon as last seen, even where a pop-up covers it
   W: 0, H: 0, dpr: 1,
-  wide: true, side: 0, sideTop: 0, sideScroll: 0, drawer: false,
+  wide: true, side: 0, drawer: false,
   tile: 26, wholeLevel: false,                     // width of a map square, in CSS pixels
   cam: { x: 0, y: 0 }, pan: null, last: { x: -1, y: -1, depth: -1 }, moving: false,
   panel: null,                                     // the pop-up being shown: { c, r, cols, rows, x, y, w, h }
@@ -143,12 +142,6 @@ const View = {
     const a = this.pinching && this.sharp ? this.sharp : (this.sharp = this.atlas(Math.round(s.w * this.dpr), Math.round(s.h * this.dpr)));
     this.region(this.dungeon, a, o.x, o.y, s.w, s.h, [0, 0, MAP.w, MAP.h], [m.x, m.y, m.w, m.h]);
 
-    if (this.side && (this.wide || this.drawer)) {
-      const c = this.sideCell, h = this.H - this.sideTop;
-      this.fill(0, 0, this.side, this.H, 0.03, 0.025, 0.045);
-      const at = this.atlas(Math.round(c.w * this.dpr), Math.round(c.h * this.dpr));
-      this.region(this.grid, at, this.sideX, this.sideTop - this.sideScroll * c.h, c.w, c.h, [0, 0, SIDE, ROWS - 1], [0, this.sideTop, this.side, h]);
-    }
     this.drawPanel();
     if (this.moving) this.request();
   },
@@ -232,16 +225,10 @@ const View = {
     const strip = this.wide ? 0 : 36;
     this.side = this.wide ? Math.round(clamp(W * 0.36, 215, 340)) : Math.min(300, W * 0.7);
     this.mapArea = { x: this.wide ? this.side : 0, y: strip, w: W - (this.wide ? this.side : 0), h: H - strip };
-    const top = this.wide ? Math.round(H * 0.32) : strip + 8;
-    this.sideTop = top;
-    const cw = Math.min(17, (this.side - 14) / SIDE);
-    this.sideCell = { w: this.whole(cw), h: this.whole(Math.min(cw * 1.75, Math.max(cw * 1.4, (H - top) / 17))) };
-    this.sideX = Math.round((this.side - this.sideCell.w * SIDE) / 2);
     const css = document.body.style;
     css.setProperty('--map-left', this.mapArea.x + 'px');
     css.setProperty('--map-top', strip + 'px');
     css.setProperty('--side', this.side + 'px');
-    css.setProperty('--side-top', top + 'px');
     document.body.classList.toggle('wide', this.wide);
     this.jump = true;
     this.arrange();
@@ -283,43 +270,23 @@ const View = {
       const p = { c: c0, r: r0, cols, rows, w: cw * cols, h: ch * rows };
       p.x = Math.round(area.x + (area.w - p.w) / 2);
       p.y = Math.round(area.y + (area.h - p.h) / 2);
-      // A description of what was tapped goes on the far side of it.
-      if (!page && (game.context === UI.PLAY || game.context === UI.TARGET || game.context === UI.BUSY) && game.cursorX >= 0) {
-        const y = this.focus().y + (game.cursorY + 0.5 - this.cam.y) * this.square().h;
-        p.y = Math.round(y > area.y + area.h / 2 ? area.y + pad : area.y + area.h - p.h - pad);
-        if (area === m && p.y > area.y + pad) p.x = Math.round(area.x + pad);
-      }
       this.panel = p;
     }
-    this.sidebarRows();
+    Controls.update();                                   // first: it shows and hides what the others measure
+    Side.update();
     Words.update();
-    Controls.update();
     this.request();
-  },
-
-  sidebarRows() {
-    let last = 0;
-    for (let y = 0; y < ROWS - 1; y++) for (let x = 0; x < SIDE; x++) {
-      const i = (y * COLS + x) * 8;
-      if ((this.cells[i + 3] !== 32 || this.cells[i + 7]) && this.cells[i + 3]) last = y + 1;
-    }
-    this.sideMax = Math.max(0, last + 0.5 - (this.H - this.sideTop) / this.sideCell.h);
-    this.sideScroll = clamp(this.sideScroll, 0, this.sideMax);
   },
 
   /* ---- From a point on the screen to a cell of the game's grid ---- */
 
-  // Returns { cell: [x, y], on: 'panel' | 'map' | 'side' } or null.
+  // Returns { cell: [x, y], on: 'panel' | 'map' } or null.
   hit(x, y) {
-    const p = this.panel, sideShown = !this.page && (this.wide || this.drawer) && x < this.side;
+    const p = this.panel;
     if (p && x >= p.x && y >= p.y && x < p.x + p.w && y < p.y + p.h) {
       return { on: 'panel', cell: [p.c + Math.floor((x - p.x) / p.w * p.cols), p.r + Math.floor((y - p.y) / p.h * p.rows)] };
     }
     if (this.page) return null;
-    if (sideShown) {
-      const r = Math.floor((y - this.sideTop) / this.sideCell.h + this.sideScroll);
-      return y >= this.sideTop && r < ROWS - 1 ? { on: 'side', cell: [clamp(Math.floor((x - this.sideX) / this.sideCell.w), 0, SIDE - 1), r] } : { on: 'side', cell: null };
-    }
     const o = this.mapOrigin(), s = this.square(), cx = Math.floor((x - o.x) / s.w), cy = Math.floor((y - o.y) / s.h);
     return { on: 'map', cell: cx >= 0 && cy >= 0 && cx < MAP.w && cy < MAP.h ? [cx + MAP.x, cy + MAP.y] : null };
   },
@@ -335,43 +302,33 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 canvas.addEventListener('webglcontextlost', e => e.preventDefault());
 canvas.addEventListener('webglcontextrestored', () => { View.sharp = null; View.start(); View.resize(); });
 
-/* ---------- Words: messages and descriptions, set in real type instead of map squares ---------- */
+/* ---------- Pictures of single tiles, for the sidebar ---------- */
 
-const Words = {
-  shown: '',
-
-  // One row of the grid as [{ text, color }], runs of one color together.
-  read(row, from, to) {
-    const runs = [];
-    for (let x = from; x < to; x++) {
-      const i = (row * COLS + x) * 8, c = View.cells, g = c[i + 3] + 256 * c[i + 7];
-      const ch = g >= 32 && g < 127 ? String.fromCharCode(g) : g ? '•' : ' ';
-      const color = `rgb(${c[i]},${c[i + 1]},${c[i + 2]})`, last = runs[runs.length - 1];
-      if (last && (last.color === color || ch === ' ')) last.text += ch; else runs.push({ text: ch, color });
+const Sprite = {
+  cache: new Map(),
+  // A canvas holding one glyph in one color, `h` CSS pixels tall.
+  draw(glyph, color, h) {
+    // The original pictures are 128 wide; beyond that, enlarge smoothly instead.
+    const H = Math.min(150, Math.round(h * View.dpr)), W = Math.round(H / 1.25), key = [glyph, color, H].join();
+    let c = this.cache.get(key);
+    if (!c) {
+      if (this.cache.size > 200) this.cache.clear();
+      const size = W + 'x' + H;
+      this.sheets = this.sheets || {};
+      if (!this.sheets[size]) { const at = M._wasmBuildAtlas(W, H); this.sheets[size] = M.HEAPU8.slice(at, at + W * 16 * H * 24); }
+      const sheet = this.sheets[size], px = new ImageData(W, H), x0 = glyph % 16 * W, y0 = Math.floor(glyph / 16) * H;
+      for (let y = 0, k = 0; y < H; y++) for (let x = 0; x < W; x++, k += 4) {
+        px.data[k] = color[0]; px.data[k + 1] = color[1]; px.data[k + 2] = color[2];
+        px.data[k + 3] = sheet[(y0 + y) * W * 16 + x0 + x];
+      }
+      c = document.createElement('canvas'); c.width = W; c.height = H;
+      c.getContext('2d').putImageData(px, 0, 0);
+      this.cache.set(key, c);
     }
-    if (runs.length) runs[runs.length - 1].text = runs[runs.length - 1].text.trimEnd();
-    for (const r of runs) r.text = r.text.replace(/ ?\(<hjklyubn>[^)]*\)/, '');       // advice for keyboards
-    return runs.filter(r => r.text);
-  },
-
-  update() {
-    const lines = [];
-    if (!View.page) {
-      for (let r = 0; r < MAP.y; r++) lines.push(this.read(r, MAP.x, COLS));
-      // The "--MORE--" sign becomes the button that says so.
-      const last = lines[lines.length - 1], more = last.map(r => r.text).join('').indexOf('--MORE--');
-      if (more >= 0) { let n = 0; for (const r of last) { r.text = r.text.slice(0, Math.max(0, more - n)); n += r.text.length; } }
-      lines.push(this.read(ROWS - 2, MAP.x, COLS));
-    }
-    const key = JSON.stringify(lines);
-    if (key === this.shown) return;
-    this.shown = key;
-    const box = $('words');
-    box.replaceChildren(...lines.map((runs, i) => {
-      const p = document.createElement('p');
-      if (i === MAP.y) p.className = 'seen';
-      for (const r of runs) { const s = document.createElement('span'); s.textContent = r.text; s.style.color = r.color; p.append(s); }
-      return p;
-    }).filter(p => p.textContent.trim()));
+    const copy = document.createElement('canvas');
+    copy.width = W; copy.height = H; copy.style.width = h / 1.25 + 'px'; copy.style.height = h + 'px';
+    copy.getContext('2d').drawImage(c, 0, 0);
+    copy.className = 'sprite';
+    return copy;
   }
 };

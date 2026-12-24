@@ -44,7 +44,7 @@ const Controls = {
 
   update() {
     if (this.exploring && game.context === UI.PLAY && !Input.queue.length) {
-      const beside = game.seen && Math.max(Math.abs(game.cursorX - game.x), Math.abs(game.cursorY - game.y)) <= 1;
+      const beside = game.seen && Side.data && Side.data.creatures.some(c => c.enemy && c.x === game.cursorX && c.y === game.cursorY && Math.max(Math.abs(c.x - game.x), Math.abs(c.y - game.y)) <= 1);
       if (performance.now() - this.exploring > 1500 || (game.cursorX >= 0 && beside)) this.exploring = 0;
       else if (game.cursorX >= 0) { this.exploring = 0; Input.key(120, UI.PLAY); }
     }
@@ -60,7 +60,6 @@ const Controls = {
     body.toggle('text', now === UI.TEXT);
     body.toggle('dialog', !page && (now === UI.DIALOG || now === UI.TEXT));
     body.toggle('panel', pop);
-    body.toggle('covered', pop && View.panel.x < View.side);
     body.toggle('looking', !page && now === UI.PLAY && game.cursorX >= 0 && !(game.cursorX === game.x && game.cursorY === game.y));
     body.toggle('drawer', View.drawer && !page);
     $('level').textContent = View.wholeLevel ? 'Zoom in' : 'Level';
@@ -68,7 +67,7 @@ const Controls = {
     $('hp').style.width = health * 100 + '%';
     $('hpText').textContent = `${Math.max(0, game.hp)} / ${game.maxHp}`;
     $('strip').classList.toggle('low', health <= 0.34);
-    $('stripDepth').textContent = $('depth').textContent = 'Depth ' + game.depth;
+    $('stripDepth').textContent = 'Depth ' + game.depth;
   },
 
   // Sends a move, then keeps walking while the button is held, until there is any reason to stop.
@@ -136,7 +135,9 @@ const actions = {
   enter: () => Input.key(ENTER),
   more: () => Input.key(SPACE),
   keyboard: () => { $('typing').value = ' '; $('typing').focus(); },
-  strip: () => { View.drawer = !View.drawer; View.sideScroll = 0; View.arrange(); },
+  strip: () => { View.drawer = !View.drawer; Side.shown = ''; View.arrange(); },
+  read: () => Page.open(),
+  history: () => Side.look ? Page.open() : Input.tap([MAP.x + 1, 0]),      // the game's own list of past messages
   about: () => $('about').showModal()
 };
 document.addEventListener('click', e => {
@@ -164,6 +165,7 @@ $('typing').addEventListener('keydown', e => {
 
 addEventListener('keydown', e => {
   Input.shift = e.shiftKey; Input.ctrl = e.ctrlKey;
+  if (Page.shown && !e.metaKey) { e.preventDefault(); Page.close(); return; }
   if (!M || $('about').open || e.metaKey || e.isComposing) return;
   let code = KEYS[e.key];
   const num = /^Numpad(\d)$/.exec(e.code);
@@ -206,8 +208,7 @@ canvas.addEventListener('pointerup', e => {
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
   const h = View.hit(...point(e));
-  if (h && h.on === 'side') { View.sideScroll = clamp(View.sideScroll + Math.sign(e.deltaY), 0, View.sideMax); View.request(); }
-  else if (!View.page) { View.setTile(View.tile * Math.exp(-clamp(e.deltaY, -60, 60) / 300)); saveTile(); }
+  if (!View.page) { View.setTile(View.tile * Math.exp(-clamp(e.deltaY, -60, 60) / 300)); saveTile(); }
 }, { passive: false });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
@@ -242,16 +243,13 @@ canvas.addEventListener('pointermove', e => {
   if (g.kind === 'pinch' && fingers.size === 2) { View.setTile(g.tile * twoFingers().d / g.d); return; }
   if (g.kind === 'tap' && Math.hypot(p[0] - g.from[0], p[1] - g.from[1]) > 12) {
     const on = g.hit && g.hit.on;
-    g.kind = on === 'side' ? 'scroll' : on === 'map' && !View.wholeLevel && !View.page ? 'pan' : 'none';
-    g.cam = { ...View.cam }; g.scroll = View.sideScroll;
+    g.kind = on === 'map' && !View.wholeLevel && !View.page ? 'pan' : 'none';
+    g.cam = { ...View.cam };
   }
   if (g.kind === 'pan') {
     const s = View.square();
     View.dragging = true;
     View.pan = { x: clamp(g.cam.x - (p[0] - g.from[0]) / s.w, 0, MAP.w), y: clamp(g.cam.y - (p[1] - g.from[1]) / s.h, 0, MAP.h) };
-    View.request();
-  } else if (g.kind === 'scroll') {
-    View.sideScroll = clamp(g.scroll - (p[1] - g.from[1]) / View.sideCell.h, 0, View.sideMax);
     View.request();
   }
 });
@@ -267,7 +265,7 @@ canvas.addEventListener('pointerup', e => lift(e, false));
 canvas.addEventListener('pointercancel', e => lift(e, true));
 
 function tapped(hit) {
-  if (View.drawer && !View.wide && (!hit || hit.on !== 'side')) { actions.strip(); return; }
+  if (View.drawer && !View.wide) { actions.strip(); return; }
   if (game.context === UI.ACK) { Input.key(SPACE); return; }
   if (View.page) { if (hit) Input.tap(hit.cell); return; }
   if (Controls.context === UI.DIALOG || Controls.context === UI.TEXT) {

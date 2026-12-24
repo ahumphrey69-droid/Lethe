@@ -1336,6 +1336,10 @@ enum uiContexts {
 };
 extern enum uiContexts uiContext;
 
+// The full description of what the player is looking at, for the page to show beside the map. Empty when nothing is.
+extern char uiLookText[COLS * 100];
+extern pos uiLookLoc;
+
 typedef struct screenDisplayBuffer {
     cellDisplayBuffer cells[COLS][ROWS];
 } screenDisplayBuffer;
@@ -3344,6 +3348,7 @@ extern "C" {
     boolean itemIsPositivelyEnchanted(const item *theItem);
     void updateEncumbrance(void);
     float displayedArmorValue(void);
+    float estimatedArmorValue(void);
     float armorValueIfUnenchanted(const item *theItem);
     void strengthCheck(const item *theItem, boolean noisy);
     void recalculateEquipmentBonuses(void);
