@@ -60,6 +60,7 @@ The map keeps its current look. The detail goes into the sidebar.
 - [x] Checked by machine: long random games compared turn by turn with their own replays, so that a saved run always comes back as it was.
 
 ## Still open
+- [ ] Bug: shattering (scroll or charm) and tunneling treat an unopened chest as a wall and destroy it, contents and all. They should open it instead. Changes the rules, so it only helps new runs.
 - [ ] Tappable figure in the sidebar. Armor, weapon or a ringed hand opens that item; an empty hand or bare body opens the pack showing only what fits there; anywhere else on the figure opens the whole pack. The piece touched glows briefly. Touch areas larger than the drawing, nearest piece wins. The "In hand" and "Worn" boxes stay. Screen only, so it works in a run already begun.
 - [ ] The first few legendaries (from round 4). On hold: Arthur leads the design.
 
