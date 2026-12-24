@@ -1,0 +1,54 @@
+# Lethe: what comes next
+
+Nothing here is built until Arthur says "go". "Go" means the next round; "go through round 3" means all of them up to that one.
+Each round is tested at both Duo sizes and uploaded on its own, so a problem in one never holds up another.
+
+Rules for every round: a run in progress must survive the update; add sideways, not upward (new ways to play, not bigger numbers);
+no levels or experience; the game must be fully playable muted, on a phone, with one thumb.
+
+## Round 1, v0.6: fighting feels right
+- [ ] Throw button beside Go when looking at an enemy: "Throw dart (15)". Remembers the last choice; hold to pick another.
+- [ ] Same button for staffs and wands. Says why when it can't work (too far, blocked).
+- [ ] Throwing the weapon in your hand asks first: "You'll be unarmed."
+- [ ] Thrown things glide, turned the way they fly; targets flash and flinch; misses skid past.
+- [ ] Generated sounds: throw, hit, miss, being hit, kill. Short, dry, slightly varied.
+- [ ] Warning sounds: noticed by something, low health, trap. Never the only sign.
+- [ ] Then doors, water, pickups, stairs. Sound on/off in the menu. Check silent mode on the Duo.
+- [ ] Sidebar: one row for summoned blades ("Spectral blades x5"); "Unarmed" in red when no weapon is held.
+- [ ] Item window: remove Relabel; Call only on unidentified items.
+
+## Round 2, v0.7: saves that cannot glitch
+- [ ] Two alternating, checked copies. A failed load never deletes anything.
+- [ ] Death is recorded the moment it happens; closing the game cannot undo it.
+- [ ] A run finishes on the rules it began with, so later rounds never break it.
+- [ ] Title is New Game / Continue only. No Save, Load or "save recording" prompts.
+
+## Round 3, v0.8: searching and hiding
+- [ ] Search ramps over five turns (reach 3, 6, 9, 12, 15; certain within 3 on the 4th, 6 on the 5th). Same odds for doors, traps, levers.
+- [ ] Hold Search to keep going; stops when something turns up. A ring of light shows the reach. Searching is quiet, like resting.
+- [ ] Bumping a wall searches that spot, one turn, fresh taps only. Odds climb until certain.
+- [ ] Hints when a secret is near but missed ("It sounds hollow", "Something seems not right"...). Always true; silence proves nothing.
+- [ ] Hide: needs cover, must be unseen, ends on moving; hunters come to where they lost you.
+
+## Round 4, v0.9: graphics
+- [ ] Water: curved shorelines, 5 puddle shapes, deep clearly darker than shallow.
+- [ ] Same edges for grass, lava, mud, chasms, walls. 5 variants of grass, rubble, bones, mushrooms, blood.
+- [ ] Better monsters and items. Avatar shows what is worn and held. Keep Brogue's lighting on top.
+- [ ] Visible clues near secrets: a crack, a cobweb stirring, a leaning flame.
+
+## Round 5: rooms with a purpose
+- [ ] Secret rooms: treasure, or narrative (who was here, what happened, what's left). No outward sign of which.
+- [ ] More choice rooms; traps in treasure rooms that hang on the choice.
+- [ ] Chests (locked, trapped, alive, or owned) and drops that scatter.
+- [ ] Atmosphere sounds.
+
+## Round 6: the dungeon remembers
+- [ ] Event memory and the death chronicle.
+- [ ] Grudges: named monsters who survive, take your things and wear them.
+- [ ] Items that carry their history. Companions who can disappoint.
+
+## Later
+- [ ] Legendaries: something powerful, with a cost.
+- [ ] The thief: pickpocketing, stealth gear, victims who remember.
+- [ ] Generative items, breeding monsters, growing-mushroom rooms.
+- [ ] Bigger levels, if scrolling still feels good.
