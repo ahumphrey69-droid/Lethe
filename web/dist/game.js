@@ -173,10 +173,10 @@ const Screen = {
     const dpr = window.devicePixelRatio || 1, W = stage.clientWidth * dpr, H = stage.clientHeight * dpr;
     if (!W || !H) return;
     let cw = Math.floor(W / COLS), ch = Math.floor(H / ROWS);
-    cw = Math.min(cw, Math.floor(ch / 1.4));
-    if (matchMedia('(pointer: coarse)').matches) cw = Math.max(cw, Math.round(8 * dpr));  // small phones scroll sideways
-    cw = Math.max(cw, 5);
-    ch = Math.max(7, Math.min(Math.max(ch, Math.floor(cw * 1.5)), Math.floor(cw * 1.95)));
+    cw = Math.max(5, Math.min(cw, Math.floor(ch / 1.5)));       // letters between 1.5 and 1.95 times as tall as wide
+    ch = Math.max(7, Math.min(ch, Math.floor(cw * 1.95)));
+    const least = Math.round(8 * dpr);                          // small touch screens scroll instead of shrinking further
+    if (cw < least && matchMedia('(pointer: coarse)').matches) { cw = least; ch = Math.max(Math.min(ch, Math.floor(cw * 1.95)), Math.round(cw * 1.6)); }
     if (cw === this.cw && ch === this.ch) return;
     this.cw = cw; this.ch = ch;
     canvas.width = cw * COLS; canvas.height = ch * ROWS;
