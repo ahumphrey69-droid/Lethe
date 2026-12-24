@@ -270,6 +270,7 @@ const View = {
       const p = { c: c0, r: r0, cols, rows, w: cw * cols, h: ch * rows };
       p.x = Math.round(area.x + (area.w - p.w) / 2);
       p.y = Math.round(area.y + (area.h - p.h) / 2);
+      if (!page) p.y = Math.max(area.y + 9, Math.min(p.y, this.H - 72 - p.h));                 // clear of the Back button
       this.panel = p;
     }
     Controls.update();                                   // first: it shows and hides what the others measure

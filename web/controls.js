@@ -60,6 +60,7 @@ const Controls = {
     body.toggle('text', now === UI.TEXT);
     body.toggle('dialog', !page && (now === UI.DIALOG || now === UI.TEXT));
     body.toggle('panel', pop);
+    body.toggle('covered', pop && (View.drawer || View.wide && View.panel.x - 9 < View.side));     // never let the sidebar hide part of a pop-up
     body.toggle('looking', !page && now === UI.PLAY && game.cursorX >= 0 && !(game.cursorX === game.x && game.cursorY === game.y));
     body.toggle('drawer', View.drawer && !page);
     $('level').textContent = View.wholeLevel ? 'Zoom in' : 'Level';
