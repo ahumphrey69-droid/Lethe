@@ -49,7 +49,7 @@ let known = new Map();    // file name -> "size:time" as last stored
    Kept as two complete copies, written in turn, each with a checksum. A copy that cannot be read is skipped, never
    deleted: only a death (or giving up, or winning) ends a run, and that is written down the instant it happens. */
 
-const RULES = '1';                            // which version of the rules this build plays by
+const RULES = '2';                            // which version of the rules this build plays by
 const checksum = bytes => { let h = 0x811c9dc5; for (let i = 0; i < bytes.length; i++) h = Math.imul(h ^ bytes[i], 0x01000193); return h >>> 0; };
 
 const Run = {
@@ -100,7 +100,7 @@ zero.port1.onmessage = () => { const f = zeroDone; zeroDone = null; if (f) f(); 
 
 const Host = window.Host = {
   present(cells, layers, state) {
-    View.update(M.HEAPU8.slice(cells, cells + COLS * ROWS * 8), M.HEAPU8.slice(layers, layers + COLS * ROWS), M.HEAP32.subarray(state >> 2, (state >> 2) + FIELDS.length));
+    View.update(M.HEAPU8.slice(cells, cells + COLS * ROWS * 8), M.HEAPU8.slice(layers, layers + COLS * ROWS), M.HEAP32.subarray(state >> 2, (state >> 2) + (playing === '1' ? 14 : FIELDS.length)));
   },
   report(json) { Side.report(JSON.parse(json)); },
   event(what, x0, y0, x1, y1, amount, glyph, rgb) {
@@ -220,7 +220,7 @@ async function boot() {
   }
   await loadTiles();
   try { const t = +localStorage.getItem('lethe-tile'); if (t) View.tile = clamp(t, 9, 64); } catch {}
-  View.start(); View.resize(); Sound.start(); Shot.start(); Ambience.later();
+  View.start(); View.resize(); Sound.start(); Shot.start(); Ambience.start();
   new ResizeObserver(() => View.resize()).observe(stage);
   if (!stored) saveWarning();
   $('loading').hidden = true;

@@ -223,7 +223,7 @@ const Words = {
     if (look) {
       const c = look.creature, who = el('p', 'seen');
       who.append(el('b', '', look.name), c ? [c.mood, c.mutation, ...c.states.map(s => s.name.toLowerCase())].filter(Boolean).map(s => ', ' + s).join('') : '');
-      if (look.sneak) who.append(el('em', 'sneak', ` Unaware: strike first for ${look.sneak}× damage${look.fatal ? ' and could kill' : ''}`));
+      if (look.sneak) who.append(el('em', 'sneak', ` Unaware: strike first for ${look.sneak}× damage${look.fatal ? ', enough to kill' : ''}${look.sneak > 3 && playing !== '1' ? ', or throw for 3×' : ''}`));
       box.push(who, ...look.facts.slice(0, 2).map(f => el('p', f.cls, f.text)));
       if (!c) { const p = this.read(ROWS - 2, MAP.x, COLS); if (p.length) box.splice(0, 1, paint('p', p)); }
       if (!View.wide) { const b = el('button', 'more', 'More'); b.dataset.do = 'read'; box.push(b); }

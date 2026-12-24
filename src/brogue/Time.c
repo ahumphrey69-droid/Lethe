@@ -715,8 +715,8 @@ short currentStealthRange(void) {
         // Add 1 for each point of your armor's natural (unenchanted) strength requirement above 12.
         stealthRange += armorStealthAdjustment(rogue.armor);
 
-        // Halve (rounded up) if you just rested.
-        if (rogue.justRested) {
+        // Halve (rounded up) if you just rested or searched.
+        if (rogue.justRested || rogue.justSearched) {
             stealthRange = (stealthRange + 1) / 2;
         }
 
@@ -724,12 +724,17 @@ short currentStealthRange(void) {
             stealthRange += player.status[STATUS_AGGRAVATING];
         }
 
+        // Hidden, only a third of that.
+        if (rogue.hidden) {
+            stealthRange = (stealthRange + 2) / 3;
+        }
+
         // Subtract your bonuses from rings of stealth.
         // (Cursed rings of stealth will end up adding here.)
         stealthRange -= rogue.stealthBonus;
 
         // Can't go below 2 unless you just rested.
-        if (stealthRange < 2 && !rogue.justRested) {
+        if (stealthRange < 2 && !rogue.justRested && !rogue.hidden) {
             stealthRange = 2;
         } else if (stealthRange < 1) { // Can't go below 1, ever.
             stealthRange = 1;
@@ -2204,32 +2209,66 @@ void manualSearch(void) {
 
     player.status[STATUS_SEARCHING] += 1;
 
-    /* The search strength values were chosen based on equating the expected
-    number of cells discovered by 5x 80 searches (1.7.4) and 1x 200 search
-    (1.7.5). 1x200 discovers an average of 932 cells; 5.65 times more cells than
-    the 165 of 5x80. This factor is intepreted as the advantage of undelayed
-    searching. Hence, we chose a short radius r and a long radius s such that
-
-        4 * 5.65 * E_r + E_s ~= 932
-
-    where E_x is the expected no. of cells discovered with radius x. We choose
-    r=60, s=160, giving 852 < 932 (under to account for removal of 1.7.5 stealth
-    range doubling).
-    */
-    short searchStrength = 0;
-    if (player.status[STATUS_SEARCHING] < 5) {
-        searchStrength = (rogue.awarenessBonus >= 0 ? 60 : 30);
-    } else {
-        // Do a final, larger-radius search on the fifth search in a row
-        searchStrength = 160;
-        message("you finish your detailed search of the area.", 0);
-        player.status[STATUS_SEARCHING] = 0;
-    }
+    // Each search in a row reaches farther and is surer: 3, 6, 9, 12, then 15 squares.
+    extern short secretsMissed;
+    extern boolean secretMissedInWall;
+    void giveHint(boolean inWall, boolean close);
+    const short step = player.status[STATUS_SEARCHING];
+    short searchStrength = 10 + 30 * step;
+    if (rogue.awarenessBonus < 0) searchStrength /= 2;
+    uiEvent("search", player.loc, player.loc, step, NULL);
 
     // ensure our search is no weaker than the current passive search
-    search(max(searchStrength, rogue.awarenessBonus + 30));
+    const boolean found = search(max(searchStrength, rogue.awarenessBonus + 30));
+    if (!found && secretsMissed && rand_percent(50)) {
+        giveHint(secretMissedInWall, false);
+    } else if (!found && step >= 5) {
+        message("you finish your detailed search of the area.", 0);
+    }
+    if (step >= 5) player.status[STATUS_SEARCHING] = 0;
 
     rogue.justSearched = true;
+    playerTurnEnded();
+}
+
+// Why you cannot hide here and now, or NULL if you can.
+const char *reasonNotToHide(void) {
+    boolean cover = playerInDarkness() || (pmapAt(player.loc)->flags & IS_IN_SHADOW) != 0 || pmapAt(player.loc)->layers[DUNGEON] == OPEN_DOOR || pmapAt(player.loc)->layers[DUNGEON] == MUD_DOORWAY
+        || cellHasTerrainFlag(player.loc, T_OBSTRUCTS_VISION);
+    short walls = 0;
+    for (short dir = 0; dir < 8 && !cover; dir++) {
+        const pos p = posNeighborInDirection(player.loc, dir);
+        if (!isPosInMap(p)) continue;
+        if (dir < 4 && cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY) && cellHasTerrainFlag(p, T_OBSTRUCTS_VISION)) walls++;
+        // Tall grass, statues and the like to crouch behind
+        if (!cellHasTerrainFlag(p, T_OBSTRUCTS_DIAGONAL_MOVEMENT) && cellHasTerrainFlag(p, T_OBSTRUCTS_VISION | T_OBSTRUCTS_PASSABILITY)) cover = true;
+    }
+    if (!cover && walls < 3) return "There is nowhere to hide here.";
+    for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {
+        const creature *monst = nextCreature(&it);
+        if (monstersAreEnemies(&player, monst) && !(monst->bookkeepingFlags & MB_CAPTIVE) && monst->creatureState == MONSTER_TRACKING_SCENT
+            && (pmapAt(monst->loc)->flags & IN_FIELD_OF_VIEW) && !(monst->info.flags & (MONST_INANIMATE | MONST_IMMOBILE))) {
+            return "Something is watching you. Break its line of sight first.";
+        }
+    }
+    return NULL;
+}
+
+// Crouch in cover. Until you do anything but wait or search, you are three times as hard to notice, and hunters lose you.
+void hideCommand(void) {
+    const char *why = rogue.hidden ? NULL : reasonNotToHide();
+    if (why) {
+        message(why, 0);
+        return;
+    }
+    recordKeystroke(HIDE_KEY, false, false);
+    if (!rogue.hidden) {
+        message("you slip into cover and hold your breath.", 0);
+        uiEvent("hide", player.loc, player.loc, 0, NULL);
+    }
+    rogue.hidden = true;
+    rogue.justHid = true;
+    rogue.justRested = true;
     playerTurnEnded();
 }
 
@@ -2278,6 +2317,13 @@ void playerTurnEnded(void) {
     handleXPXP();
     resetDFMessageEligibility();
     recordCurrentCreatureHealths();
+
+    if (rogue.hidden && !rogue.justHid && !rogue.justRested && !rogue.justSearched) {
+        rogue.hidden = false; // whatever you just did, it was not keeping still
+    }
+    if (!rogue.justSearched) {
+        rogue.bumpCount = 0;
+    }
 
     if (player.bookkeepingFlags & MB_IS_FALLING) {
         playerFalls();
@@ -2643,6 +2689,7 @@ void playerTurnEnded(void) {
 
     rogue.justRested = false;
     rogue.justSearched = false;
+    rogue.justHid = false;
     updateFlavorText();
 
     if (!rogue.updatedMapToShoreThisTurn) {

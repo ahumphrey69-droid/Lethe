@@ -6083,6 +6083,9 @@ static boolean hitMonsterWithProjectileWeapon(creature *thrower, creature *monst
     if (!(theItem->category & WEAPON)) {
         return false;
     }
+    // Something thrown from where it never saw you strikes as hard as any sneak attack, though it can still miss.
+    const boolean unaware = thrower == &player && monst != &player && !(monst->info.flags & MONST_INANIMATE) && !(monst->bookkeepingFlags & MB_CAPTIVE)
+        && (monst->creatureState == MONSTER_SLEEPING || monst->creatureState == MONSTER_WANDERING || monst->status[STATUS_PARALYZED]);
     // Check paladin feat before creatureState is changed
     if (thrower == &player && !(monst->info.flags & (MONST_IMMUNE_TO_WEAPONS))) {
         handlePaladinFeat(monst);
@@ -6119,6 +6122,11 @@ static boolean hitMonsterWithProjectileWeapon(creature *thrower, creature *monst
     if (thrownWeaponHit) {
         damage = monst->info.flags & (MONST_IMMUNE_TO_WEAPONS | MONST_INVULNERABLE) ? 0 :
                   (randClump(theItem->damage) * damageFraction(netEnchant(theItem)) / FP_FACTOR);
+
+        if (unaware && damage > 0) {
+            damage *= 3;
+            uiEvent("sneak", thrower->loc, monst->loc, 3, NULL);
+        }
 
         if (monst == &player) {
             applyArmorRunicEffect(armorRunicString, thrower, &damage, false);

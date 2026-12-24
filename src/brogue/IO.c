@@ -2556,6 +2556,9 @@ void executeKeystroke(signed long keystroke, boolean controlKey, boolean shiftKe
             rogue.justRested = true;
             autoRest();
             break;
+        case HIDE_KEY:
+            hideCommand();
+            break;
         case SEARCH_KEY:
             if (controlKey) {
                 rogue.disturbed = false;

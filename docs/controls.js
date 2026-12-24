@@ -9,6 +9,7 @@ const KEYS = {
   Escape: 27, Enter: 10, Backspace: 127, Delete: 127, Tab: 9
 };
 const ESC = 27, ENTER = 10, SPACE = 32;
+const WALKS = [63232, 63233, 63234, 63235, 121, 98, 117, 110];      // in the order of the game's own directions
 
 const Input = {
   queue: [], wake: null, shift: false, ctrl: false,
@@ -64,6 +65,7 @@ const Controls = {
     body.toggle('dialog', !page && (now === UI.DIALOG || now === UI.TEXT));
     body.toggle('panel', pop);
     body.toggle('covered', pop && (View.drawer || View.wide && View.panel.x - 9 < View.side));     // never let the sidebar hide part of a pop-up
+    $('hide').hidden = !(Side.data && Side.data.you.hide);
     body.toggle('looking', !page && now === UI.PLAY && game.cursorX >= 0 && !(game.cursorX === game.x && game.cursorY === game.y));
     body.toggle('drawer', View.drawer && !page);
     $('level').lastChild.textContent = View.wholeLevel ? 'Zoom in' : 'Level';
@@ -90,6 +92,7 @@ const Controls = {
       const stuck = h.key !== 122 && game.x === h.x && game.y === h.y;
       if (game.hostiles || game.seen > h.seen || game.hp < h.hp || game.depth !== h.depth || stuck) return this.release();
     }
+    if (h.context === UI.PLAY && game.blocked >> WALKS.indexOf(h.key) & 1 && WALKS.includes(h.key)) return this.release();      // only a fresh press knocks on a wall
     h.seen = game.seen; h.hp = game.hp; h.x = game.x; h.y = game.y; h.next = now + 95;
     Input.key(h.key, h.context);
   },
@@ -127,6 +130,27 @@ pad.addEventListener('pointermove', e => {
 for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(t, () => Controls.release());
 addEventListener('blur', () => { Controls.release(); Input.shift = Input.ctrl = false; });
 document.addEventListener('visibilitychange', () => Controls.release());
+
+// Search: a tap is one search; holding goes on to the fifth, and stops if anything turns up.
+{
+  const b = $('search');
+  let timer = 0, count = 0, from = null;
+  const once = () => { Input.key(115, UI.PLAY); count++; };
+  const stop = () => { clearInterval(timer); timer = 0; b.classList.remove('down'); };
+  b.addEventListener('pointerdown', e => {
+    if (game.context === UI.ACK) return Input.key(SPACE);
+    e.preventDefault(); stop(); count = 0; Fx.found = 0; from = { hp: game.hp, seen: game.seen };
+    b.classList.add('down'); once();
+    let ready = performance.now() + 420;
+    timer = setInterval(() => {
+      if (count >= 5 || Fx.found || game.hp < from.hp || game.seen > from.seen || game.context === UI.ACK || game.context === UI.DIALOG) return stop();
+      if (performance.now() < ready || game.context !== UI.PLAY || Input.queue.length) return;
+      ready = performance.now() + 300; once();
+    }, 30);
+  });
+  for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, stop);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
 
 const actions = {
   // The game first shows where exploring would lead, and sets off on a second press. One tap does both, except
@@ -190,6 +214,7 @@ addEventListener('keydown', e => {
   if (code === undefined) return;
   if (game.context === UI.PLAY && 'SOV&'.includes(String.fromCharCode(code)) && code > 32) return;      // saves, recordings and easy mode have no place here
   e.preventDefault();
+  if (e.repeat && WALKS.includes(code) && game.context === UI.PLAY && game.blocked >> WALKS.indexOf(code) & 1) return;
   Input.push(EV.KEY, code, 0);
 });
 addEventListener('keyup', e => { Input.shift = e.shiftKey; Input.ctrl = e.ctrlKey; });

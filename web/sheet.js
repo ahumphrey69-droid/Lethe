@@ -150,6 +150,7 @@ const Sheet = {
     add('Feats', 'What this run could be remembered for', key('F'));
     add('Stealth range', 'Show how close is too close', key(']'));
     add(Sound.on ? 'Sound: on' : 'Sound: off', Sound.on ? 'Tap to play in silence' : 'Tap to hear the dungeon', () => Sound.toggle());
+    if (Sound.on) add(Ambience.on ? 'Cave sounds: on' : 'Cave sounds: off', 'Drips, creeks, fire and moving air', () => Ambience.toggle());
     add('About Lethe', 'How to play, credits and license', () => $('about').showModal());
     add('Dungeon seed', 'The number this dungeon grew from', key('~'));
     add('Give up this run', 'Death is final, and so is this', key('Q'), 'grave');

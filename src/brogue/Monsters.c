@@ -1681,7 +1681,10 @@ static boolean awareOfTarget(creature *observer, creature *target) {
         retval = false;
     } else if (observer->creatureState == MONSTER_TRACKING_SCENT) {
         // already aware of the target, lose track 3% of the time if outside of stealth range.
-         if (perceivedDistance > awareness) {
+         if (perceivedDistance > awareness && target == &player && rogue.hidden && !(pmapAt(observer->loc)->flags & IN_FIELD_OF_VIEW)) {
+             // Out of sight and hidden: most soon give up. Noses are harder to fool.
+             retval = rand_percent(observer->info.monsterID == MK_JACKAL || observer->info.monsterID == MK_RAT ? 88 : 65);
+         } else if (perceivedDistance > awareness) {
              retval = rand_percent(97);
          } else {
             retval = true;

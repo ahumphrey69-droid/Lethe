@@ -1249,6 +1249,9 @@ boolean playerMoves(short direction) {
                 refreshDungeonCell((pos){ newX, newY });
             }
 
+            if (!rogue.automationActive && !committed && !player.status[STATUS_CONFUSED] && knockOnWall((pos){ newX, newY })) {
+                return false;
+            }
             messageWithColor(tileCatalog[i].flavorText, &backgroundMessageColor, 0);
         }
     }
@@ -2164,11 +2167,18 @@ void discover(short x, short y) {
     }
 }
 
+// How many secrets the last search had a chance to find and missed: something to have a feeling about.
+short secretsMissed;
+boolean secretMissedInWall;
+
 // returns true if found anything
+// The same odds for everything hidden: doors, levers and traps.
 boolean search(short searchStrength) {
     short i, j, radius, x, y, percent;
     boolean foundSomething = false;
 
+    secretsMissed = 0;
+    secretMissedInWall = false;
     radius = searchStrength / 10;
     x = player.loc.x;
     y = player.loc.y;
@@ -2179,9 +2189,6 @@ boolean search(short searchStrength) {
                 && playerCanDirectlySee(i, j)) {
 
                 percent = searchStrength - distanceBetween((pos){x, y}, (pos){i, j}) * 10;
-                if (cellHasTerrainFlag((pos){ i, j }, T_OBSTRUCTS_PASSABILITY)) {
-                    percent = percent * 2/3;
-                }
                 if (percent >= 100) {
                     pmap[i][j].flags |= KNOWN_TO_BE_TRAP_FREE;
                 }
@@ -2190,12 +2197,72 @@ boolean search(short searchStrength) {
                     if (rand_percent(percent)) {
                         discover(i, j);
                         foundSomething = true;
+                        uiEvent("find", player.loc, (pos){ i, j }, 0, NULL);
+                    } else if (percent > 0) {
+                        secretsMissed++;
+                        if (cellHasTerrainFlag((pos){ i, j }, T_OBSTRUCTS_PASSABILITY)) secretMissedInWall = true;
                     }
                 }
             }
         }
     }
     return foundSomething;
+}
+
+// A feeling that something is hidden nearby. It is only ever given when it is true.
+void giveHint(boolean inWall, boolean close) {
+    static const char *const walls[] = {
+        "it sounds hollow here.", "a thread of cold air brushes your hand.", "the mortar here is newer than the rest.",
+        "your torch leans toward the wall.", "something about these stones seems not right.", "you hear the faintest echo, where there should be none."
+    };
+    static const char *const floors[] = {
+        "something seems not right.", "the dust on the floor lies too evenly.", "you have a feeling you should not take another step.", "you hear a tiny click settle somewhere."
+    };
+    const short oldRNG = rogue.RNG;
+    rogue.RNG = RNG_COSMETIC;
+    const char *hint = inWall ? walls[close ? rand_range(0, 5) : rand_range(1, 5)] : floors[rand_range(0, 3)];
+    rogue.RNG = oldRNG;
+    messageWithColor(hint, &itemMessageColor, 0);
+    uiEvent("hollow", player.loc, player.loc, inWall, NULL);
+}
+
+// Walking into a wall tests that one spot. If something is there, each push in a row is likelier to find it.
+// Takes a turn. Returns false if this is not that kind of wall.
+boolean knockOnWall(pos loc) {
+    const enum tileType tile = pmapAt(loc)->layers[DUNGEON];
+    const unsigned long solid = T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_VISION | T_OBSTRUCTS_DIAGONAL_MOVEMENT;
+    if ((tileCatalog[tile].flags & solid) != solid || !(pmapAt(loc)->flags & (DISCOVERED | MAGIC_MAPPED))) return false;
+
+    if (posEq(rogue.bumpLoc, loc) && rogue.bumpCount > 0) rogue.bumpCount++; else rogue.bumpCount = 1;
+    rogue.bumpLoc = loc;
+    rogue.justSearched = true;
+
+    if (cellHasTMFlag(loc, TM_IS_SECRET)) {
+        if (rand_percent(10 + 30 * rogue.bumpCount)) {
+            discover(loc.x, loc.y);
+            uiEvent("find", player.loc, loc, 0, NULL);
+            messageWithColor("the stones give way under your hand. There is something here!", &itemMessageColor, 0);
+            rogue.bumpCount = 0;
+        } else {
+            giveHint(true, true);
+        }
+    } else {
+        boolean near = false;
+        for (short dx = -2; dx <= 2 && !near; dx++) {
+            for (short dy = -2; dy <= 2 && !near; dy++) {
+                const pos p = { loc.x + dx, loc.y + dy };
+                near = isPosInMap(p) && cellHasTMFlag(p, TM_IS_SECRET) && cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY) && playerCanDirectlySee(p.x, p.y);
+            }
+        }
+        if (near && rand_percent(50)) {
+            giveHint(true, false);
+        } else {
+            messageWithColor("you push at the wall, and find nothing.", &backgroundMessageColor, 0);
+            uiEvent("knock", player.loc, loc, 0, NULL);
+        }
+    }
+    playerTurnEnded();
+    return true;
 }
 
 boolean proposeOrConfirmLocation(pos target, char *failureMessage) {

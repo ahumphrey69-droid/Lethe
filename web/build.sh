@@ -2,12 +2,12 @@
 # Builds docs/ (the site GitHub Pages serves) from the Brogue sources. Needs Emscripten (emcc) and Python 3.
 set -e
 cd "$(dirname "$0")/.."
-OUT=docs; OBJ=web/obj; mkdir -p $OUT $OBJ
-python3 - <<'P'
+OUT=${OUT:-docs}; OBJ=${OBJ:-web/obj}; mkdir -p $OUT $OBJ
+OBJ=$OBJ python3 - <<'P'
 d=open('bin/assets/tiles.bin','rb').read()
-open('web/obj/tiles-bin.inc','w').write(','.join(str(b-256 if b>127 else b) for b in d))
+open(__import__("os").environ["OBJ"]+"/tiles-bin.inc","w").write(','.join(str(b-256 if b>127 else b) for b in d))
 P
-CF="-O2 -std=gnu99 -DBROGUE_WASM -DDATADIR=. -DBROGUE_EXTRA_VERSION=\"\" -Isrc/brogue -Isrc/platform -Isrc/variants -I$OBJ -Wno-everything -Dmain=brogueMain"
+CF="$EXTRA -O2 -std=gnu99 -DBROGUE_WASM -DDATADIR=. -DBROGUE_EXTRA_VERSION=\"\" -Isrc/brogue -Isrc/platform -Isrc/variants -I$OBJ -Wno-everything -Dmain=brogueMain"
 for f in src/brogue/*.c src/variants/*.c src/platform/{main,platformdependent,null-platform,wasm-platform,wasm-tiles}.c external/cJSON/cJSON.c; do
   o=$OBJ/$(basename $f .c).o
   [ $o -nt $f ] || echo "$f $o"

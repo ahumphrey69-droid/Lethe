@@ -24,13 +24,13 @@ no levels or experience; the game must be fully playable muted, on a phone, with
 - [x] A run finishes on the rules it began with, so later rounds never break it.
 - [x] Title is New Game / Continue only. No Save, Load or "save recording" prompts.
 
-## Round 3, v0.8: searching and hiding
-- [ ] Search ramps over five turns (reach 3, 6, 9, 12, 15; certain within 3 on the 4th, 6 on the 5th). Same odds for doors, traps, levers.
-- [ ] Hold Search to keep going; stops when something turns up. A ring of light shows the reach. Searching is quiet, like resting.
-- [ ] Bumping a wall searches that spot, one turn, fresh taps only. Odds climb until certain.
-- [ ] Hints when a secret is near but missed ("It sounds hollow", "Something seems not right"...). Always true; silence proves nothing.
-- [ ] Sneak attacks count at range: thrown weapons do triple damage to anything that hasn't noticed you (today they get nothing). Never 5x, and they can still miss. The announcement covers the Throw button too.
-- [ ] Hide: needs cover, must be unseen, ends on moving; hunters come to where they lost you.
+## Round 3, v0.8: searching and hiding (done)
+- [x] Search ramps over five turns (reach 3, 6, 9, 12, 15; certain within 3 on the 4th, 6 on the 5th). Same odds for doors, traps, levers.
+- [x] Hold Search to keep going; stops when something turns up. A ring of light shows the reach. Searching is quiet, like resting.
+- [x] Bumping a wall searches that spot, one turn, fresh taps only. Odds climb until certain.
+- [x] Hints when a secret is near but missed ("It sounds hollow", "Something seems not right"...). Always true; silence proves nothing.
+- [x] Sneak attacks count at range: thrown weapons do triple damage to anything that hasn't noticed you (today they get nothing). Never 5x, and they can still miss. The announcement covers the Throw button too.
+- [x] Hide: needs cover, must be unseen, ends on moving; hunters come to where they lost you.
 
 ## Round 4, the avatar (done in v0.6, apart from the legendaries)
 The map keeps its current look. The detail goes into the sidebar.

@@ -104,7 +104,7 @@ const Fx = {
       case 'trap': this.ring(x1, y1, '#ff8a4d', 0.2, 1.8, 420, 3.5); break;
       case 'splash': if (amount) this.ring(x1, y1, '#8fc8ff', 0.2, 0.9, 420); break;
       case 'search': this.ring(x1, y1, '#ffe2a0', 0.3, amount * 3, 620, 2); break;
-      case 'find': this.ring(x1, y1, '#ffe2a0', 0.1, 1.5, 700, 4); this.sparks(x1, y1, '#ffe2a0', 14, 1.2, 700); break;
+      case 'find': this.found = performance.now(); this.ring(x1, y1, '#ffe2a0', 0.1, 1.5, 700, 4); this.sparks(x1, y1, '#ffe2a0', 14, 1.2, 700); break;
       case 'hollow': this.ring(x1, y1, '#c9a2ff', 0.1, 0.9, 600, 3); break;
       case 'knock': this.sparks(x1, y1, '#8d8594', 4, 0.4, 260); break;
       case 'hide': this.ring(x1, y1, '#8f7ad0', 1.4, 0.2, 480, 3); break;

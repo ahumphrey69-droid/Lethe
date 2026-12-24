@@ -30,7 +30,7 @@ static boolean screenChanged = true;
 
 // Everything the page needs to know beyond the picture. The order is mirrored in web/game.js.
 enum { S_CONTEXT, S_IN_GAME, S_PLAYER_X, S_PLAYER_Y, S_CURSOR_X, S_CURSOR_Y, S_HP, S_MAX_HP,
-       S_HOSTILES, S_SEEN, S_DEPTH, S_NUTRITION, S_NUTRITION_MAX, S_TURN, S_COUNT };
+       S_HOSTILES, S_SEEN, S_DEPTH, S_NUTRITION, S_NUTRITION_MAX, S_TURN, S_BLOCKED, S_WATER, S_FIRE, S_LAVA, S_CHASM, S_COUNT };
 static int state[S_COUNT];
 static enum graphicsModes showGraphics = TEXT_GRAPHICS;
 
@@ -137,8 +137,39 @@ static int hostilesInView(boolean sleepersToo) {
     return count;
 }
 
+// Which of the eight directions lead into something solid, so that a held arrow stops short of the wall.
+static int blockedWays(void) {
+    int mask = 0;
+    for (int dir = 0; dir < 8; dir++) {
+        const pos p = posNeighborInDirection(player.loc, dir);
+        if (!isPosInMap(p) || ((pmapAt(p)->flags & (DISCOVERED | MAGIC_MAPPED)) && cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY))
+            || diagonalBlocked(player.loc.x, player.loc.y, p.x, p.y, false)) mask |= 1 << dir;
+    }
+    return mask;
+}
+
+// How far off the nearest of each thing that makes a sound is, among what the player knows of. 99 if none is near.
+static int nearest[4];
+static void listenAround(void) {
+    for (int i = 0; i < 4; i++) nearest[i] = 99;
+    for (int x = max(0, player.loc.x - 16); x <= min(DCOLS - 1, player.loc.x + 16); x++) {
+        for (int y = max(0, player.loc.y - 16); y <= min(DROWS - 1, player.loc.y + 16); y++) {
+            if (!(pmap[x][y].flags & DISCOVERED)) continue;
+            const int away = max(abs(x - player.loc.x), abs(y - player.loc.y));
+            const pos p = { x, y };
+            const enum tileType liquid = pmap[x][y].layers[LIQUID];
+            if (liquid == DEEP_WATER || liquid == SHALLOW_WATER) nearest[0] = min(nearest[0], away);
+            if (cellHasTerrainFlag(p, T_IS_FIRE)) nearest[1] = min(nearest[1], away);
+            else if (pmap[x][y].layers[DUNGEON] == TORCH_WALL) nearest[1] = min(nearest[1], away + 5);
+            if (cellHasTerrainFlag(p, T_LAVA_INSTA_DEATH)) nearest[2] = min(nearest[2], away);
+            else if (cellHasTerrainFlag(p, T_AUTO_DESCENT)) nearest[3] = min(nearest[3], away);
+        }
+    }
+}
+
 static void updateState(enum uiContexts context) {
     const boolean inGame = rogue.gameInProgress && levels != NULL && !rogue.gameHasEnded;
+    if (inGame && context == UI_PLAY) listenAround();
     const int now[S_COUNT] = {
         [S_CONTEXT] = context,
         [S_IN_GAME] = inGame,
@@ -153,7 +184,9 @@ static void updateState(enum uiContexts context) {
         [S_DEPTH] = rogue.depthLevel,
         [S_NUTRITION] = player.status[STATUS_NUTRITION],
         [S_NUTRITION_MAX] = STOMACH_SIZE,
-        [S_TURN] = rogue.playerTurnNumber
+        [S_TURN] = rogue.playerTurnNumber,
+        [S_BLOCKED] = (inGame && context == UI_PLAY) ? blockedWays() : state[S_BLOCKED],
+        [S_WATER] = nearest[0], [S_FIRE] = nearest[1], [S_LAVA] = nearest[2], [S_CHASM] = nearest[3]
     };
     if (memcmp(now, state, sizeof(now))) {
         memcpy(state, now, sizeof(now));
@@ -217,6 +250,7 @@ static void putStatuses(const creature *monst) {
     char buf[COLS * 2];
     int count = 0;
     put("\"states\":[");
+    if (monst == &player && rogue.hidden) put("%s", "{\"name\":\"Hidden\",\"kind\":\"good\",\"left\":1,\"of\":1}"), count++;
     for (int i = 0; i < NUMBER_OF_STATUS_EFFECTS; i++) {
         if (monst->status[i] <= 0 || i == STATUS_NUTRITION || (!statusEffectCatalog[i].name[0] && i != STATUS_LEVITATING && i != STATUS_POISONED)) continue;
         const boolean good = (i == STATUS_TELEPATHIC || i == STATUS_LEVITATING || i == STATUS_HASTED || i == STATUS_IMMUNE_TO_FIRE
@@ -448,7 +482,7 @@ static void report(void) {
     put("{\"you\":{");
     putSprite(G_PLAYER, &fore);
     const boolean armorKnown = !rogue.armor || (rogue.armor->flags & ITEM_IDENTIFIED);
-    put(",\"arms\":%i", fontIndex(G_WEAPON));
+    put(",\"arms\":%i,\"hide\":%s", fontIndex(G_WEAPON), !rogue.hidden && !reasonNotToHide() ? "true" : "false");
     put(",\"strength\":%i,\"weak\":%s,\"armor\":%i,\"armorKnown\":%s,\"stealth\":%i,\"gold\":%li,\"hunger\":\"%s\",",
         rogue.strength - player.weaknessAmount, player.weaknessAmount ? "true" : "false",
         armorKnown ? (int) displayedArmorValue() : (int) estimatedArmorValue(), armorKnown ? "true" : "false",
@@ -659,3 +693,21 @@ int wasmMain(int argc, char *argv[]) __asm__("main");
 int wasmMain(int argc, char *argv[]) {
     return brogueMain(argc, argv);
 }
+
+#ifdef LETHE_TEST
+// Only in the test build: sets up situations that would take hours of play to meet.
+EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
+    const pos east = { player.loc.x + a, player.loc.y + b };
+    switch (what) {
+        case 1: pmapAt(east)->layers[DUNGEON] = SECRET_DOOR; pmapAt(east)->flags |= DISCOVERED; return 1;
+        case 2: { creature *m = generateMonster(a, false, false); pos p; getQualifyingLocNear(&p, player.loc, true, 0, T_PATHING_BLOCKER, HAS_PLAYER | HAS_MONSTER, false, false); m->loc = p; pmapAt(p)->flags |= HAS_MONSTER; m->creatureState = b; return p.x * 100 + p.y; }
+        case 3: return pmapAt(east)->layers[DUNGEON];
+        case 4: { int n = 0; for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *m = nextCreature(&it); if (m->creatureState == MONSTER_TRACKING_SCENT) n++; } return n; }
+        case 5: rogue.depthLevel = a; return a;
+        case 6: { item *it = generateItem(a, b); identify(it); addItemToPack(it); return it->inventoryLetter; }
+        case 7: player.currentHP = a; return a;
+        case 8: return rogue.stealthRange * 100 + rogue.hidden * 10;
+    }
+    return 0;
+}
+#endif

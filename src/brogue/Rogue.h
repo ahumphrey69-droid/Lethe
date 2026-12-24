@@ -1207,6 +1207,7 @@ enum tileFlags {
 #define CREATE_ITEM_MONSTER_KEY 'C'
 #define EXPLORE_KEY         'x'
 #define AUTOPLAY_KEY        'A'
+#define HIDE_KEY            '_'
 #define SEED_KEY            '~'
 #define EASY_MODE_KEY       '&'
 #define ESCAPE_KEY          '\033'
@@ -2482,6 +2483,10 @@ typedef struct playerCharacter {
     boolean automationActive;           // cut some corners during redraws to speed things up
     boolean justRested;                 // previous turn was a rest -- used in stealth
     boolean justSearched;               // previous turn was a search -- used in manual searches
+    boolean hidden;                     // crouched in cover: harder to notice until you do anything but wait or search
+    boolean justHid;
+    pos bumpLoc;                        // the wall being knocked on, and how many times in a row
+    short bumpCount;
     boolean cautiousMode;               // used to prevent careless deaths caused by holding down a key
     boolean receivedLevitationWarning;  // only warn you once when you're hovering dangerously over liquid
     boolean updatedSafetyMapThisTurn;   // so it's updated no more than once per turn
@@ -3165,6 +3170,9 @@ extern "C" {
     void extinguishFireOnCreature(creature *monst);
     void autoRest(void);
     void manualSearch(void);
+    void hideCommand(void);
+    const char *reasonNotToHide(void);
+    boolean knockOnWall(pos loc);
     boolean startFighting(enum directions dir, boolean tillDeath);
     void autoFight(boolean tillDeath);
     void synchronizePlayerTimeState(void);
