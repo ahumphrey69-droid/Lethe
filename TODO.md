@@ -37,6 +37,7 @@ The map keeps its current look. The detail goes into the sidebar.
 - [ ] Enchantment glows, unknown items look plain, cursed things look wrong. Legendaries get their own art.
 - [ ] It reacts: hurt, poisoned, burning, hasted, hidden. Lit by the torchlight where you stand.
 - [ ] Tap a worn item to see it large, with its text and (later) its history.
+- [ ] The first few legendaries: one of a kind, powerful with a cost, each with its own drawing on the avatar. Agree on them with Arthur first.
 - [ ] Show one armor and three weapons first, before drawing the rest.
 
 ## Round 5: rooms with a purpose
@@ -51,7 +52,7 @@ The map keeps its current look. The detail goes into the sidebar.
 - [ ] Items that carry their history. Companions who can disappoint.
 
 ## Later
-- [ ] Legendaries: something powerful, with a cost.
+- [ ] More legendaries.
 - [ ] The thief: pickpocketing, stealth gear, victims who remember.
 - [ ] Generative items, breeding monsters, growing-mushroom rooms.
 - [ ] Map art, if wanted: curved shorelines, 5 puddle shapes, variants of grass and rubble.
