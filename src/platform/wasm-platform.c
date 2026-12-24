@@ -39,6 +39,9 @@ EM_JS(void, hostPresent, (const void *cellData, const void *layerData, const int
 });
 EM_JS(int, hostPoll, (int *out), { return Host.poll(out); });
 EM_JS(void, hostReport, (const char *json), { Host.report(UTF8ToString(json)); });
+EM_JS(void, hostEvent, (const char *what, int x0, int y0, int x1, int y1, int amount, int glyph, int rgb), {
+    Host.event(UTF8ToString(what), x0, y0, x1, y1, amount, glyph, rgb);
+});
 EM_JS(int, hostHasInput, (int motionCounts), { return Host.hasInput(motionCounts); });
 EM_JS(int, hostModifier, (int which), { return Host.modifier(which); });
 EM_JS(void, hostSyncFiles, (void), { Host.syncFiles(); });
@@ -157,6 +160,13 @@ static void updateState(enum uiContexts context) {
     }
 }
 
+void uiEvent(const char *what, pos from, pos to, int amount, const item *theItem) {
+    if (rogue.playbackMode || rogue.playbackFastForward || rogue.gameHasEnded) return;
+    const color *c = theItem && theItem->foreColor ? theItem->foreColor : &itemColor;
+    hostEvent(what, from.x, from.y, to.x, to.y, amount, theItem ? fontIndex(theItem->displayChar) : 0,
+              channel(c->red) << 16 | channel(c->green) << 8 | channel(c->blue));
+}
+
 static void updateScreen(enum uiContexts context) {
     for (int y = 0; y < ROWS; y++) {
         for (int x = 0; x < COLS; x++) {
@@ -254,11 +264,12 @@ static void putCreatures(void) {
     put("\"creatures\":[");
     for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it) && count < 40;) {
         creature *monst = nextCreature(&it);
-        if (!canSeeMonster(monst) || (monst->info.flags & MONST_NOT_LISTED_IN_SIDEBAR)) continue;
+        if (!canSeeMonster(monst)) continue;
+        const boolean minor = (monst->info.flags & MONST_NOT_LISTED_IN_SIDEBAR) != 0;   // conjured blades and the like: the page gives them one row together
         enum displayGlyph glyph;
         color fore, back;
         getCellAppearance(monst->loc, &glyph, &fore, &back);
-        monsterName(buf, monst, false);
+        if (minor) strcpy(buf, monst->info.monsterName); else monsterName(buf, monst, false);
         upperCase(buf);
         put("%s{\"name\":", count++ ? "," : "");
         putText(buf);
@@ -267,6 +278,7 @@ static void putCreatures(void) {
         put(",\"hp\":%i,\"maxHp\":%i,\"mood\":\"%s\",\"enemy\":%s,", monst->currentHP,
             (monst->info.flags & MONST_INVULNERABLE) ? 0 : monst->info.maxHP, fooled ? "dancing" : mood(monst),
             monstersAreEnemies(&player, monst) && !(monst->bookkeepingFlags & MB_CAPTIVE) ? "true" : "false");
+        if (minor) put("\"minor\":true,");
         if (monst->mutationIndex >= 0 && !fooled) {
             put("\"mutation\":");
             putText(mutationCatalog[monst->mutationIndex].title);
@@ -316,9 +328,110 @@ static void putGear(void) {
         itemName(theItem, buf, true, false, NULL);
         put("%s{\"slot\":\"%s\",\"name\":", count++ ? "," : "", slots[i]);
         putText(buf);
-        put(",\"cursed\":%s}", (theItem->flags & ITEM_IDENTIFIED) && theItem->enchant1 < 0 ? "true" : "false");
+        const boolean known = (theItem->flags & ITEM_IDENTIFIED) != 0;
+        put(",\"letter\":%i", theItem->inventoryLetter);
+        put(",\"kind\":%i,\"known\":%s,\"plus\":%i,\"runic\":%i,\"cursed\":%s}", theItem->kind, known ? "true" : "false", known ? theItem->enchant1 : 0,
+            (theItem->flags & ITEM_RUNIC) && (theItem->flags & ITEM_RUNIC_IDENTIFIED) ? theItem->enchant2 : -1,
+            (known && theItem->enchant1 < 0) || ((theItem->flags & ITEM_MAGIC_DETECTED) && itemMagicPolarity(theItem) == -1) ? "true" : "false");
     }
     put("]");
+}
+
+static const char *kindName(const item *theItem) {
+    static char name[COLS * 3];
+    item one = *theItem;
+    one.quantity = 1;
+    itemName(&one, name, false, false, NULL);
+    return name;
+}
+
+// What could be thrown or zapped at an enemy from here, best first left to the page.
+static void putShots(void) {
+    int count = 0;
+    put("\"shots\":[");
+    for (item *theItem = packItems->nextItem; theItem != NULL; theItem = theItem->nextItem) {
+        const itemTable *table = tableForItemCategory(theItem->category);
+        const boolean known = table && table[theItem->kind].identified;
+        const char *way = NULL;
+        if (theItem->category & WEAPON) {
+            if (theItem->kind == DART || theItem->kind == JAVELIN || theItem->kind == INCENDIARY_DART) way = "throw";
+        } else if (theItem->category & STAFF) {
+            if (!known || !(boltCatalog[table[theItem->kind].power].flags & BF_TARGET_ALLIES)) way = "zap";
+        } else if (theItem->category & WAND) {
+            if (!known || !(boltCatalog[table[theItem->kind].power].flags & BF_TARGET_ALLIES)) way = "zap";
+        } else if ((theItem->category & POTION) && known
+                   && (theItem->kind == POTION_POISON || theItem->kind == POTION_CONFUSION || theItem->kind == POTION_PARALYSIS
+                       || theItem->kind == POTION_INCINERATION || theItem->kind == POTION_DARKNESS || theItem->kind == POTION_LICHEN
+                       || theItem->kind == POTION_DESCENT)) {
+            way = "throw";
+        }
+        if (!way) continue;
+        put("%s{\"letter\":%i,\"way\":\"%s\",\"weapon\":%s,\"count\":%i,\"charges\":%i,", count++ ? "," : "", theItem->inventoryLetter, way,
+            theItem->category & WEAPON ? "true" : "false", theItem->quantity,
+            (theItem->category & (STAFF | WAND)) && (theItem->flags & (ITEM_IDENTIFIED | ITEM_MAX_CHARGES_KNOWN)) && (theItem->flags & ITEM_IDENTIFIED) ? theItem->charges : -1);
+        putSprite(theItem->displayChar, theItem->foreColor ? theItem->foreColor : &itemColor);
+        put(",\"name\":");
+        putText(kindName(theItem));
+        put("}");
+    }
+    put("]");
+}
+
+// Whether something thrown from here would reach that square.
+static const char *shotAt(pos target) {
+    pos path[DCOLS * 2];
+    const int reach = 12 + 2 * max(rogue.strength - player.weaknessAmount - 12, 2);
+    const int length = getLineCoordinates(path, player.loc, target, &boltCatalog[BOLT_NONE]);
+    for (int i = 0; i < length; i++) {
+        if (i >= reach) return "far";
+        if (posEq(path[i], target)) return "clear";
+        if (cellHasTerrainFlag(path[i], T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_VISION)) return "blocked";
+        const creature *inWay = monsterAtLoc(path[i]);
+        if (inWay && inWay != &player && canSeeMonster(inWay)) return "blocked";
+    }
+    return "blocked";
+}
+
+static void putPack(void) {
+    char buf[COLS * 3];
+    int count = 0;
+    put("\"pack\":[");
+    for (item *theItem = packItems->nextItem; theItem != NULL; theItem = theItem->nextItem) {
+        const itemTable *table = tableForItemCategory(theItem->category);
+        const boolean kindKnown = !table || table[theItem->kind].identified;
+        const char *group = theItem->category & WEAPON ? "Weapons" : theItem->category & ARMOR ? "Armor" : theItem->category & FOOD ? "Food"
+            : theItem->category & POTION ? "Potions" : theItem->category & SCROLL ? "Scrolls" : theItem->category & (STAFF | WAND) ? "Staffs and wands"
+            : theItem->category & RING ? "Rings" : theItem->category & CHARM ? "Charms" : "Treasures";
+        itemName(theItem, buf, true, true, NULL);
+        put("%s{\"letter\":%i,\"group\":\"%s\",\"worn\":%s,\"use\":\"%s\",\"call\":%s,\"magic\":%i,", count++ ? "," : "", theItem->inventoryLetter, group,
+            theItem->flags & ITEM_EQUIPPED ? "true" : "false",
+            theItem->category & (WEAPON | ARMOR | RING) ? "equip" : theItem->category & FOOD ? "eat" : theItem->category & POTION ? "drink" : theItem->category & SCROLL ? "read"
+                : theItem->category & (STAFF | WAND) ? "zap" : theItem->category & CHARM ? "use" : "",
+            !kindKnown && !(theItem->category & (WEAPON | ARMOR)) ? "true" : "false",
+            theItem->flags & (ITEM_MAGIC_DETECTED | ITEM_IDENTIFIED) || (table && table[theItem->kind].identified && !(theItem->category & (WEAPON | ARMOR | RING))) ? itemMagicPolarity(theItem) : 0);
+        putSprite(theItem->displayChar, theItem->foreColor ? theItem->foreColor : &itemColor);
+        put(",\"slot\":\"%s\",\"kind\":%i,\"plus\":%i,\"runic\":%i,\"cursed\":%s", theItem->category & WEAPON ? "weapon" : theItem->category & ARMOR ? "armor" : "", theItem->kind,
+            theItem->flags & ITEM_IDENTIFIED ? theItem->enchant1 : 0, (theItem->flags & ITEM_RUNIC) && (theItem->flags & ITEM_RUNIC_IDENTIFIED) ? theItem->enchant2 : -1,
+            ((theItem->flags & ITEM_IDENTIFIED) && theItem->enchant1 < 0) || ((theItem->flags & ITEM_MAGIC_DETECTED) && itemMagicPolarity(theItem) == -1) ? "true" : "false");
+        put(",\"name\":");
+        putText(buf);
+        put("}");
+    }
+    put("],\"room\":%i", MAX_PACK_ITEMS - numberOfItemsInPack());
+}
+
+// The full description of something in the pack, asked for by the page when the player taps it.
+EMSCRIPTEN_KEEPALIVE const char *wasmItemDetails(int letter) {
+    static char text[COLS * 100];
+    item *theItem = rogue.gameInProgress ? itemOfPackLetter(letter) : NULL;
+    text[0] = '\0';
+    if (theItem) {
+        const short oldRNG = rogue.RNG;
+        rogue.RNG = RNG_COSMETIC;
+        itemDetails(text, theItem);
+        rogue.RNG = oldRNG;
+    }
+    return text;
 }
 
 static void report(void) {
@@ -334,6 +447,7 @@ static void report(void) {
     put("{\"you\":{");
     putSprite(G_PLAYER, &fore);
     const boolean armorKnown = !rogue.armor || (rogue.armor->flags & ITEM_IDENTIFIED);
+    put(",\"arms\":%i", fontIndex(G_WEAPON));
     put(",\"strength\":%i,\"weak\":%s,\"armor\":%i,\"armorKnown\":%s,\"stealth\":%i,\"gold\":%li,\"hunger\":\"%s\",",
         rogue.strength - player.weaknessAmount, player.weaknessAmount ? "true" : "false",
         armorKnown ? (int) displayedArmorValue() : (int) estimatedArmorValue(), armorKnown ? "true" : "false",
@@ -347,6 +461,15 @@ static void report(void) {
     putCreatures();
     put(",");
     putThings();
+    put(",");
+    putShots();
+    put(",");
+    putPack();
+    if (uiContext == UI_DIALOG && (uiAskItems[0] || uiAskText[0])) {
+        put(",\"ask\":{\"items\":\"%s\",\"text\":", uiAskItems);
+        putText(uiAskText);
+        put("}");
+    }
     if (uiLookText[0] && uiContext == UI_PLAY) {
         char name[COLS * 3];
         creature *monst = monsterAtLoc(uiLookLoc);
@@ -356,7 +479,13 @@ static void report(void) {
         // The square is lit up as the cursor, so take the thing's own color where it has one.
         if (monst && canSeeMonster(monst)) {
             monsterName(name, monst, false);
-            put("\"kind\":\"creature\",");
+            put("\"kind\":\"creature\",\"shot\":\"%s\",", shotAt(uiLookLoc));
+            if (monstersAreEnemies(&player, monst) && !(monst->info.flags & (MONST_INANIMATE | MONST_INVULNERABLE | MONST_IMMUNE_TO_WEAPONS))
+                && !(monst->bookkeepingFlags & MB_CAPTIVE) && !player.status[STATUS_HALLUCINATING]
+                && (monst->creatureState == MONSTER_SLEEPING || monst->creatureState == MONSTER_WANDERING || monst->status[STATUS_PARALYZED])) {
+                const int times = rogue.weapon && (rogue.weapon->flags & ITEM_SNEAK_ATTACK_BONUS) ? 5 : 3;
+                put("\"sneak\":%i,\"fatal\":%s,", times, player.info.damage.upperBound * times >= monst->currentHP ? "true" : "false");
+            }
             putSprite(glyph, monst->info.foreColor ? monst->info.foreColor : &white);
         } else {
             if (theItem) describedItemName(theItem, name, sizeof(name)); else name[0] = '\0';

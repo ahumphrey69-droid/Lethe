@@ -14,7 +14,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root { color-scheme: dark; --bg: #07060b; --ink: #e2dacb; --dim: #a79db0; --ember: #f0a04b; --stone: #2a2236; }
+:root { color-scheme: dark; --bg: #07060b; --ink: #e8dfcf; --dim: #a89eb2; --ember: #f0a04b; --stone: #2a2236; --line: #55466a; --gold: #c9a05a;
+  --plate: linear-gradient(#352b45, #221a2e); --emboss: inset 0 1px 0 #ffffff1c, inset 0 -2px 0 #0006, 0 2px 6px #0008; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #000; color: var(--ink); font: 16px/1.35 Georgia, 'Times New Roman', serif; position: fixed; inset: 0; overflow: hidden;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -146,29 +147,120 @@ dialog { max-width: 34em; max-height: 88dvh; overflow: auto; border: 0; border-r
 dialog::backdrop { background: #000a; }
 dialog h1 { margin: 0 0 10px; font-size: 24px; font-weight: normal; color: var(--ember); }
 dialog a { color: var(--ember); }
+
+#fx { position: absolute; left: 0; top: 0; pointer-events: none; }
+.icon { width: 22px; height: 22px; fill: currentColor; display: block; }
+#frame { position: absolute; pointer-events: none; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 0 0 3px #0c0812, 0 0 0 4px #7a5f36, 0 12px 50px 10px #000c; }
+
+/* Sheets: the pack, items, the menu and questions */
+#sheet { position: absolute; inset: 0; z-index: 1; display: none; place-items: center; padding: 10px; background: #050309b8; }
+body.sheeted #sheet { display: grid; animation: fade .14s; }
+.card { display: flex; flex-direction: column; width: min(620px, 100%); max-height: 100%; border-radius: 14px; overflow: hidden; background: radial-gradient(130% 80% at 50% -10%, #33284a, #15101e 62%); border: 1px solid #7a5f36; box-shadow: 0 0 0 3px #0c0812, 0 0 0 4px #4a3d5c, 0 18px 60px #000; animation: rise .18s ease-out; }
+.card.tall { height: min(680px, 100%); } .card.small { width: min(430px, 100%); }
+.card header { display: flex; align-items: center; gap: 12px; padding: 12px 12px 10px 20px; border-bottom: 1px solid #0008; box-shadow: 0 1px 0 #ffffff12; }
+.card h2 { flex: 1; margin: 0; font-size: 21px; font-weight: normal; line-height: 1.2; color: #f3dfb4; }
+.round { width: 44px; height: 44px; border-radius: 50%; background: #0005; color: var(--dim); font-size: 17px; }
+.items, .menu, .detail, .question { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; padding: 6px 14px 16px; }
+.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); align-content: start; gap: 6px; }
+.items h3 { grid-column: 1 / -1; margin: 10px 4px 0; font-size: 14px; font-weight: normal; color: var(--gold); }
+.item { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 5px 12px 5px 6px; text-align: left; font-size: 16px; line-height: 1.2; background: #ffffff0c; border-radius: 9px; }
+.item:active, .menu button:active { background: #ffffff20; } .item:disabled { opacity: .4; }
+.item > span:last-child::first-letter { text-transform: uppercase; }
+.tile { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 7px; background: #0b0711; box-shadow: inset 0 0 0 1px #4a3d5c; }
+.tile .avatar { width: 38px; height: 38px; } .card h2::first-letter { text-transform: uppercase; }
+.item.fine .tile { box-shadow: inset 0 0 0 1px #5f86d8, 0 0 9px #4a70ff44; } .item.foul .tile { box-shadow: inset 0 0 0 1px #b04040, 0 0 9px #ff303044; }
+.detail { display: flex; gap: 20px; padding: 18px 20px; align-items: flex-start; }
+.detail .text { flex: 1; font-size: 17px; line-height: 1.45; } .detail .text p { margin: 0 0 12px; }
+.arch.art { flex: none; width: 150px; height: 200px; place-items: center; position: sticky; top: 0; } .art .avatar { width: 100%; height: 100%; min-height: 0; }
+.question { font-size: 19px; line-height: 1.45; padding: 18px 22px; } .question p { margin: 0 0 8px; }
+.card footer { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px; border-top: 1px solid #0008; background: #0003; }
+.card footer button { flex: 1; min-height: 50px; min-width: 84px; font-size: 17px; background: var(--plate); box-shadow: var(--emboss); }
+.card footer.note { justify-content: space-between; font-size: 15px; padding: 10px 20px; }
+.gold, .card footer button.gold { background: linear-gradient(#ffc573, #d98a35); color: #1f1206; box-shadow: inset 0 1px 0 #fff8, inset 0 -2px 0 #0003, 0 2px 8px #0008; }
+.coin { color: #f0cd72; }
+.menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); align-content: start; gap: 8px; padding-top: 14px; }
+.menu button { display: grid; gap: 1px; min-height: 60px; padding: 9px 14px; text-align: left; background: #ffffff0c; }
+.menu b { font-weight: normal; font-size: 17px; } .menu span { font-size: 14px; color: var(--dim); } .menu .grave b { color: #ff8a72; }
+@media (max-width: 520px) { .detail { flex-direction: column; } .arch.art { position: static; width: 110px; height: 140px; align-self: center; } }
+@media (max-height: 520px) { .card header { padding: 5px 8px 5px 16px; } .card h2 { font-size: 19px; } .card footer { padding: 7px 10px; } .card footer button { min-height: 44px; } }
+
+/* The sidebar, cut from the same stone */
+#side { background: radial-gradient(120% 40% at 40% 0, #251b38, #0000 70%), linear-gradient(#120d1b, #0a0710); box-shadow: inset -1px 0 #7a5f36, inset -4px 0 #0c0812, inset -5px 0 #3a2f4a; padding: 12px 18px 8px 13px; }
+#side .top { height: 236px; gap: 11px; }
+.arch { border-color: #6a577f; background: radial-gradient(90% 60% at 50% 34%, #3c2d52, #120c1b 80%); box-shadow: inset 0 0 22px #000b, 0 0 0 1px #0c0812, 0 0 0 2px #7a5f36; }
+.arch.figure, #side .top .arch.figure { flex: 1.3; padding: 10px 0 0; place-items: end center; }
+body:not(.wide) #side .top .arch.figure { flex: none; width: 118px; padding: 4px 0 0; }
+.avatar { width: 100%; height: 100%; min-height: 0; display: block; }
+.gear { min-width: 0; gap: 5px; justify-content: flex-start; }
+.gear .depth { margin: 0; padding: 0 0 2px; font-size: 15px; color: var(--dim); } .gear .depth b { font-weight: normal; font-size: 25px; color: #f3dfb4; }
+.gear .coin { font-size: 14px; margin-bottom: auto; }
+.gear .depth:has(+ .slot) { margin-bottom: auto; }
+.slot { display: grid; padding: 4px 9px 5px; text-align: left; font-size: 14px; line-height: 1.15; border-radius: 7px; background: #ffffff0b; box-shadow: inset 2px 0 var(--glow, #4a3d5c); }
+.slot small { font-size: 11.500px; color: var(--dim); } .slot.bad { color: #ff8a72; --glow: #8fbf3a; }
+.bar { height: 27px; border-radius: 6px; background: #0b0710; box-shadow: inset 0 0 0 1px #4a3d5c, inset 0 2px 5px #000; }
+.bar i { background: linear-gradient(#c9473f, #7c1d24); box-shadow: inset 0 1px 0 #ffffff55, inset 0 -5px 7px #0003; transition: width .25s; }
+.bar span { text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.bar.food i { background: linear-gradient(#7d9a4c, #41592b); } .bar.low i { background: linear-gradient(#ff5b45, #9b1a1e); animation: beat .9s infinite; }
+.stats { gap: 6px; } .stats div { padding: 6px 2px 5px; border-radius: 8px; background: #ffffff0a; position: relative; } .stats .icon { position: absolute; left: 7px; top: 9px; width: 15px; height: 15px; color: #75688a; }
+.stats b { font-size: 22px; } .stats .bad b { color: #ff8a72; } .stats .good b { color: #9be08a; }
+.tag { box-shadow: inset 0 0 0 1px #ffffff18; background: #17111f; } .tag i { background: linear-gradient(#5d5370, #3a3249); } .tag.good i { background: linear-gradient(#3f8048, #22502b); } .tag.bad i { background: linear-gradient(#a63a34, #652021); }
+.foe { height: 46px; padding: 0 10px 5px 6px; background: linear-gradient(#241b30, #170f20); box-shadow: inset 0 0 0 1px #3f334f; }
+.foe.friend { background: linear-gradient(#1b2a25, #101a17); box-shadow: inset 0 0 0 1px #2f5546; }
+.foe .life { background: #0b0710; } .foe .life i { background: linear-gradient(#ee5e4c, #a52a2c); transition: width .2s; } .foe.friend .life i { background: linear-gradient(#7fd08a, #35804a); }
+.foe.chosen { box-shadow: inset 0 0 0 2px var(--ember); }
+.stub h2 { color: #f3dfb4; }
+.stub .more, #words .more { background: linear-gradient(#ffc573, #d98a35); }
+
+@media (max-width: 760px) { .stats .icon { display: none; } }
+
+/* Over the map */
+#words { background: linear-gradient(#0a0710ee, #0a0710c8); box-shadow: 0 1px 0 #7a5f3699, 0 6px 14px #0006; }
+#words .sneak { color: #c9a2ff; font-style: normal; } #words .sneak::before { content: ' '; }
+#strip { background: linear-gradient(#251d33, #140f1c); box-shadow: 0 1px 0 #7a5f36; } #hp { background: linear-gradient(#c9473f, #7c1d24); } #strip .bar { background: #0b0710; }
+#actions button { display: grid; justify-items: center; align-content: center; gap: 2px; width: 70px; min-width: 0; min-height: 56px; padding: 4px 2px; font-size: 13.500px; background: linear-gradient(#3b3050e6, #231b30e6); box-shadow: var(--emboss), 0 0 0 1px #0008; }
+#actions .icon { color: #e3bd7c; } #actions button:active { background: var(--ember); color: #1b1008; } #actions button:active .icon { color: inherit; }
+#pad button { background: linear-gradient(#4a3d63b8, #2b213bb8); box-shadow: inset 0 1px 0 #ffffff26, inset 0 -2px 0 #0005, 0 0 0 1px #0006; }
+#pad button.down { background: linear-gradient(#ffc573, #d98a35); }
+#aim { flex-wrap: wrap; } #aim button { box-shadow: var(--emboss); background: var(--plate); } #aim [data-do=go], #ackBar button { background: linear-gradient(#ffc573, #d98a35); box-shadow: inset 0 1px 0 #fff8, 0 2px 10px #000a; }
+#shoot { flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 2px 8px; line-height: 1.1; touch-action: manipulation; } #aim #shoot { font-size: 15px; background: linear-gradient(#7a3f8f, #42204f); }
+#shoot small { display: block; font-size: 12px; opacity: .85; } #aim #shoot.no { background: var(--plate); color: var(--dim); }
+#dialogBar button { background: var(--plate); box-shadow: var(--emboss), 0 0 0 1px #0008; }
+body.sheeted :is(#pad, #actions, #aim) { visibility: hidden; }
+#page { background: radial-gradient(100% 60% at 50% 0, #2c2140, #0f0b16 70%); } #page h1 { color: #f3dfb4; }
+
+@keyframes fade { from { opacity: 0; } } @keyframes rise { from { transform: translateY(14px) scale(.985); opacity: 0; } }
+@keyframes beat { 50% { filter: brightness(1.45); } }
+@keyframes breathe { 50% { transform: translateY(-1.2px); } } @keyframes float { 50% { transform: translateY(-9px); } } @keyframes pulse { 50% { opacity: .72; } } @keyframes sick { 0%, 100% { opacity: 1; } 42% { opacity: .8; } 47% { opacity: 1; } 52% { opacity: .7; } }
+@keyframes flame { 50% { transform: scaleY(1.09) skewX(-2deg); } } @keyframes bubble { to { transform: translateY(-80px); opacity: 0; } }
+.aBreathe { animation: breathe 4.6s ease-in-out infinite; } .aFloat { animation: float 3.4s ease-in-out infinite; } .aPulse { animation: pulse 3.2s ease-in-out infinite; } .aCursed { animation: sick 2.7s infinite; }
+.aFlame { animation: flame .5s ease-in-out infinite; transform-origin: 100px 268px; } .aRise { animation: bubble 2.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .avatar *, .card, #sheet, .bar.low i { animation: none !important; } }
 </style>
 </head>
 <body class="page">
 <main id="stage">
   <canvas id="screen" tabindex="0" aria-label="Lethe game screen"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="frame" hidden></div>
   <button id="strip" data-do="strip" aria-label="Show your condition"><span id="stripDepth"></span><span class="bar"><span id="hp"></span><span id="hpText"></span></span><span id="stripStates"></span><span>Stats</span></button>
   <div id="words" aria-live="polite" data-do="history"></div>
   <div id="actions">
-    <button data-do="explore">Explore</button><button data-send="s">Search</button><button data-send="i">Pack</button><button data-send="&gt;">Stairs</button><button id="level" data-do="level">Level</button><button data-do="menu">More</button>
+    <button data-icon="explore" data-do="explore"><span>Explore</span></button><button data-icon="search" data-send="s"><span>Search</span></button><button data-icon="pack" data-do="pack"><span>Pack</span></button><button data-icon="stairs" data-send="&gt;"><span>Stairs</span></button><button id="level" data-icon="level" data-do="level"><span>Level</span></button><button data-icon="more" data-do="menu"><span>Menu</span></button>
   </div>
-  <div id="aim"><button data-do="go">Go</button><button data-do="cancel" aria-label="Cancel">✕</button></div>
+  <div id="aim"><button id="shoot" hidden></button><button data-do="go">Go</button><button data-do="cancel" aria-label="Cancel">✕</button></div>
   <div id="pad"></div>
   <aside id="side"></aside>
   <div id="page"></div>
+  <div id="sheet"></div>
   <div id="ackBar"><button data-do="more">Continue</button></div>
   <div id="dialogBar"><button data-do="cancel">Back</button><button class="typing" data-do="keyboard">Keyboard</button><button class="typing" data-do="enter">Done</button></div>
   <input id="typing" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" tabindex="-1" aria-label="Type here">
-  <button id="aboutOpen" data-do="about">About Lethe v0.5.1</button>
+  <button id="aboutOpen" data-do="about">About Lethe v0.6</button>
   <p id="note" role="status" hidden></p>
   <div id="loading"><p id="loadingText">Digging the dungeon…</p><button id="reload" hidden>Reload</button></div>
 </main>
 <dialog id="about">
-  <h1>Lethe, v0.5.1</h1>
+  <h1>Lethe, v0.6</h1>
   <p>A roguelike in the making, built on Brogue: Community Edition 1.16, created by Brian Walker and continued by its community. The rules and dungeons are unchanged; only the display, input and saving were adapted for the browser.</p>
   <p>Tap a square to look at it, then Go to walk there. Drag the map to look around and pinch to zoom. Hold an arrow to keep walking. Your run is saved on this device every turn.</p>
   <p>Licensed under the GNU AGPL v3, with no warranty. <span id="ourSource" hidden>Source of this version: <a target="_blank" rel="noopener"></a>. </span>Original source: <a href="https://github.com/tmewett/BrogueCE" target="_blank" rel="noopener">github.com/tmewett/BrogueCE</a>. Tiles by the Brogue CE maintainers, originally by Antony Boucher after Oryx Design Lab, under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
@@ -180,11 +272,15 @@ dialog a { color: var(--ember); }
   document.getElementById('pad').innerHTML = [['y', 315, 'up and left'], [63232, 0, 'up'], ['u', 45, 'up and right'], [63234, 270, 'left'], ['z', null, 'Rest'], [63235, 90, 'right'],
     ['b', 225, 'down and left'], [63233, 180, 'down'], ['n', 135, 'down and right']].map(([k, t, name]) => `<button data-key="${k}" aria-label="${name}">${t === null ? 'Rest' : arrow(t)}</button>`).join('');
 }</script>
-<script>const VERSION = "5af85d4833";</script>
-<script src="brogue.js?v=5af85d4833"></script>
-<script src="view.js?v=5af85d4833"></script>
-<script src="sidebar.js?v=5af85d4833"></script>
-<script src="controls.js?v=5af85d4833"></script>
-<script src="game.js?v=5af85d4833"></script>
+<script>const VERSION = "6475e8e50e";</script>
+<script src="brogue.js?v=6475e8e50e"></script>
+<script src="view.js?v=6475e8e50e"></script>
+<script src="sound.js?v=6475e8e50e"></script>
+<script src="fx.js?v=6475e8e50e"></script>
+<script src="avatar.js?v=6475e8e50e"></script>
+<script src="sidebar.js?v=6475e8e50e"></script>
+<script src="controls.js?v=6475e8e50e"></script>
+<script src="sheet.js?v=6475e8e50e"></script>
+<script src="game.js?v=6475e8e50e"></script>
 </body>
 </html>

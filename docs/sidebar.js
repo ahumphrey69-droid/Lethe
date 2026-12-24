@@ -53,9 +53,26 @@ const Side = {
   data: null, look: null, shown: '',
 
   report(data) {
+    this.notice(data);
     this.data = data;
+    Fx.pointed = data.you.arms;
     this.look = data.look ? understand(data.look, data) : null;
     if (!this.look && Page.shown) Page.close();
+  },
+
+  // Things worth a sound that the report shows better than the game says.
+  notice(data) {
+    const old = this.data, hp = game.maxHp ? game.hp / game.maxHp : 1;
+    if (!old || old.depth !== data.depth) { this.wasLow = hp <= 0.34; return; }
+    const hunting = d => d.creatures.filter(c => c.enemy && !c.minor && c.mood === 'hunting');
+    const now = hunting(data), before = hunting(old).length;
+    if (now.length > before) {
+      const was = new Set(hunting(old).map(c => c.name + c.maxHp));
+      for (const c of now.filter(c => !was.has(c.name + c.maxHp)).slice(0, 3)) Fx.alarm(c.x, c.y);
+      Sound.play('notice');
+    }
+    if (hp <= 0.34 && !this.wasLow && hp > 0) Sound.play('low');
+    this.wasLow = hp <= 0.34;
   },
 
   // Rebuilt only when something in it has changed.
@@ -77,10 +94,19 @@ const Side = {
   },
 
   avatar(d) {
-    const gear = el('div', 'gear', el('span', 'depth', 'Depth ' + game.depth));
-    for (const g of d.gear) gear.append(el('span', g.cursed ? 'bad' : '', g.name.replace(/\x19.../g, '').replace(/\s*[<[][^>\]]*[>\]]\??/g, '')));
-    if (d.you.gold) gear.append(el('span', 'dim', d.you.gold + ' gold'));
-    return el('section', 'top', el('div', 'arch', Sprite.draw(d.you.glyph, d.you.color, 168)), gear);
+    const gear = el('div', 'gear', el('span', 'depth', 'Depth ', el('b', '', String(game.depth))));
+    if (d.you.gold) gear.append(el('span', 'coin', d.you.gold + ' gold'));
+    const slot = (label, g, none) => {
+      const b = el(g ? 'button' : 'div', 'slot' + (g && g.cursed ? ' bad' : ''), el('small', '', label), el('span', g ? '' : none === 'Unarmed' ? 'bad' : 'dim', g ? bare(g.name).replace(/\s*[<[][^>\]]*[>\]]\??/g, '') : none));
+      if (g) { const l = Avatar.glow(g, g.slot === 'weapon' ? Avatar.W_RUNE : Avatar.A_RUNE); if (l) b.style.setProperty('--glow', l.color); b.onclick = () => { if (game.context === UI.PLAY) Sheet.item(g.letter); }; }
+      gear.append(b);
+    };
+    slot('In hand', d.gear.find(g => g.slot === 'weapon'), 'Unarmed');
+    slot('Worn', d.gear.find(g => g.slot === 'armor'), 'No armor');
+    for (const g of d.gear.filter(g => g.slot === 'ring')) slot('Ring', g);
+    const arch = el('div', 'arch figure');
+    arch.innerHTML = Avatar.draw(d.you, d.gear, game.maxHp ? game.hp / game.maxHp : 1);
+    return el('section', 'top', arch, gear);
   },
 
   stub(look) {
@@ -101,7 +127,7 @@ const Side = {
   },
 
   stats(d) {
-    const y = d.you, one = (name, value, cls) => el('div', cls || '', el('b', '', String(value)), el('span', '', name));
+    const y = d.you, one = (name, value, cls) => { const e = el('div', cls || '', el('b', '', String(value)), el('span', '', name)); e.insertAdjacentHTML('afterbegin', icon(name.toLowerCase())); return e; };
     return el('section', 'stats', one('Strength', y.strength, y.weak ? 'bad' : ''), one('Armor', y.armor + (y.armorKnown ? '' : '?')), one('Stealth', y.stealth, y.stealth <= 7 ? 'good' : y.stealth > 14 ? 'bad' : ''));
   },
 
@@ -118,10 +144,15 @@ const Side = {
   // Everyone in sight, most pressing first; then, only if there is room to spare, what is lying around.
   others(side, d) {
     const far = m => Math.max(Math.abs(m.x - game.x), Math.abs(m.y - game.y)), rank = m => (m.enemy ? (m.mood === 'asleep' ? 100 : 0) : 200) + far(m);
-    const list = [...d.creatures].sort((a, b) => rank(a) - rank(b));
+    const list = [...d.creatures].filter(c => !c.minor).sort((a, b) => rank(a) - rank(b));
+    // Conjured blades and their like share one row, just after whoever is nearest.
+    for (const name of new Set(d.creatures.filter(c => c.minor).map(c => c.name))) {
+      const all = d.creatures.filter(c => c.minor && c.name === name).sort((a, b) => far(a) - far(b)), sum = k => all.reduce((n, c) => n + c[k], 0);
+      list.splice(Math.min(1, list.length), 0, { ...all[0], name: all.length > 1 ? `${name}s ×${all.length}` : name, hp: sum('hp'), maxHp: sum('maxHp'), mood: all[0].enemy ? '' : 'ally', states: [] });
+    }
     const foes = el('section', 'foes');
     side.append(foes);
-    const room = () => side.clientHeight - parseFloat(getComputedStyle(side).paddingBottom) - foes.offsetTop, ROW = 46, LINE = 25;
+    const room = () => side.clientHeight - parseFloat(getComputedStyle(side).paddingBottom) - foes.offsetTop, ROW = 50, LINE = 25;
     let fit = View.wide ? Math.max(1, Math.floor(room() / ROW)) : list.length;      // the folded drawer scrolls instead
     if (list.length > fit) fit = Math.max(1, Math.floor((room() - LINE) / ROW));
     for (const m of list.slice(0, fit)) {
@@ -192,6 +223,7 @@ const Words = {
     if (look) {
       const c = look.creature, who = el('p', 'seen');
       who.append(el('b', '', look.name), c ? [c.mood, c.mutation, ...c.states.map(s => s.name.toLowerCase())].filter(Boolean).map(s => ', ' + s).join('') : '');
+      if (look.sneak) who.append(el('em', 'sneak', ` Unaware: strike first for ${look.sneak}× damage${look.fatal ? ' and could kill' : ''}`));
       box.push(who, ...look.facts.slice(0, 2).map(f => el('p', f.cls, f.text)));
       if (!c) { const p = this.read(ROWS - 2, MAP.x, COLS); if (p.length) box.splice(0, 1, paint('p', p)); }
       if (!View.wide) { const b = el('button', 'more', 'More'); b.dataset.do = 'read'; box.push(b); }

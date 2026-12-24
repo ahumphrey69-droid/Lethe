@@ -165,7 +165,9 @@ static void welcome(void) {
     strcat(buf, buf2);
     message(buf, 0);
     if (KEYBOARD_LABELS) {
+#ifndef BROGUE_WASM
         messageWithColor("Press <?> for help at any time.", &backgroundMessageColor, 0);
+#endif
     }
     flavorMessage("The doors to the dungeon slam shut behind you.");
 }

@@ -897,6 +897,7 @@ void pickUpItemAt(pos loc) {
         if (theItem->category & GOLD) {
             rogue.gold += theItem->quantity;
             rogue.featRecord[FEAT_TONE] = false;
+            uiEvent("gold", loc, loc, theItem->quantity, NULL);
             sprintf(buf, "you found %i pieces of gold.", theItem->quantity);
             messageWithColor(buf, &itemMessageColor, 0);
             deleteItem(theItem);
@@ -910,6 +911,7 @@ void pickUpItemAt(pos loc) {
             return;
         }
 
+        uiEvent("pickup", loc, loc, theItem->category & (KEY | AMULET) ? 1 : 0, theItem);
         theItem = addItemToPack(theItem);
 
         itemName(theItem, buf2, true, true, NULL); // include suffix, article
@@ -3082,6 +3084,10 @@ char displayInventory(unsigned short categoryMask,
         restoreDisplayBuffer(&rbuf);   // Remove the inventory display while the buttons are active,
                                             // since they look the same and we don't want their opacities to stack.
 
+        if (!waitForAcknowledge) {
+            for (m = 0; m < itemNumber && m < 28; m++) uiAskItems[m] = itemList[m]->inventoryLetter;
+            uiAskItems[m] = '\0';
+        }
         highlightItemLine = buttonInputLoop(buttons,
                                             itemCount + extraLineCount + 2, // the 2 is for up/down hotkeys
                                             COLS - maxLength,
@@ -3089,6 +3095,7 @@ char displayInventory(unsigned short categoryMask,
                                             maxLength,
                                             itemNumber + extraLineCount,
                                             &theEvent);
+        uiAskItems[0] = '\0';
         if (highlightItemLine == itemNumber + extraLineCount + 0) {
             // Up key
             highlightItemLine = itemNumber - 1;
@@ -5233,6 +5240,7 @@ static boolean zapInner(pos originLoc, pos targetLoc, bolt *theBolt, boolean hid
 
 // Wrapper around `zapInner` that omits parameters only needed for beckoning
 boolean zap(pos originLoc, pos targetLoc, bolt *theBolt, boolean hideDetails) {
+    if (playerCanSee(originLoc.x, originLoc.y) || playerCanSee(targetLoc.x, targetLoc.y)) uiEvent("zap", originLoc, targetLoc, 0, NULL);
     return zapInner(originLoc, targetLoc, theBolt, hideDetails, false, -1, NULL);
 }
 
@@ -6138,11 +6146,22 @@ static boolean hitMonsterWithProjectileWeapon(creature *thrower, creature *monst
         return true;
     } else {
         theItem->flags &= ~ITEM_PLAYER_AVOIDS; // Don't avoid thrown weapons that missed.
+        if (canSeeMonster(monst) || monst == &player) uiEvent("miss", thrower->loc, monst->loc, 1, NULL);
         sprintf(buf, "the %s missed %s.", theItemName, targetName);
         message(buf, 0);
         return false;
     }
 }
+
+#ifdef BROGUE_WASM
+// The page draws a thrown item gliding from hand to target; the game only waits for it to arrive.
+static void showFlight(const item *theItem, pos from, pos to) {
+    const int length = max(abs(from.x - to.x), abs(from.y - to.y));
+    if (length < 1 || rogue.playbackFastForward || !(playerCanSee(from.x, from.y) || playerCanSee(to.x, to.y))) return;
+    uiEvent("throw", from, to, 60 + 24 * length, theItem);
+    pauseAnimation(60 + 24 * length, PAUSE_BEHAVIOR_DEFAULT);
+}
+#endif
 
 static void throwItem(item *theItem, creature *thrower, pos targetLoc, short maxDistance) {
     short i, numCells;
@@ -6150,7 +6169,7 @@ static void throwItem(item *theItem, creature *thrower, pos targetLoc, short max
     char buf[COLS*3], buf2[COLS*3], buf3[COLS*3];
     enum displayGlyph displayChar;
     color foreColor, backColor, multColor;
-    boolean hitSomethingSolid = false, fastForward = false;
+    boolean hitSomethingSolid = false, fastForward = false, shown = false;
     enum dungeonLayers layer;
 
     theItem->flags |= ITEM_PLAYER_AVOIDS; // Avoid thrown items, unless it's a weapon that misses a monster.
@@ -6194,6 +6213,10 @@ static void throwItem(item *theItem, creature *thrower, pos targetLoc, short max
 //              combatMessage(buf, 0);
 //              continue;
 //          }
+#ifdef BROGUE_WASM
+                showFlight(theItem, originLoc, (pos){ x, y });
+                shown = true;
+#endif
                 if ((theItem->category & WEAPON)
                     && theItem->kind != INCENDIARY_DART
                     && hitMonsterWithProjectileWeapon(thrower, monst, theItem)) {
@@ -6233,6 +6256,7 @@ static void throwItem(item *theItem, creature *thrower, pos targetLoc, short max
             break;
         }
 
+#ifndef BROGUE_WASM
         if (playerCanSee(x, y)) { // show the graphic
             getCellAppearance((pos){ x, y }, &displayChar, &foreColor, &backColor);
             foreColor = *(theItem->foreColor);
@@ -6250,11 +6274,16 @@ static void throwItem(item *theItem, creature *thrower, pos targetLoc, short max
 
             refreshDungeonCell((pos){ x, y });
         }
+#endif
 
         if (x == targetLoc.x && y == targetLoc.y) { // reached its target
             break;
         }
     }
+#ifdef BROGUE_WASM
+    if (!shown) showFlight(theItem, originLoc, (pos){ x, y });
+    if (playerCanSee(x, y)) uiEvent(theItem->category & POTION ? "shatter" : "land", (pos){ x, y }, (pos){ x, y }, hitSomethingSolid, NULL);
+#endif
 
     if ((theItem->category & POTION) && (hitSomethingSolid || !cellHasTerrainFlag((pos){ x, y }, T_AUTO_DESCENT))) {
         if (theItem->kind == POTION_CONFUSION || theItem->kind == POTION_POISON
@@ -6385,7 +6414,8 @@ void throwCommand(item *theItem, boolean autoThrow) {
     if (((theItem->flags & ITEM_EQUIPPED) || theItem->timesEnchanted > 0)
         && theItem->quantity <= 1) {
 
-        sprintf(buf, "Are you sure you want to throw your %s?", theName);
+        if (theItem == rogue.weapon) sprintf(buf, "Throw your %s? You'll be unarmed.", theName);
+        else sprintf(buf, "Are you sure you want to throw your %s?", theName);
         if (!confirm(buf, false)) {
             return;
         }
@@ -7021,6 +7051,7 @@ static boolean uncurse( item *theItem ) {
 }
 
 boolean readScroll(item *theItem) {
+    uiEvent("read", player.loc, player.loc, 0, NULL);
     short i, j, x, y, numberOfMonsters = 0;
     item *tempItem;
     creature *monst;
@@ -7304,6 +7335,7 @@ boolean drinkPotion(item *theItem) {
     int magnitude;
 
     brogueAssert(rogue.RNG == RNG_SUBSTANTIVE);
+    uiEvent("drink", player.loc, player.loc, 0, NULL);
 
     itemTable potionKind = tableForItemCategory(theItem->category)[theItem->kind];
 
@@ -7659,7 +7691,9 @@ item *promptForItemOfType(unsigned short category,
 
     temporaryMessage(prompt, 0);
 
+    strncpy(uiAskText, prompt, sizeof(uiAskText) - 1);
     keystroke = displayInventory(category, requiredFlags, forbiddenFlags, false, allowInventoryActions);
+    uiAskText[0] = '\0';
 
     if (!keystroke) {
         // This can happen if the player does an action with an item directly from the inventory screen via a button.

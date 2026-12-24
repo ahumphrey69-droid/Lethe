@@ -1985,6 +1985,7 @@ void restoreDisplayBuffer(const SavedDisplayBuffer *savedBuf) {
 enum uiContexts uiContext = UI_DIALOG;
 char uiLookText[COLS * 100] = "";
 pos uiLookLoc;
+char uiAskItems[30] = "", uiAskText[COLS * 10] = "";
 static enum screenLayers overlayLayer = LAYER_POPUP;
 
 // Overlays the main screen's own buttons, which are not a pop-up.
@@ -3004,7 +3005,10 @@ boolean confirm(char *prompt, boolean alsoDuringPlayback) {
     buttons[1].flags |= (B_WIDE_CLICK_AREA | B_KEYPRESS_HIGHLIGHT);
 
     const SavedDisplayBuffer rbuf = saveDisplayBuffer();
+    strncpy(uiAskText, prompt, sizeof(uiAskText) - 1);
+    uiAskItems[0] = '\0';
     retVal = printTextBox(prompt, COLS/3, ROWS/3, COLS/3, &white, &interfaceBoxColor, buttons, 2);
+    uiAskText[0] = '\0';
     restoreDisplayBuffer(&rbuf);
 
     if (retVal == -1 || retVal == 1) { // If they canceled or pressed no.
@@ -5128,17 +5132,25 @@ unsigned long printCarriedItemDetails(item *theItem,
         buttons[b].hotkey[0] = THROW_KEY;
         b++;
 
+#ifdef BROGUE_WASM
+        // A nickname is for things you have yet to understand.
+        if (tableForItemCategory(theItem->category) && !(theItem->category & (WEAPON | ARMOR))
+            && !tableForItemCategory(theItem->category)[theItem->kind].identified) {
+#else
         if (itemCanBeCalled(theItem)) {
+#endif
             sprintf(buttons[b].text, "   %sc%sall    ", goldColorEscape, whiteColorEscape);
             buttons[b].hotkey[0] = CALL_KEY;
             b++;
         }
 
+#ifndef BROGUE_WASM
         if (KEYBOARD_LABELS) {
             sprintf(buttons[b].text, "  %sR%selabel  ", goldColorEscape, whiteColorEscape);
             buttons[b].hotkey[0] = RELABEL_KEY;
             b++;
         }
+#endif
     }
     // Add invisible previous and next buttons, so up and down arrows can page through items.
     // Previous

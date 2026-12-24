@@ -57,6 +57,10 @@ const Host = window.Host = {
     View.update(M.HEAPU8.slice(cells, cells + COLS * ROWS * 8), M.HEAPU8.slice(layers, layers + COLS * ROWS), M.HEAP32.subarray(state >> 2, (state >> 2) + FIELDS.length));
   },
   report(json) { Side.report(JSON.parse(json)); },
+  event(what, x0, y0, x1, y1, amount, glyph, rgb) {
+    Fx.event(what, x0, y0, x1, y1, amount, glyph, rgb);
+    Sound.play(what, amount);
+  },
   poll(out) {
     const e = Input.next();
     if (!e) return 0;
@@ -140,7 +144,7 @@ async function boot() {
   }
   await loadTiles();
   try { const t = +localStorage.getItem('lethe-tile'); if (t) View.tile = clamp(t, 9, 64); } catch {}
-  View.start(); View.resize();
+  View.start(); View.resize(); Sound.start(); Shot.start(); Ambience.later();
   new ResizeObserver(() => View.resize()).observe(stage);
   if (!stored) saveWarning();
   $('loading').hidden = true;

@@ -151,8 +151,7 @@ const View = {
     if (!p) return;
     const cw = p.w / p.cols, ch = p.h / p.rows;
     if (!this.page) {
-      this.fill(p.x - 9, p.y - 9, p.w + 18, p.h + 18, 0.36, 0.27, 0.42);
-      this.fill(p.x - 8, p.y - 8, p.w + 16, p.h + 16, 0.04, 0.03, 0.07);
+      this.fill(p.x - 10, p.y - 10, p.w + 20, p.h + 20, 0.045, 0.03, 0.07);
     }
     const a = this.atlas(Math.round(cw * this.dpr), Math.round(ch * this.dpr));
     this.region(this.grid, a, p.x - p.c * cw, p.y - p.r * ch, cw, ch, [p.c, p.r, p.c + p.cols, p.r + p.rows], [p.x, p.y, p.w, p.h]);
@@ -244,6 +243,7 @@ const View = {
     const l = this.last;
     if (l.depth !== game.depth) { this.jump = true; this.pan = null; }
     if (l.x !== game.x || l.y !== game.y || (game.context === UI.TARGET && l.context !== UI.TARGET)) this.pan = this.dragging ? this.pan : null;
+    if (l.depth > 0 && l.depth !== game.depth && game.inGame) Sound.play('stairs');
     this.last = { x: game.x, y: game.y, depth: game.depth, context: game.context };
     this.arrange();
   },
@@ -259,7 +259,8 @@ const View = {
     if (game.inGame) this.hadGame = true;
     if (page) { this.hadGame = false; [c0, r0, c1, r1] = [0, 0, COLS - 1, ROWS - 1]; }
     this.page = page;
-    if (!n && !page) this.panel = null;
+    const asking = !page && game.context === UI.DIALOG && Side.data && Side.data.ask;       // shown as a window of our own instead
+    if (!n && !page || asking) this.panel = null;
     else {
       const cols = c1 - c0 + 1, rows = r1 - r0 + 1, m = this.mapArea, pad = page ? 0 : 16;
       let area = page ? { x: 0, y: 0, w: this.W, h: this.H } : m;
@@ -273,9 +274,14 @@ const View = {
       if (!page) p.y = Math.max(area.y + 9, Math.min(p.y, this.H - 72 - p.h));                 // clear of the Back button
       this.panel = p;
     }
+    const f = $('frame'), q = this.panel;
+    f.hidden = !q || page;
+    if (q) { f.style.left = q.x - 12 + 'px'; f.style.top = q.y - 12 + 'px'; f.style.width = q.w + 24 + 'px'; f.style.height = q.h + 24 + 'px'; }
+    Sheet.update();
     Controls.update();                                   // first: it shows and hides what the others measure
     Side.update();
     Words.update();
+    Shot.update();
     this.request();
   },
 

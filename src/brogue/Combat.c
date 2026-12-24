@@ -1109,6 +1109,7 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
             }
         }
         if (sneakAttack || defenderWasAsleep || defenderWasParalyzed || lungeAttack) {
+            if (attacker == &player) uiEvent("sneak", attacker->loc, defender->loc, rogue.weapon && (rogue.weapon->flags & ITEM_SNEAK_ATTACK_BONUS) ? 5 : 3, NULL);
             if (attacker == &player
                 && rogue.weapon
                 && (rogue.weapon->flags & ITEM_SNEAK_ATTACK_BONUS)) {
@@ -1139,6 +1140,7 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
         }
 
         if (damage == 0) {
+            if (canSeeMonster(defender)) uiEvent("block", attacker->loc, defender->loc, 0, NULL);
             sprintf(explicationClause, " but %s no damage", (attacker == &player ? "do" : "does"));
             if (attacker == &player) {
                 rogue.disturbed = true;
@@ -1265,6 +1267,7 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
                     combatMessage("you hear combat in the distance", 0);
                 }
             } else {
+                uiEvent("miss", attacker->loc, defender->loc, 0, NULL);
                 sprintf(buf, "%s missed %s", attackerName, defenderName);
                 combatMessage(buf, 0);
             }
@@ -1587,6 +1590,10 @@ boolean inflictDamage(creature *attacker, creature *defender,
         }
     }
 
+    if (damage > 0 && (defender == &player || canSeeMonster(defender))) {
+        const boolean fatal = defender->currentHP <= damage;
+        uiEvent(defender == &player ? (fatal ? "die" : "hurt") : fatal ? "kill" : "hit", attacker ? attacker->loc : defender->loc, defender->loc, damage, NULL);
+    }
     if (defender->currentHP <= damage) { // killed
         defender->currentHP = 0;
         return true;

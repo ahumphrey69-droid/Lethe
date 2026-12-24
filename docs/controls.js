@@ -22,7 +22,7 @@ const Input = {
     if (this.wake && (type !== EV.MOVE || this.wake.onMotion)) this.wake.now();
   },
   key(code, only) { this.push(EV.KEY, code, 0, only, false, false); },
-  tap(cell) { if (cell) { this.push(EV.DOWN, ...cell, 0, false, false); this.push(EV.UP, ...cell, 0, false, false); } },
+  tap(cell, only = 0) { if (cell) { this.push(EV.DOWN, ...cell, only, false, false); this.push(EV.UP, ...cell, only, false, false); } },
 
   next() {
     const q = this.queue;
@@ -63,7 +63,7 @@ const Controls = {
     body.toggle('covered', pop && (View.drawer || View.wide && View.panel.x - 9 < View.side));     // never let the sidebar hide part of a pop-up
     body.toggle('looking', !page && now === UI.PLAY && game.cursorX >= 0 && !(game.cursorX === game.x && game.cursorY === game.y));
     body.toggle('drawer', View.drawer && !page);
-    $('level').textContent = View.wholeLevel ? 'Zoom in' : 'Level';
+    $('level').lastChild.textContent = View.wholeLevel ? 'Zoom in' : 'Level';
     const health = game.maxHp ? clamp(game.hp / game.maxHp, 0, 1) : 0;
     $('hp').style.width = health * 100 + '%';
     $('hpText').textContent = `${Math.max(0, game.hp)} / ${game.maxHp}`;
@@ -129,7 +129,8 @@ const actions = {
   // The game first shows where exploring would lead, and sets off on a second press. One tap does both, except
   // when it would mean attacking an enemy next to you: that deserves a deliberate Go.
   explore: () => { Input.key(120, UI.PLAY); Controls.exploring = performance.now(); },
-  menu: () => Controls.openMenu(),
+  menu: () => Sheet.menu(),
+  pack: () => Sheet.pack(),
   level: () => { View.wholeLevel = !View.wholeLevel; View.pan = null; View.jump = true; View.arrange(); },
   go: () => Input.key(ENTER, Controls.context),
   cancel: () => Input.key(ESC),
@@ -167,6 +168,13 @@ $('typing').addEventListener('keydown', e => {
 addEventListener('keydown', e => {
   Input.shift = e.shiftKey; Input.ctrl = e.ctrlKey;
   if (Page.shown && !e.metaKey) { e.preventDefault(); Page.close(); return; }
+  if (Sheet.open && Sheet.open !== 'ask' && !e.metaKey) {
+    const i = Side.data && Side.data.pack.find(p => String.fromCharCode(p.letter) === e.key);
+    if (e.key === 'Escape' || e.key === 'i') Sheet.back(); else if (Sheet.open === 'pack' && i) Sheet.item(i.letter, true);
+    else if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') return;
+    e.preventDefault(); return;
+  }
+  if (e.key === 'i' && game.context === UI.PLAY && !e.metaKey && !e.ctrlKey) { e.preventDefault(); Sheet.pack(); return; }
   if (!M || $('about').open || e.metaKey || e.isComposing) return;
   let code = KEYS[e.key];
   const num = /^Numpad(\d)$/.exec(e.code);

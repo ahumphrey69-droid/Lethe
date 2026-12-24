@@ -233,6 +233,7 @@ void applyInstantTileEffectsToCreature(creature *monst) {
         && !(pmap[*x][*y].flags & PRESSURE_PLATE_DEPRESSED)) {
 
         pmap[*x][*y].flags |= PRESSURE_PLATE_DEPRESSED;
+        if (playerCanSee(*x, *y)) uiEvent("trap", (pos){ *x, *y }, (pos){ *x, *y }, 0, NULL);
         if (playerCanSee(*x, *y) && cellHasTMFlag((pos){ *x, *y }, TM_IS_SECRET)) {
             discover(*x, *y);
             refreshDungeonCell((pos){ *x, *y });

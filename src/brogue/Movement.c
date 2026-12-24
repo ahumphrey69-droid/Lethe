@@ -1195,6 +1195,8 @@ boolean playerMoves(short direction) {
             pmap[x][y].flags &= ~HAS_PLAYER;
             pmapAt(player.loc)->flags |= HAS_PLAYER;
             pmapAt(player.loc)->flags &= ~IS_IN_PATH;
+            if (cellHasTerrainFlag(player.loc, T_IS_DEEP_WATER) || pmapAt(player.loc)->layers[LIQUID] == SHALLOW_WATER) uiEvent("splash", player.loc, player.loc, cellHasTerrainFlag(player.loc, T_IS_DEEP_WATER), NULL);
+            else if (pmapAt(player.loc)->layers[DUNGEON] == DOOR) uiEvent("door", player.loc, player.loc, 0, NULL);
             if (defender && defender->creatureState == MONSTER_ALLY) { // Swap places with ally.
                 pmapAt(defender->loc)->flags &= ~HAS_MONSTER;
                 defender->loc.x = x;

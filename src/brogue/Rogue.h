@@ -1338,7 +1338,18 @@ extern enum uiContexts uiContext;
 
 // The full description of what the player is looking at, for the page to show beside the map. Empty when nothing is.
 extern char uiLookText[COLS * 100];
+
+// Tells the page that something happened, for it to show and sound out. Never affects the game.
+#ifdef BROGUE_WASM
+struct item;
+void uiEvent(const char *what, pos from, pos to, int amount, const struct item *theItem);
+#else
+#define uiEvent(what, from, to, amount, theItem) ((void) 0)
+#endif
 extern pos uiLookLoc;
+
+// A question the page can put to the player in its own way: which item (the letters that may answer), or yes and no.
+extern char uiAskItems[30], uiAskText[COLS * 10];
 
 typedef struct screenDisplayBuffer {
     cellDisplayBuffer cells[COLS][ROWS];

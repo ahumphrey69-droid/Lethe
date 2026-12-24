@@ -1,0 +1,201 @@
+// The windows: your pack, one item up close, the menu, and the game's questions. All real text and buttons.
+// Licensed, like the rest of Brogue CE, under the GNU Affero GPL v3 or later.
+'use strict';
+
+const ICON = {
+  explore: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm4.500 3.500-6 2.500-3 6.500 6-2.500 3-6.500Zm-4.500 3.300a1.200 1.200 0 1 1 0 2.400 1.200 1.200 0 0 1 0-2.400Z',
+  search: 'M10 3a7 7 0 1 0 4.200 12.600l4.900 4.900 1.900-1.900-4.900-4.900A7 7 0 0 0 10 3Zm0 2.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9Z',
+  pack: 'M9 3a3 3 0 0 0-3 3v.6A6 6 0 0 0 4 11v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a6 6 0 0 0-2-4.400V6a3 3 0 0 0-3-3H9Zm0 2h6a1 1 0 0 1 1 1H8a1 1 0 0 1 1-1Zm-1 8h8v2h-2.500v2h-3v-2H8v-2Z',
+  stairs: 'M3 21v-4h4.500v-4H12V9h4.500V5H21v16H3Z',
+  level: 'M9 4 3 6.500v14L9 18l6 2.500 6-2.500V4l-6 2.500L9 4Zm0 2.400 5 2.100v9.300l-5-2.100V6.400Z',
+  more: 'M4 6h16v2.500H4V6Zm0 5h16v2.500H4V11Zm0 5h16v2.500H4V16Z',
+  hide: 'M12 5C6.500 5 3 9.500 2 12c.6 1.500 2.100 3.700 4.400 5.300l1.500-1.500A9 9 0 0 1 4.300 12C5.400 10 8 7.300 12 7.300c.9 0 1.700.1 2.400.4l1.800-1.800A10.600 10.600 0 0 0 12 5Zm7.700-2.700L2.300 19.700l1.700 1.700L21.400 4l-1.700-1.700ZM18.800 8.900l-1.500 1.500c1.100.6 1.900 1.200 2.400 1.600-1.100 2-3.700 4.700-7.700 4.700l-1.900 1.900c.6.100 1.300.2 1.900.2 5.500 0 9-4.500 10-6.800-.5-1-1.500-2-3.200-3.100Z',
+  strength: 'M5 9V7H3v10h2v-2h2v3h3v-5h4v5h3v-3h2v2h2V7h-2v2h-2V6h-3v5h-4V6H7v3H5Z',
+  armor: 'M12 2 4 5v6c0 5 3.400 9 8 11 4.600-2 8-6 8-11V5l-8-3Zm0 2.600 5.500 2V11c0 3.600-2.200 6.600-5.500 8.300V4.600Z',
+  stealth: 'M12 6C6.500 6 3 10 2 12c1 2 4.500 6 10 6s9-4 10-6c-1-2-4.500-6-10-6Zm0 2.200a3.800 3.800 0 1 1 0 7.600 3.800 3.800 0 0 1 0-7.600Zm0 2.200a1.600 1.600 0 1 0 0 3.200 1.600 1.600 0 0 0 0-3.200Z'
+};
+const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[name]}"/></svg>`;
+const bare = name => name.replace(/\x19.../g, '');
+
+const WAYS = { equip: ['Equip', 'e'], remove: ['Take off', 'r'], eat: ['Eat', 'a'], drink: ['Drink', 'a'], read: ['Read', 'a'], zap: ['Zap', 'a'], use: ['Use', 'a'], throw: ['Throw', 't'], drop: ['Drop', 'd'], call: ['Name it', 'c'] };
+
+const Sheet = {
+  open: null, asked: '',
+
+  show(kind, title, body, foot, cls = '') {
+    const back = el('button', 'round', '✕'); back.setAttribute('aria-label', 'Close'); back.onclick = () => this.back();
+    const box = el('div', 'card ' + cls, el('header', '', el('h2', '', title), back), body);
+    if (foot) box.append(foot);
+    $('sheet').replaceChildren(box);
+    if (!this.open) Sound.play('tap');
+    this.open = kind;
+    document.body.classList.add('sheeted');
+    Controls.release();
+  },
+  hide() {
+    this.open = null; this.from = null;
+    document.body.classList.remove('sheeted');
+    $('sheet').replaceChildren();
+    canvas.focus({ preventScroll: true });
+  },
+  back() {
+    if (this.open === 'ask') { this.hide(); Input.key(ESC, UI.DIALOG); return; }
+    if (this.open === 'item' && this.from) return this.pack();
+    this.hide();
+  },
+
+  // Called whenever the game pauses for the player: opens and closes the windows the game itself asks for.
+  update() {
+    const ask = !View.page && game.context === UI.DIALOG && Side.data && Side.data.ask, key = ask ? JSON.stringify(ask) : '';
+    if (ask && Input.queue.length) return;                    // the answer is already on its way
+    if (key !== this.asked) {
+      this.asked = key;
+      if (ask) this.ask(ask); else if (this.open === 'ask') this.hide();
+    }
+    if (this.open && this.open !== 'ask' && (View.page || game.context === UI.ACK || game.context === UI.TARGET)) this.hide();
+  },
+
+  ask(q) {
+    if (q.items) {
+      const title = bare(q.text).replace(/\s*\([^)]*\)\s*$/, '').trim() || 'Which item?';
+      this.show('ask', title, this.list(Side.data.pack.filter(i => q.items.includes(String.fromCharCode(i.letter))), i => { this.hide(); Input.key(i.letter, UI.DIALOG); }), null, 'tall');
+    } else {
+      const b = (text, key, cls) => { const x = el('button', cls, text); x.onclick = () => { this.hide(); Input.key(key, UI.DIALOG); }; return x; };
+      const body = el('div', 'question', ...paragraphs(q.text).map(p => paint('p', p)));
+      this.show('ask', 'Are you sure?', body, el('footer', '', b('No', 110, ''), b('Yes', 121, 'gold')), 'small');
+    }
+  },
+
+  tile(i) {
+    const t = el('span', 'tile'), picture = i.slot && Avatar.piece(i);
+    if (picture) t.innerHTML = picture; else t.append(Sprite.draw(i.glyph, i.color, 34));
+    return t;
+  },
+
+  list(items, pick) {
+    const box = el('div', 'items');
+    const worn = items.filter(i => i.worn), rest = items.filter(i => !i.worn);
+    const add = (title, some) => {
+      if (!some.length) return;
+      box.append(el('h3', '', title));
+      for (const i of some) {
+        const b = el('button', 'item' + (i.magic < 0 ? ' foul' : i.magic > 0 ? ' fine' : ''), this.tile(i), el('span', '', bare(i.name)));
+        b.onclick = () => pick(i);
+        box.append(b);
+      }
+    };
+    add('Worn and wielded', worn);
+    for (const g of [...new Set(rest.map(i => i.group))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))) add(g, rest.filter(i => i.group === g));
+    if (!items.length) box.append(el('p', 'dim', 'Nothing here yet.'));
+    return box;
+  },
+
+  pack() {
+    const d = Side.data;
+    if (!d || View.page) return;
+    const foot = el('footer', 'note', el('span', 'dim', d.room > 0 ? `Room for ${plural(d.room, 'more item')}`.replace('items', 'items') : 'Your pack is full'), d.you.gold ? el('span', 'coin', d.you.gold + ' gold') : null);
+    this.show('pack', 'Your pack', this.list(d.pack, i => this.item(i.letter, true)), foot, 'tall');
+  },
+
+  item(letter, from = false) {
+    const i = Side.data.pack.find(p => p.letter === letter);
+    if (!i) return;
+    const text = paragraphs(M.UTF8ToString(M._wasmItemDetails(letter)));
+    if (text.length > 1) text.shift();                       // the first line repeats the name
+    const art = el('div', 'arch art');
+    const picture = i.slot && Avatar.piece(i);
+    if (picture) art.innerHTML = picture; else art.append(Sprite.draw(i.glyph, i.color, 96));
+    const body = el('div', 'detail', art, el('div', 'text', ...text.map(p => paint('p', p))));
+    const foot = el('footer', '');
+    const ways = [...(i.use ? [i.worn ? 'remove' : i.use] : []), 'throw', 'drop', ...(i.call ? ['call'] : [])];
+    ways.forEach((w, n) => { const b = el('button', n ? '' : 'gold', w === 'remove' && i.slot === 'weapon' ? 'Put away' : WAYS[w][0]); b.onclick = () => this.act(w, letter); foot.append(b); });
+    this.show('item', bare(i.name), body, foot, 'tall');
+    this.from = from;
+  },
+
+  act(way, letter) {
+    this.hide();
+    if (game.context !== UI.PLAY) return;
+    if (way === 'equip' || way === 'remove') Sound.play('equip');
+    Input.key(WAYS[way][1].charCodeAt(0), UI.PLAY);
+    Input.key(letter, UI.DIALOG);
+  },
+
+  menu() {
+    const box = el('div', 'menu');
+    const add = (title, note, run, cls = '') => { const b = el('button', cls, el('b', '', title), note ? el('span', '', note) : null); b.onclick = () => { this.hide(); run(); }; box.append(b); };
+    const key = k => () => Input.key(k.charCodeAt(0), UI.PLAY);
+    add('Rest until better', 'Until you are healed or something comes', key('Z'));
+    add('Throw again', 'The same thing at the same enemy', key('T'));
+    add('Discoveries', 'Every kind of item, and what you know of it', key('D'));
+    add('Past messages', 'Everything that has happened', key('M'));
+    add('Feats', 'What this run could be remembered for', key('F'));
+    add('Stealth range', 'Show how close is too close', key(']'));
+    add(Sound.on ? 'Sound: on' : 'Sound: off', Sound.on ? 'Tap to play in silence' : 'Tap to hear the dungeon', () => Sound.toggle());
+    add('About Lethe', 'How to play, credits and license', () => $('about').showModal());
+    add('Dungeon seed', 'The number this dungeon grew from', key('~'));
+    add('Give up this run', 'Death is final, and so is this', key('Q'), 'grave');
+    this.show('menu', 'Menu', box, null, 'tall');
+  }
+};
+const ORDER = ['Weapons', 'Armor', 'Food', 'Potions', 'Scrolls', 'Staffs and wands', 'Rings', 'Charms', 'Treasures'];
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) Sheet.back(); });
+
+/* ---------- Throwing and zapping straight from a look ---------- */
+
+const Shot = {
+  last: '',
+  start() { try { this.last = localStorage.getItem('lethe-shot') || ''; } catch {} },
+  title: s => bare(s.name).replace(/\s*[<[(].*$/, '').replace(/^[+-]\d+ /, ''),
+  // The last thing used if there is any left, else plain throwing weapons, then staffs.
+  best() {
+    const all = Side.data ? Side.data.shots.filter(s => s.charges !== 0) : [];
+    const ready = all.find(s => this.title(s) === this.last);
+    return ready || all.find(s => s.weapon) || all.find(s => s.way === 'zap') || null;
+  },
+  update() {
+    const b = $('shoot'), l = Side.look, s = l && l.creature && l.creature.enemy ? this.best() : null;
+    b.hidden = !s;
+    if (!s) return;
+    const why = l.shot === 'far' ? 'too far to throw' : l.shot === 'blocked' ? 'something in the way' : '';
+    const key = [s.letter, s.count, s.charges, why].join();
+    b.classList.toggle('no', !!why);
+    if (key === this.shown) return;
+    this.shown = key;
+    const count = s.way === 'zap' ? (s.charges > 0 ? s.charges : '') : s.count > 1 ? s.count : '';
+    b.replaceChildren(Sprite.draw(s.glyph, s.color, 30), el('span', '', `${s.way === 'zap' ? 'Zap' : 'Throw'} ${this.title(s)}${count ? ` (${count})` : ''}`, why ? el('small', '', why) : null));
+  },
+  fire(s = this.best()) {
+    const l = Side.look;
+    if (!s || !l || game.context !== UI.PLAY) return;
+    this.last = this.title(s);
+    try { localStorage.setItem('lethe-shot', this.last); } catch {}
+    const cell = [l.x + MAP.x, l.y + MAP.y];
+    Input.key((s.way === 'zap' ? 'a' : 't').charCodeAt(0), UI.PLAY);
+    Input.key(s.letter, UI.DIALOG);
+    Input.tap(cell, UI.TARGET);
+    Input.key(ENTER, UI.TARGET);
+  },
+  choose() {
+    const box = el('div', 'items');
+    for (const s of Side.data.shots) {
+      const b = el('button', 'item', el('span', 'tile', Sprite.draw(s.glyph, s.color, 34)), el('span', '', `${s.way === 'zap' ? 'Zap' : 'Throw'} ${bare(s.name)}${s.count > 1 ? ` (${s.count})` : ''}`));
+      b.disabled = s.charges === 0;
+      b.onclick = () => { Sheet.hide(); this.fire(s); };
+      box.append(b);
+    }
+    const other = el('button', 'item', el('span', 'tile', '…'), el('span', '', 'Throw something else'));
+    other.onclick = () => { Sheet.hide(); Input.key(116, UI.PLAY); };
+    box.append(other);
+    Sheet.show('shots', 'Throw or zap', box, null, 'small');
+  }
+};
+{ // A tap shoots; holding the button offers everything else.
+  const b = $('shoot');
+  let timer = 0, held = false;
+  b.addEventListener('pointerdown', () => { held = false; timer = setTimeout(() => { held = true; Shot.choose(); }, 420); });
+  for (const t of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(t, () => clearTimeout(timer));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('click', () => { if (!held) { if (b.classList.contains('no')) Shot.choose(); else Shot.fire(); } held = false; });
+}
+for (const b of document.querySelectorAll('[data-icon]')) b.insertAdjacentHTML('afterbegin', icon(b.dataset.icon));
