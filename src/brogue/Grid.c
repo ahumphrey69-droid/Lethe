@@ -116,19 +116,27 @@ void findReplaceGrid(short **grid, short findValueMin, short findValueMax, short
 // Flood-fills the grid from (x, y) along cells that are within the eligible range.
 // Returns the total count of filled cells.
 short floodFillGrid(short **grid, short x, short y, short eligibleValueMin, short eligibleValueMax, short fillValue) {
-    enum directions dir;
-    short newX, newY, fillCount = 1;
+    static pos queue[DCOLS * DROWS];
+    int queued = 0;
+    short fillCount = 1;
 
     brogueAssert(fillValue < eligibleValueMin || fillValue > eligibleValueMax);
 
     grid[x][y] = fillValue;
-    for (dir = 0; dir < 4; dir++) {
-        newX = x + nbDirs[dir][0];
-        newY = y + nbDirs[dir][1];
-        if (coordinatesAreInMap(newX, newY)
-            && grid[newX][newY] >= eligibleValueMin
-            && grid[newX][newY] <= eligibleValueMax) {
-            fillCount += floodFillGrid(grid, newX, newY, eligibleValueMin, eligibleValueMax, fillValue);
+    queue[queued++] = (pos){ x, y };
+    while (queued > 0) {
+        const pos p = queue[--queued];
+        for (short dir = 0; dir < 4; dir++) {
+            const short newX = p.x + nbDirs[dir][0];
+            const short newY = p.y + nbDirs[dir][1];
+            if (coordinatesAreInMap(newX, newY)
+                && grid[newX][newY] >= eligibleValueMin
+                && grid[newX][newY] <= eligibleValueMax) {
+
+                grid[newX][newY] = fillValue;
+                fillCount++;
+                queue[queued++] = (pos){ newX, newY };
+            }
         }
     }
     return fillCount;
@@ -399,22 +407,28 @@ static void cellularAutomataRound(short **grid, char birthParameters[9], char su
     freeGrid(buffer2);
 }
 
-// Marks a cell as being a member of blobNumber, then recursively iterates through the rest of the blob
+// Marks a cell as being a member of blobNumber, then iterates through the rest of the blob
 static short fillContiguousRegion(short **grid, short x, short y, short fillValue) {
-    enum directions dir;
-    short newX, newY, numberOfCells = 1;
+    static pos queue[DCOLS * DROWS];
+    int queued = 0;
+    short numberOfCells = 1;
 
     grid[x][y] = fillValue;
-
-    // Iterate through the four cardinal neighbors.
-    for (dir=0; dir<4; dir++) {
-        newX = x + nbDirs[dir][0];
-        newY = y + nbDirs[dir][1];
-        if (!coordinatesAreInMap(newX, newY)) {
-            break;
-        }
-        if (grid[newX][newY] == 1) { // If the neighbor is an unmarked region cell,
-            numberOfCells += fillContiguousRegion(grid, newX, newY, fillValue); // then recurse.
+    queue[queued++] = (pos){ x, y };
+    while (queued > 0) {
+        const pos p = queue[--queued];
+        // Iterate through the four cardinal neighbors.
+        for (short dir = 0; dir < 4; dir++) {
+            const short newX = p.x + nbDirs[dir][0];
+            const short newY = p.y + nbDirs[dir][1];
+            if (!coordinatesAreInMap(newX, newY)) {
+                break;
+            }
+            if (grid[newX][newY] == 1) { // If the neighbor is an unmarked region cell, it is next.
+                grid[newX][newY] = fillValue;
+                numberOfCells++;
+                queue[queued++] = (pos){ newX, newY };
+            }
         }
     }
     return numberOfCells;

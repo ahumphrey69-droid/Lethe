@@ -146,19 +146,23 @@ boolean attackHit(const creature *attacker, const creature *defender) {
 }
 
 static void addMonsterToContiguousMonsterGrid(short x, short y, const creature *monst, char grid[DCOLS][DROWS]) {
-    short newX, newY;
-    enum directions dir;
-    creature *tempMonst;
+    static pos queue[DCOLS * DROWS];
+    int queued = 0;
 
     grid[x][y] = true;
-    for (dir=0; dir<4; dir++) {
-        newX = x + nbDirs[dir][0];
-        newY = y + nbDirs[dir][1];
+    queue[queued++] = (pos){ x, y };
+    while (queued > 0) {
+        const pos p = queue[--queued];
+        for (short dir = 0; dir < 4; dir++) {
+            const short newX = p.x + nbDirs[dir][0];
+            const short newY = p.y + nbDirs[dir][1];
 
-        if (coordinatesAreInMap(newX, newY) && !grid[newX][newY]) {
-            tempMonst = monsterAtLoc((pos){ newX, newY });
-            if (tempMonst && monstersAreTeammates(monst, tempMonst)) {
-                addMonsterToContiguousMonsterGrid(newX, newY, monst, grid);
+            if (coordinatesAreInMap(newX, newY) && !grid[newX][newY]) {
+                creature *tempMonst = monsterAtLoc((pos){ newX, newY });
+                if (tempMonst && monstersAreTeammates(monst, tempMonst)) {
+                    grid[newX][newY] = true;
+                    queue[queued++] = (pos){ newX, newY };
+                }
             }
         }
     }

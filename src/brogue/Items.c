@@ -462,22 +462,44 @@ item *placeItemAt(item *theItem, pos dest) {
 }
 
 static void fillItemSpawnHeatMap(unsigned short heatMap[DCOLS][DROWS], unsigned short heatLevel, pos loc) {
-    if (pmapAt(loc)->layers[DUNGEON] == DOOR) {
-        heatLevel += 10;
-    } else if (pmapAt(loc)->layers[DUNGEON] == SECRET_DOOR) {
-        heatLevel += 3000;
-    }
-    if (heatMap[loc.x][loc.y] > heatLevel) {
-        heatMap[loc.x][loc.y] = heatLevel;
-    }
-    for (enum directions dir = 0; dir < 4; dir++) {
-        pos neighbor = posNeighborInDirection(loc, dir);
-        if (isPosInMap(neighbor)
-            && !cellHasTerrainFlag(neighbor, T_IS_DEEP_WATER | T_LAVA_INSTA_DEATH | T_AUTO_DESCENT)
-            && isPassableOrSecretDoor(neighbor)
-            && heatLevel < heatMap[neighbor.x][neighbor.y]) {
+    // Each entry is a cell being explored, the heat it was reached with, and the next direction to try from it.
+    // Heat never drops along a path, so a cell is never entered while it is already on the stack.
+    static struct { pos loc; unsigned short heat; short dir; } stack[DCOLS * DROWS];
+    int depth = -1;
 
-            fillItemSpawnHeatMap(heatMap, heatLevel, neighbor);
+    while (true) {
+        // Enter a cell.
+        if (pmapAt(loc)->layers[DUNGEON] == DOOR) {
+            heatLevel += 10;
+        } else if (pmapAt(loc)->layers[DUNGEON] == SECRET_DOOR) {
+            heatLevel += 3000;
+        }
+        if (heatMap[loc.x][loc.y] > heatLevel) {
+            heatMap[loc.x][loc.y] = heatLevel;
+        }
+        depth++;
+        stack[depth].loc = loc;
+        stack[depth].heat = heatLevel;
+        stack[depth].dir = 0;
+
+        // Find the next cell to enter, leaving cells that are finished.
+        boolean entering = false;
+        while (!entering) {
+            while (stack[depth].dir >= 4) {
+                if (--depth < 0) {
+                    return;
+                }
+            }
+            const pos neighbor = posNeighborInDirection(stack[depth].loc, stack[depth].dir++);
+            if (isPosInMap(neighbor)
+                && !cellHasTerrainFlag(neighbor, T_IS_DEEP_WATER | T_LAVA_INSTA_DEATH | T_AUTO_DESCENT)
+                && isPassableOrSecretDoor(neighbor)
+                && stack[depth].heat < heatMap[neighbor.x][neighbor.y]) {
+
+                loc = neighbor;
+                heatLevel = stack[depth].heat;
+                entering = true;
+            }
         }
     }
 }

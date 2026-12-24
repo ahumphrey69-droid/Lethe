@@ -118,18 +118,28 @@ static boolean checkLoopiness(short x, short y) {
     }
 }
 
-static void auditLoop(short x, short y, char grid[DCOLS][DROWS]) {
-    short dir, newX, newY;
-    if (coordinatesAreInMap(x, y)
-        && !grid[x][y]
-        && !(pmap[x][y].flags & IN_LOOP)) {
+// The flood fills in this file, Grid.c, Items.c and Combat.c used to call themselves once per cell. iPhones allow
+// a web page only a few hundred nested calls, so each now keeps its own list of cells. Results are identical.
+static pos floodQueue[DCOLS * DROWS];
 
-        grid[x][y] = true;
-        for (dir = 0; dir < DIRECTION_COUNT; dir++) {
-            newX = x + nbDirs[dir][0];
-            newY = y + nbDirs[dir][1];
-            if (coordinatesAreInMap(newX, newY)) {
-                auditLoop(newX, newY, grid);
+static void auditLoop(short x, short y, char grid[DCOLS][DROWS]) {
+    int queued = 0;
+    if (!coordinatesAreInMap(x, y) || grid[x][y] || (pmap[x][y].flags & IN_LOOP)) {
+        return;
+    }
+    grid[x][y] = true;
+    floodQueue[queued++] = (pos){ x, y };
+    while (queued > 0) {
+        const pos p = floodQueue[--queued];
+        for (short dir = 0; dir < DIRECTION_COUNT; dir++) {
+            const short newX = p.x + nbDirs[dir][0];
+            const short newY = p.y + nbDirs[dir][1];
+            if (coordinatesAreInMap(newX, newY)
+                && !grid[newX][newY]
+                && !(pmap[newX][newY].flags & IN_LOOP)) {
+
+                grid[newX][newY] = true;
+                floodQueue[queued++] = (pos){ newX, newY };
             }
         }
     }
@@ -138,27 +148,46 @@ static void auditLoop(short x, short y, char grid[DCOLS][DROWS]) {
 // Assumes it is called with respect to a passable (startX, startY), and that the same is not already included in results.
 // Returns 10000 if the area included an area machine.
 static short floodFillCount(char results[DCOLS][DROWS], char passMap[DCOLS][DROWS], short startX, short startY) {
-    short dir, newX, newY, count;
+    // Each entry is a cell being explored, the next direction to try from it, and its running count.
+    static struct { short x, y, dir, count; } stack[DCOLS * DROWS];
+    int depth = 0;
+    short x = startX, y = startY;
 
-    count = (passMap[startX][startY] == 2 ? 5000 : 1);
+    while (true) {
+        // Enter cell (x, y).
+        stack[depth].x = x;
+        stack[depth].y = y;
+        stack[depth].dir = 0;
+        stack[depth].count = (passMap[x][y] == 2 ? 5000 : 1);
+        if (pmap[x][y].flags & IS_IN_AREA_MACHINE) {
+            stack[depth].count = 10000;
+        }
+        results[x][y] = true;
 
-    if (pmap[startX][startY].flags & IS_IN_AREA_MACHINE) {
-        count = 10000;
-    }
-
-    results[startX][startY] = true;
-
-    for(dir=0; dir<4; dir++) {
-        newX = startX + nbDirs[dir][0];
-        newY = startY + nbDirs[dir][1];
-        if (coordinatesAreInMap(newX, newY)
-            && passMap[newX][newY]
-            && !results[newX][newY]) {
-
-            count += floodFillCount(results, passMap, newX, newY);
+        // Find the next cell to enter, leaving cells that are finished.
+        boolean entering = false;
+        while (!entering) {
+            while (stack[depth].dir < 4) {
+                const short dir = stack[depth].dir++;
+                x = stack[depth].x + nbDirs[dir][0];
+                y = stack[depth].y + nbDirs[dir][1];
+                if (coordinatesAreInMap(x, y) && passMap[x][y] && !results[x][y]) {
+                    entering = true;
+                    break;
+                }
+            }
+            if (entering) {
+                depth++;
+            } else {
+                const short count = min(stack[depth].count, 10000);
+                if (depth == 0) {
+                    return count;
+                }
+                depth--;
+                stack[depth].count += count;
+            }
         }
     }
-    return min(count, 10000);
 }
 
 // Rotates around the cell, counting up the number of distinct strings of passable neighbors in a single revolution.
@@ -398,14 +427,24 @@ static void addLoops(short **grid, short minimumPathingDistance) {
 // Returns true if everything went well, and false if we ran into a machine component
 // that was already there, as we don't want to build a machine around it.
 static boolean addTileToMachineInteriorAndIterate(char interior[DCOLS][DROWS], short startX, short startY) {
-    short dir, newX, newY;
-    boolean goodSoFar = true;
+    // Each entry is a cell being explored and the next direction to try from it.
+    static struct { short x, y, dir; } stack[DCOLS * DROWS];
+    int depth = 0;
 
     interior[startX][startY] = true;
+    stack[0].x = startX;
+    stack[0].y = startY;
+    stack[0].dir = 0;
 
-    for (dir = 0; dir < 4 && goodSoFar; dir++) {
-        newX = startX + nbDirs[dir][0];
-        newY = startY + nbDirs[dir][1];
+    while (depth >= 0) {
+        if (stack[depth].dir >= 4) {
+            depth--;
+            continue;
+        }
+        const short x = stack[depth].x, y = stack[depth].y;
+        const short dir = stack[depth].dir++;
+        const short newX = x + nbDirs[dir][0];
+        const short newY = y + nbDirs[dir][1];
         if (coordinatesAreInMap(newX, newY)) {
             if ((pmap[newX][newY].flags & HAS_ITEM)
                 || ((pmap[newX][newY].flags & IS_IN_MACHINE) && !(pmap[newX][newY].flags & IS_GATE_SITE))) {
@@ -416,16 +455,18 @@ static boolean addTileToMachineInteriorAndIterate(char interior[DCOLS][DROWS], s
                 return false;
             }
             if (!interior[newX][newY]
-                && chokeMap[newX][newY] <= chokeMap[startX][startY] // don't have to worry about walls since they're all 30000
+                && chokeMap[newX][newY] <= chokeMap[x][y] // don't have to worry about walls since they're all 30000
                 && !(pmap[newX][newY].flags & IS_IN_MACHINE)) {
-                //goodSoFar = goodSoFar && addTileToMachineInteriorAndIterate(interior, newX, newY);
-                if (goodSoFar) {
-                    goodSoFar = addTileToMachineInteriorAndIterate(interior, newX, newY);
-                }
+
+                interior[newX][newY] = true;
+                depth++;
+                stack[depth].x = newX;
+                stack[depth].y = newY;
+                stack[depth].dir = 0;
             }
         }
     }
-    return goodSoFar;
+    return true;
 }
 
 static void copyMap(pcell from[DCOLS][DROWS], pcell to[DCOLS][DROWS]) {
@@ -2565,35 +2606,45 @@ static void liquidType(short *deep, short *shallow, short *shallowWidth) {
 // Fills a lake marked in unfilledLakeMap with the specified liquid type, scanning outward to reach other lakes within scanWidth.
 // Any wreath of shallow liquid must be done elsewhere.
 static void fillLake(short x, short y, short liquid, short scanWidth, char wreathMap[DCOLS][DROWS], short **unfilledLakeMap) {
-    short i, j;
+    // The starting cell can be queued again when it is itself part of the lake.
+    static pos queue[DCOLS * DROWS + 1];
+    int queued = 0;
 
-    for (i = x - scanWidth; i <= x + scanWidth; i++) {
-        for (j = y - scanWidth; j <= y + scanWidth; j++) {
-            if (coordinatesAreInMap(i, j) && unfilledLakeMap[i][j]) {
-                unfilledLakeMap[i][j] = false;
-                pmap[i][j].layers[LIQUID] = liquid;
-                wreathMap[i][j] = 1;
-                fillLake(i, j, liquid, scanWidth, wreathMap, unfilledLakeMap);  // recursive
+    queue[queued++] = (pos){ x, y };
+    while (queued > 0) {
+        const pos p = queue[--queued];
+        for (short i = p.x - scanWidth; i <= p.x + scanWidth; i++) {
+            for (short j = p.y - scanWidth; j <= p.y + scanWidth; j++) {
+                if (coordinatesAreInMap(i, j) && unfilledLakeMap[i][j]) {
+                    unfilledLakeMap[i][j] = false;
+                    pmap[i][j].layers[LIQUID] = liquid;
+                    wreathMap[i][j] = 1;
+                    queue[queued++] = (pos){ i, j };
+                }
             }
         }
     }
 }
 
 static void lakeFloodFill(short x, short y, short **floodMap, short **grid, short **lakeMap, short dungeonToGridX, short dungeonToGridY) {
-    short newX, newY;
-    enum directions dir;
+    int queued = 0;
 
     floodMap[x][y] = true;
-    for (dir=0; dir<4; dir++) {
-        newX = x + nbDirs[dir][0];
-        newY = y + nbDirs[dir][1];
-        if (coordinatesAreInMap(newX, newY)
-            && !floodMap[newX][newY]
-            && (!cellHasTerrainFlag((pos){ newX, newY }, T_PATHING_BLOCKER) || cellHasTMFlag((pos){ newX, newY }, TM_CONNECTS_LEVEL))
-            && !lakeMap[newX][newY]
-            && (!coordinatesAreInMap(newX+dungeonToGridX, newY+dungeonToGridY) || !grid[newX+dungeonToGridX][newY+dungeonToGridY])) {
+    floodQueue[queued++] = (pos){ x, y };
+    while (queued > 0) {
+        const pos p = floodQueue[--queued];
+        for (short dir = 0; dir < 4; dir++) {
+            const short newX = p.x + nbDirs[dir][0];
+            const short newY = p.y + nbDirs[dir][1];
+            if (coordinatesAreInMap(newX, newY)
+                && !floodMap[newX][newY]
+                && (!cellHasTerrainFlag((pos){ newX, newY }, T_PATHING_BLOCKER) || cellHasTMFlag((pos){ newX, newY }, TM_CONNECTS_LEVEL))
+                && !lakeMap[newX][newY]
+                && (!coordinatesAreInMap(newX+dungeonToGridX, newY+dungeonToGridY) || !grid[newX+dungeonToGridX][newY+dungeonToGridY])) {
 
-            lakeFloodFill(newX, newY, floodMap, grid, lakeMap, dungeonToGridX, dungeonToGridY);
+                floodMap[newX][newY] = true;
+                floodQueue[queued++] = (pos){ newX, newY };
+            }
         }
     }
 }
@@ -3120,22 +3171,26 @@ short oppositeDirection(short theDir) {
 // blockingMap is optional.
 // Returns the size of the connected zone, and marks visited[][] with the zoneLabel.
 static short connectCell(short x, short y, short zoneLabel, char blockingMap[DCOLS][DROWS], char zoneMap[DCOLS][DROWS]) {
-    enum directions dir;
-    short newX, newY, size;
+    int queued = 0;
+    short size = 1;
 
     zoneMap[x][y] = zoneLabel;
-    size = 1;
+    floodQueue[queued++] = (pos){ x, y };
+    while (queued > 0) {
+        const pos p = floodQueue[--queued];
+        for (short dir = 0; dir < 4; dir++) {
+            const short newX = p.x + nbDirs[dir][0];
+            const short newY = p.y + nbDirs[dir][1];
 
-    for (dir = 0; dir < 4; dir++) {
-        newX = x + nbDirs[dir][0];
-        newY = y + nbDirs[dir][1];
+            if (coordinatesAreInMap(newX, newY)
+                && zoneMap[newX][newY] == 0
+                && (!blockingMap || !blockingMap[newX][newY])
+                && cellIsPassableOrDoor(newX, newY)) {
 
-        if (coordinatesAreInMap(newX, newY)
-            && zoneMap[newX][newY] == 0
-            && (!blockingMap || !blockingMap[newX][newY])
-            && cellIsPassableOrDoor(newX, newY)) {
-
-            size += connectCell(newX, newY, zoneLabel, blockingMap, zoneMap);
+                zoneMap[newX][newY] = zoneLabel;
+                size++;
+                floodQueue[queued++] = (pos){ newX, newY };
+            }
         }
     }
     return size;
