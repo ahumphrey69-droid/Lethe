@@ -207,7 +207,7 @@ canvas.addEventListener('webglcontextlost', e => e.preventDefault());
 canvas.addEventListener('webglcontextrestored', () => { Screen.start(); Screen.fit(); });
 
 async function loadTiles() {
-  const blob = await (await fetch('tiles.png')).blob();
+  const blob = await (await fetch('tiles.png?v=' + VERSION)).blob();
   const image = await createImageBitmap(blob, { colorSpaceConversion: 'none' });
   const W = 2048, STRIP = 232, strip = new OffscreenCanvas(W, STRIP), c = strip.getContext('2d', { willReadFrequently: true });
   const to = M._wasmTileSource();
@@ -243,7 +243,8 @@ const cellAt = e => {
   const r = canvas.getBoundingClientRect(), clamp = (v, n) => Math.max(0, Math.min(n - 1, Math.floor(v)));
   return [clamp((e.clientX - r.left) / r.width * COLS, COLS), clamp((e.clientY - r.top) / r.height * ROWS, ROWS)];
 };
-let lastCell = '';
+let lastCell = '', pointer = 'mouse';
+addEventListener('pointerdown', e => { pointer = e.pointerType; }, true);
 function hover(e) {
   const [x, y] = cellAt(e);
   if (x + ',' + y !== lastCell) { lastCell = x + ',' + y; push(EV.MOVE, x, y, e.shiftKey, e.ctrlKey); }
@@ -261,7 +262,7 @@ canvas.addEventListener('pointerup', e => {
 });
 // A finger that scrolls the map must not also walk there, so touch acts on click, which scrolling cancels.
 canvas.addEventListener('click', e => {
-  if (e.pointerType !== 'touch') return;
+  if ((e.pointerType || pointer) !== 'touch') return;     // older Safari clicks do not say what made them
   const at = cellAt(e);
   push(EV.DOWN, ...at); push(EV.UP, ...at);
 });
@@ -288,6 +289,7 @@ async function boot() {
   const stored = await Store.open();
   const [files, meta] = await Promise.all([Store.all('files'), Store.all('meta').then(Object.fromEntries)]);
   M = await createBrogue({
+    locateFile: name => name + '?v=' + VERSION,
     print: console.log, printErr: console.warn,
     onAbort: reason => fail(new Error(reason || 'unexpected error.'))
   });
@@ -313,5 +315,18 @@ async function boot() {
   if (resume) args.push('-o', meta.running);
   M.callMain(args);
 }
+// On its own site the game installs like an app and works offline. Inside claude.ai this quietly does nothing.
+if (location.protocol === 'https:' || location.hostname === 'localhost') {
+  try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
+  try { navigator.storage.persist().catch(() => {}); } catch {}      // ask the browser not to clear saves
+}
+const site = /^([\w-]+)\.github\.io$/.exec(location.hostname);
+if (site) {
+  const a = $('ourSource').querySelector('a');
+  a.href = 'https://github.com/' + site[1] + '/' + location.pathname.split('/')[1];
+  a.textContent = a.href.replace('https://', '');
+  $('ourSource').hidden = false;
+}
+
 addEventListener('unhandledrejection', e => fail(e.reason));
 boot().catch(fail);

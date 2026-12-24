@@ -1,3 +1,21 @@
+# Brogue in the browser
+
+A version of [Brogue: Community Edition](https://github.com/tmewett/BrogueCE) 1.16 that runs in a web page and installs on a phone like an app. It is the starting point for a new roguelike.
+
+**This is a modified version of Brogue CE, changed from December 2026 onward.** So far the game's rules, dungeons and save files are the same as the original's. What was added:
+
+- `src/platform/wasm-platform.c`, `src/platform/wasm-tiles.c`: screen, input and autosave for the browser
+- `web/`: the page, its offline support and the build script
+- `docs/`: the finished site, as served by GitHub Pages
+
+To build it, install Emscripten and Python 3 and run `web/build.sh`.
+
+Licensed under the GNU AGPL v3, like Brogue CE (see `LICENSE.txt`). The tiles have their own terms in `bin/assets/LICENSE.txt`.
+
+The original README follows.
+
+---
+
 Brogue CE
 =========
 

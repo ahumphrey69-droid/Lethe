@@ -1,8 +1,8 @@
 #!/bin/bash
-# Builds web/dist from the Brogue sources. Needs Emscripten (emcc) and Python 3.
+# Builds docs/ (the site GitHub Pages serves) from the Brogue sources. Needs Emscripten (emcc) and Python 3.
 set -e
 cd "$(dirname "$0")/.."
-OUT=web/dist; OBJ=web/obj; mkdir -p $OUT $OBJ
+OUT=docs; OBJ=web/obj; mkdir -p $OUT $OBJ
 python3 - <<'P'
 d=open('bin/assets/tiles.bin','rb').read()
 open('web/obj/tiles-bin.inc','w').write(','.join(str(b-256 if b>127 else b) for b in d))
@@ -18,5 +18,9 @@ emcc -O2 $LINKFLAGS $OBJ/*.o -o $OUT/brogue.js \
   -s MODULARIZE=1 -s EXPORT_NAME=createBrogue -s ENVIRONMENT=web,node -s INVOKE_RUN=0 \
   -s EXPORTED_FUNCTIONS=_main,_malloc,_free -s EXPORTED_RUNTIME_METHODS=FS,callMain,HEAPU8,HEAP32 \
   -s FORCE_FILESYSTEM=1
-cp web/index.html web/game.js bin/assets/tiles.png $OUT/ 2>/dev/null || true
+cp web/index.html web/game.js web/sw.js web/manifest.webmanifest web/icon-*.png bin/assets/tiles.png LICENSE.txt $OUT/
+touch $OUT/.nojekyll
+# Every build gets its own version stamp, made from the contents, so a browser never mixes two builds.
+VERSION=$(cat $OUT/{brogue.js,brogue.wasm,game.js,index.html,sw.js,tiles.png} | sha256sum | cut -c1-10)
+sed -i "s/@VERSION@/$VERSION/g" $OUT/index.html $OUT/sw.js
 ls -la $OUT
