@@ -22,6 +22,7 @@
  */
 
 #include "Rogue.h"
+#include "Lethe.h"
 #include "GlobalsBase.h"
 #include "Globals.h"
 
@@ -3012,6 +3013,8 @@ void digDungeon(void) {
         temporaryMessage("Machines added.", REQUIRE_ACKNOWLEDGMENT);
     }
 
+    letheAddRooms();
+
     // Run the machine autoGenerators.
     runAutogenerators(true);
 
@@ -3861,7 +3864,9 @@ void initializeLevel(pos upStairsLoc) {
             }
         }
         populateItems(upLoc);
+        letheStashChest();
         populateMonsters();
+        letheLevelReady();
     }
 
     // Restore items that fell from the previous depth.

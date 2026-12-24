@@ -349,7 +349,9 @@ enum displayGlyph {
     G_PIPES,
     G_SAC_ALTAR,
     G_ORB_ALTAR,
-    G_LEFT_TRIANGLE
+    G_LEFT_TRIANGLE,
+    G_CHEST,
+    G_CHEST_OPEN
 };
 
 enum graphicsModes {
@@ -679,6 +681,18 @@ enum tileType {
     MUD_FLOOR,
     MUD_WALL,
     MUD_DOORWAY,
+
+    // Lethe's own
+    THE_REMAINS,
+    SHOP_COUNTER,
+    CHEST_CLOSED,
+    CHEST_OPENED,
+    VOICE_DOOR,
+    GREEDY_ALTAR,
+    SCALE_LADEN,
+    SCALE_EMPTY,
+    SCALE_DONE,
+    PRICE_ALTAR,
 
     NUMBER_TILETYPES,
 };
@@ -1064,6 +1078,7 @@ enum monsterTypes {
     MK_PHOENIX,
     MK_PHOENIX_EGG,
     MK_ANCIENT_SPIRIT,
+    MK_MIMIC,
 
     NUMBER_MONSTER_KINDS
 };

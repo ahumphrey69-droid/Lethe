@@ -62,6 +62,12 @@ const Sheet = {
     } else {
       const b = (text, key, cls) => { const x = el('button', cls, text); x.onclick = () => { this.hide(); Input.key(key, UI.DIALOG); }; return x; };
       const body = el('div', 'question', ...paragraphs(q.text).map(p => paint('p', p)));
+      if (q.choices) {
+        const parts = paragraphs(q.text).map(p => paint('p', p));
+        const keys = q.choices.map((c, n) => n === q.choices.length - 1 ? 27 : 49 + n);
+        this.show('ask', /^The door/.test(q.text) ? 'A barred door' : 'A locked chest', el('div', 'question long', ...parts), el('footer', 'choices', ...q.choices.map((c, n) => b(c, keys[n], n ? '' : 'gold'))), 'small');
+        return;
+      }
       this.show('ask', 'Are you sure?', body, el('footer', '', b('No', 110, ''), b('Yes', 121, 'gold')), 'small');
     }
   },

@@ -107,6 +107,10 @@ const Fx = {
       case 'find': this.found = performance.now(); this.ring(x1, y1, '#ffe2a0', 0.1, 1.5, 700, 4); this.sparks(x1, y1, '#ffe2a0', 14, 1.2, 700); break;
       case 'hollow': this.ring(x1, y1, '#c9a2ff', 0.1, 0.9, 600, 3); break;
       case 'knock': this.sparks(x1, y1, '#8d8594', 4, 0.4, 260); break;
+      case 'unlock': this.ring(x1, y1, '#ffe2a0', 0.2, 1.1, 420, 3); this.sparks(x1, y1, '#ffe2a0', 10, 0.9, 520); break;
+      case 'smash': this.sparks(x1, y1, '#b98a52', 22, 1.5, 560); this.ring(x1, y1, '#ffb14d', 0.3, 3.2, 600, 4); break;
+      case 'pick': this.word(x1, y1, '·'.repeat(1 + (amount - 1) % 3), '#ffe2a0', 0.5, 340); break;
+      case 'toll': this.word(x1, y1, `−${amount} for good`, '#7fd6a0', 0.6, 1600); this.ring(x1, y1, '#7fd6a0', 1.6, 0.1, 900, 4); break;
       case 'hide': this.ring(x1, y1, '#8f7ad0', 1.4, 0.2, 480, 3); break;
     }
   },

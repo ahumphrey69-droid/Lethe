@@ -31,7 +31,7 @@
 static const char TileProcessing[TILE_ROWS][TILE_COLS+1] = {
     "ffffffffffffffff", "ssssssssssssssss", "#t##########t#t#", "tttttttttttt###t",
     "#ttttttttttttttt", "ttttttttttt#####", "#ttttttttttttttt", "ttttttttttt#####",
-    "################", "################", "################", "################",
+    "################", "############ff##", "################", "################",
     "tttttttttttttttt", "ttttttt#tttttttt", "tttttttttttttttt", "ttttttt#tttttttt",
     "ffsfsfsffsssssss", "ssfsfsffffffffff", "fffffffffffffsff", "ffffffffffffffff",
     "fsssfffffffffffs", "fsffffffffffffff", "ffffssssffssffff", "ffffsfffffssssff"
@@ -313,7 +313,38 @@ EMSCRIPTEN_KEEPALIVE uint8_t *wasmTileSource(void) {
 }
 
 /// Measures the tiles once the PNG is in place.
+static void fillBox(int column, int row, int x0, int y0, int x1, int y1, int value) {
+    for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) SourcePixels[column * TILE_WIDTH + x + (row * TILE_HEIGHT + y) * PNG_WIDTH] = value;
+}
+
+// The two pictures that the desktop game does not have, in empty places on its sheet: a chest, shut and open.
+static void drawChests(void) {
+    for (int c = 12; c <= 13; c++) {
+        const int open = c == 13, top = open ? 124 : 112, on = 235;
+        fillBox(c, 9, 8, top, 120, 184, on);                             // the box
+        fillBox(c, 9, 17, top + 8, 111, 176, open ? 70 : 105);
+        fillBox(c, 9, 30, top, 39, 184, on);                             // its bands
+        fillBox(c, 9, 89, top, 98, 184, on);
+        if (open) {
+            fillBox(c, 9, 12, 62, 116, 112, on);                         // the lid, thrown back
+            fillBox(c, 9, 21, 70, 107, 104, 40);
+        } else {
+            for (int y = 0; y < 40; y++) {                               // the lid, rounded
+                const int in = 8 + (int) (22 * (1 - sqrt(1 - pow(1 - y / 40., 2))));
+                fillBox(c, 9, in, 66 + y, 128 - in, 67 + y, y < 9 ? on : 150);
+                fillBox(c, 9, in, 66 + y, in + 9, 67 + y, on);
+                fillBox(c, 9, 119 - in, 66 + y, 128 - in, 67 + y, on);
+                fillBox(c, 9, 30, 66 + y, 39, 67 + y, on);
+                fillBox(c, 9, 89, 66 + y, 98, 67 + y, on);
+            }
+            fillBox(c, 9, 50, 98, 78, 138, 255);                         // the lock
+            fillBox(c, 9, 60, 110, 68, 128, 0);
+        }
+    }
+}
+
 EMSCRIPTEN_KEEPALIVE void wasmTilesReady(void) {
+    drawChests();
     for (int row = 0; row < TILE_ROWS; row++) {
         for (int column = 0; column < TILE_COLS; column++) {
             tileEmpty[row][column] = isTileEmpty(row, column);

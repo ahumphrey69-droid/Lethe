@@ -91,6 +91,11 @@ const Sound = {
     find() { [523, 659, 784].forEach((f, i) => this.tone(f, f, 0.4, 0.09, { type: 'triangle', at: i * 0.08, wet: 1.4 })); this.noise(300, 110, 0.4, 0.2, { at: 0.05 }); },
     knock() { this.noise(300, 170, 0.07, 0.9); this.tone(150, 110, 0.06, 0.3); },
     hollow() { this.tone(196, 176, 0.32, 0.4, { wet: 1.6 }); this.noise(420, 220, 0.09, 0.25, { wet: 1.6 }); },
+    unlock() { this.noise(3400, 2100, 0.03, 0.4, { q: 3 }); this.tone(1300, 900, 0.05, 0.1, { type: 'triangle', at: 0.05 }); this.tone(130, 190, 0.3, 0.09, { type: 'sawtooth', at: 0.12, attack: 0.08, wet: 1 }); },
+    smash() { this.noise(700, 160, 0.3, 0.8, { q: 0.7 }); this.tone(120, 48, 0.28, 0.5); for (let i = 0; i < 5; i++) this.noise(1500 + i * 400, 700, 0.05, 0.3, { at: 0.06 + i * 0.05, wet: 1.2 }); },
+    pick(n) { this.noise(3600 + (n % 3) * 500, 2600, 0.025, 0.28, { q: 4 }); this.tone(1700 + (n % 4) * 140, 1600, 0.03, 0.05, { type: 'triangle', at: 0.05 }); },
+    toll() { this.tone(98, 96, 2.4, 0.3, { wet: 1.5 }); this.tone(233, 230, 1.8, 0.1, { type: 'triangle', at: 0.02, wet: 1.5 }); },
+    story() { [220, 262, 330].forEach((f, i) => this.tone(f, f, 1.6, 0.06, { type: 'triangle', at: i * 0.16, attack: 0.12, wet: 1.6 })); },
     hide() { this.noise(900, 240, 0.4, 0.4, { q: 0.8, attack: 0.1 }); },
     tap() { this.noise(1500, 900, 0.03, 0.3, { q: 2, wet: 0 }); }
   }

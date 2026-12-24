@@ -15,6 +15,7 @@
 #include <string.h>
 #include <emscripten.h>
 #include "platform.h"
+#include "Lethe.h"
 #include "GlobalsBase.h"
 #include "Globals.h"
 
@@ -60,6 +61,8 @@ static int fontIndex(enum displayGlyph glyph) {
     if (glyph == G_UP_ARROW) return 0x90;
     if (glyph == G_DOWN_ARROW) return 0x91;
     if (glyph == G_LEFT_TRIANGLE) return 0x8e;
+    if (glyph == G_CHEST) return 0x9c;             // drawn by wasm-tiles.c
+    if (glyph == G_CHEST_OPEN) return 0x9d;
 
     if (glyph < 128) {
         // ASCII characters map directly
@@ -469,6 +472,28 @@ EMSCRIPTEN_KEEPALIVE const char *wasmItemDetails(int letter) {
     return text;
 }
 
+static const color *placeColor(pos loc) {
+    const color *c = tileCatalog[pmapAt(loc)->layers[highestPriorityLayer(loc.x, loc.y, true)]].foreColor;
+    return c && c->red + c->green + c->blue > 60 ? c : &itemColor;
+}
+
+EM_JS(void, hostStory, (const char *json), { Host.story(JSON.parse(UTF8ToString(json))); });
+
+// Something worth reading, shown at once. It is only shown: the game does not wait for it.
+void uiStory(const char *title, const char *text, pos where) {
+    if (rogue.playbackMode || rogue.playbackFastForward || rogue.gameHasEnded) return;
+    jsonLength = 0;
+    lastJson[0] = '\0';
+    put("{\"name\":");
+    putText(title);
+    put(",");
+    putSprite(tileCatalog[pmapAt(where)->layers[highestPriorityLayer(where.x, where.y, true)]].displayChar, placeColor(where));
+    put(",\"text\":");
+    putText(text);
+    put("}");
+    hostStory(json);
+}
+
 static void report(void) {
     if (!rogue.gameInProgress || levels == NULL || rogue.gameHasEnded || uiContext == UI_ACKNOWLEDGE || uiContext == UI_TEXT) return;
 
@@ -503,6 +528,15 @@ static void report(void) {
     if (uiContext == UI_DIALOG && (uiAskItems[0] || uiAskText[0])) {
         put(",\"ask\":{\"items\":\"%s\",\"text\":", uiAskItems);
         putText(uiAskText);
+        if (uiChoices[2][0]) {
+            put(",\"choices\":[");
+            for (int i = 0, n = 0; i < 3; i++) {
+                if (!uiChoices[i][0]) continue;
+                if (n++) put(",");
+                putText(uiChoices[i]);
+            }
+            put("]");
+        }
         put("}");
     }
     if (uiLookText[0] && uiContext == UI_PLAY) {
@@ -523,9 +557,9 @@ static void report(void) {
             }
             putSprite(glyph, monst->info.foreColor ? monst->info.foreColor : &white);
         } else {
-            if (theItem) describedItemName(theItem, name, sizeof(name)); else name[0] = '\0';
-            put("\"kind\":\"item\",");
-            putSprite(theItem ? theItem->displayChar : glyph, theItem && theItem->foreColor ? theItem->foreColor : &itemColor);
+            if (theItem) describedItemName(theItem, name, sizeof(name)); else strcpy(name, tileText(uiLookLoc.x, uiLookLoc.y));
+            put("\"kind\":\"%s\",", theItem ? "item" : "place");
+            putSprite(theItem ? theItem->displayChar : glyph, theItem && theItem->foreColor ? theItem->foreColor : theItem ? &itemColor : placeColor(uiLookLoc));
         }
         upperCase(name);
         put(",\"name\":");
@@ -699,6 +733,12 @@ int wasmMain(int argc, char *argv[]) {
 EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
     const pos east = { player.loc.x + a, player.loc.y + b };
     switch (what) {
+        case 10: { extern short lethe_force; lethe_force = a; return a; }
+        case 11: { for (short x = 0; x < DCOLS; x++) for (short y = 0; y < DROWS; y++) if (pmap[x][y].layers[DUNGEON] == a || pmap[x][y].layers[SURFACE] == a) return x * 100 + y; return -1; }
+        case 12: return lethe.levels[rogue.depthLevel].room * 100 + (lethe.levels[rogue.depthLevel].chest.x ? 10 + lethe.levels[rogue.depthLevel].secret : 0);
+        case 13: { pmapAt(player.loc)->flags &= ~HAS_PLAYER; player.loc = (pos){ a, b }; pmapAt(player.loc)->flags |= HAS_PLAYER; updateVision(true); return 1; }
+        case 14: return player.loc.x * 100 + player.loc.y;
+        case 15: lethe.levels[rogue.depthLevel].secret = a; return a;
         case 1: pmapAt(east)->layers[DUNGEON] = SECRET_DOOR; pmapAt(east)->flags |= DISCOVERED; return 1;
         case 2: { creature *m = generateMonster(a, false, false); pos p; getQualifyingLocNear(&p, player.loc, true, 0, T_PATHING_BLOCKER, HAS_PLAYER | HAS_MONSTER, false, false); m->loc = p; pmapAt(p)->flags |= HAS_MONSTER; m->creatureState = b; return p.x * 100 + p.y; }
         case 3: return pmapAt(east)->layers[DUNGEON];

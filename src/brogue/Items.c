@@ -24,6 +24,7 @@
 #include <math.h>
 
 #include "Rogue.h"
+#include "Lethe.h"
 #include "GlobalsBase.h"
 #include "Globals.h"
 
@@ -920,6 +921,7 @@ void pickUpItemAt(pos loc) {
         messageWithColor(buf, &itemMessageColor, 0);
 
         removeItemAt(loc); // triggers tiles with T_PROMOTES_ON_ITEM_PICKUP
+        lethePickedUp(loc, theItem);
 
         if ((theItem->category & AMULET)
             && !(rogue.yendorWarden)) {

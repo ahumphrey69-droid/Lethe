@@ -107,6 +107,12 @@ const Host = window.Host = {
     Fx.event(what, x0, y0, x1, y1, amount, glyph, rgb);
     Sound.play(what, amount);
   },
+  // Something worth reading, that the game does not wait for.
+  story(what) {
+    Sound.play('story');
+    const text = what.text.split(/\n+/).filter(Boolean).map(t => [{ text: t, color: '' }]);
+    setTimeout(() => { if (game.inGame && !Page.shown) Page.open({ ...what, facts: [], story: text, told: true }); }, 380);
+  },
   poll(out) {
     const e = Input.next();
     if (!e) return 0;
@@ -220,7 +226,7 @@ async function boot() {
   }
   await loadTiles();
   try { const t = +localStorage.getItem('lethe-tile'); if (t) View.tile = clamp(t, 9, 64); } catch {}
-  View.start(); View.resize(); Sound.start(); Shot.start(); Ambience.start();
+  View.start(); View.resize(); Sound.start(); Shot.start(); Ambience.start(); Music.start();
   new ResizeObserver(() => View.resize()).observe(stage);
   if (!stored) saveWarning();
   $('loading').hidden = true;

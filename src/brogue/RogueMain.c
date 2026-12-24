@@ -22,6 +22,7 @@
  */
 
 #include "Rogue.h"
+#include "Lethe.h"
 #include "GlobalsBase.h"
 #include "Globals.h"
 #include "GlobalsBrogue.h"
@@ -215,6 +216,7 @@ void initializeRogue(uint64_t seed) {
     }
 
     memset((void *) &rogue, 0, sizeof( playerCharacter )); // the flood
+    letheNewGame();
     rogue.playbackMode = playingback;
     rogue.playbackPaused = playbackPaused;
     rogue.playbackFastForward = playbackFF;

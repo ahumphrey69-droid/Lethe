@@ -57,7 +57,7 @@ const Side = {
     this.data = data;
     Fx.pointed = data.you.arms;
     this.look = data.look ? understand(data.look, data) : null;
-    if (!this.look && Page.shown) Page.close();
+    if (!this.look && Page.shown && !Page.told) Page.close();
   },
 
   // Things worth a sound that the report shows better than the game says.
@@ -261,7 +261,7 @@ const Page = {
     $('page').scrollTop = 0;
     $('page').style.setProperty('--from', View.wide ? `inset(0 ${View.W - View.side}px ${View.H - 240}px 0)` : `inset(36px 0 ${View.H - 160}px 0)`);
     document.body.classList.add('paged');
-    this.shown = true;
+    this.shown = true; this.told = !!what.told;
   },
   close() { document.body.classList.remove('paged'); this.shown = false; canvas.focus({ preventScroll: true }); }
 };

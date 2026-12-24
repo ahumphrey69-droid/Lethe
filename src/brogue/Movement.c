@@ -22,6 +22,7 @@
  */
 
 #include "Rogue.h"
+#include "Lethe.h"
 #include "GlobalsBase.h"
 #include "Globals.h"
 
@@ -917,6 +918,18 @@ boolean playerMoves(short direction) {
 
     if (pmap[newX][newY].flags & HAS_MONSTER) {
         defender = monsterAtLoc((pos){ newX, newY });
+    }
+
+    if (!player.status[STATUS_CONFUSED] && !defender && !diagonalBlocked(x, y, newX, newY, false)) {
+        boolean acted;
+        if (letheBump((pos){ newX, newY }, &acted)) {
+            if (!acted) cancelKeystroke();
+            return acted;
+        }
+        if (!letheMayTake((pos){ newX, newY })) {
+            cancelKeystroke();
+            return false;
+        }
     }
 
     // If there's no enemy at the movement location that the player is aware of, consider terrain promotions.
@@ -2206,6 +2219,7 @@ boolean search(short searchStrength) {
             }
         }
     }
+    letheSearched(searchStrength);
     return foundSomething;
 }
 

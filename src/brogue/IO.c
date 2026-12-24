@@ -25,6 +25,7 @@
 #include <time.h>
 
 #include "Rogue.h"
+#include "Lethe.h"
 #include "GlobalsBase.h"
 #include "Globals.h"
 
@@ -689,6 +690,7 @@ void mainInputLoop(void) {
                     refreshSideBar(rogue.cursorLoc.x, rogue.cursorLoc.y, false);
                     rogue.playbackMode = false;
                     focusedOnTerrain = true;
+                    if (letheDescribe(uiLookText, rogue.cursorLoc)) uiLookLoc = rogue.cursorLoc;
                 }
 
                 printLocationDescription(rogue.cursorLoc.x, rogue.cursorLoc.y);
@@ -795,6 +797,12 @@ void mainInputLoop(void) {
                                    playerMoves(dir);
                                } else if (steps) {
                                    travelRoute(path, steps);
+                                   if (letheCanBump(rogue.cursorLoc) && posEq(player.loc, path[steps - 1]) && distanceBetween(player.loc, rogue.cursorLoc) == 1) {
+                                       // Walking over to a chest is for opening it.
+                                       for (dir = 0; dir < DIRECTION_COUNT && !posEq(posNeighborInDirection(player.loc, dir), rogue.cursorLoc); dir++);
+                                       rogue.cursorLoc = INVALID_POS;
+                                       playerMoves(dir);
+                                   }
                                }
             }
         } else if (doEvent) {

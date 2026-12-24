@@ -1,0 +1,778 @@
+/*
+ *  Lethe.c
+ *  Rooms with a purpose: places where someone was, and places where something is kept.
+ *
+ *  Everything here is part of the rules, so it must play out the same way every time a run is replayed:
+ *  chances use the game's own dice, and everything remembered lives in `lethe`, which is wiped for each new game.
+ *  Licensed, like the rest of Brogue CE, under the GNU Affero GPL v3 or later.
+ */
+#include "Rogue.h"
+#include "GlobalsBase.h"
+#include "Globals.h"
+#include "Lethe.h"
+
+letheState lethe;
+char uiChoices[3][40];
+#ifdef LETHE_TEST
+short lethe_force = 0;       // the test page can ask for a room
+#endif
+
+#define HERE (&lethe.levels[rogue.depthLevel])
+
+static uint64_t hash(short depth, short salt) {     // the same answer every time for one place, without touching the dice
+    uint64_t h = levels[depth - 1].levelSeed + (uint64_t) salt * 0x9E3779B97F4A7C15ULL;
+    h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    h = (h ^ (h >> 27)) * 0x94D049BB133111EBULL;
+    return h ^ (h >> 31);
+}
+#define PICK(list, salt) (list[hash(rogue.depthLevel, salt) % (sizeof(list) / sizeof(*(list)))])
+
+void letheNewGame(void) { memset(&lethe, 0, sizeof(lethe)); }
+
+/* ---------- Someone was here ---------- */
+
+static const char *const names[] = {
+    "Orla", "Bettan", "Tamsin", "Corvo", "Iset", "Halvard", "Mirelle", "Doran", "Ysolde", "Pell", "Anselm", "Brannoch", "Cosima", "Edda", "Ferrin",
+    "Gisla", "Hesper", "Ivo", "Jorun", "Kestrel", "Liesl", "Matteo", "Nerys", "Osric", "Petra", "Quill", "Rosalba", "Sorrel", "Tobiah", "Ulla",
+    "Vesna", "Wendel", "Xanthe", "Yorick", "Zdenka", "Aldous", "Bruna", "Cato", "Delphine", "Emeric" };
+
+typedef struct tale { const char *title, *who[4], *what[4], *left[4]; } tale;
+
+// Each person is one of the four in every row, so every kind of room can be met sixty-four ways. %s is the name.
+static const tale tales[LR_STORIES + 1] = {
+    [LR_KEEPER] = { "The shop",
+        { "%s kept a shop here. The counter is still square to the door, and there is a bell on it.",
+          "A painted board says %s, PROVISIONS. The paint is good work. It was meant to last.",
+          "%s sold rope and lamp oil to people going down. The prices are chalked on the wall, and every one has been lowered twice.",
+          "This was a shop. %s ran it from a stool behind the counter, facing the only door." },
+        { "Fewer and fewer customers came back up. The last line in the ledger is a sale on credit.",
+          "The door was closed from inside, from the day the noises in the corridor stopped sounding like people.",
+          "When the food was gone there was still plenty to sell, and nobody to sell it to.",
+          "The dust says that nobody robbed the place. Nobody came at all." },
+        { "The shelves are bare. The bell still rings.",
+          "There is a key, for a shop on a street in a town. The name of the town has been rubbed away by a thumb.",
+          "Under the counter is one child's shoe, wrapped in clean cloth. There is nothing to buy.",
+          "The till holds a handful of buttons, sorted by size." } },
+    [LR_SOLDIERS] = { "The last watch",
+        { "Five soldiers held this room. %s was in command: the stripes are on the sleeve nearest the door.",
+          "A company went down, and this much of it came back this far. %s wrote the watch list on the wall.",
+          "They were soldiers, or had bought the coats. The one by the door was called %s.",
+          "%s had them stack the furniture against the door, and it was done properly, by people who had done it before." },
+        { "The watch list goes on for eleven nights. The names get fewer. The handwriting stays the same.",
+          "Whatever they were waiting for did come in, but not through the door.",
+          "They drew lots, by the look of the straws. Then it seems that they drew them again.",
+          "They fought here, and not against anything from outside." },
+        { "The weapons are gone. Somebody thought to take those, and nothing else.",
+          "On the wall, low down: WE HELD.",
+          "A set of dice lies on the blanket, in the middle of a game. Someone was winning.",
+          "Every canteen is empty, and every one has been put back on its hook." } },
+    [LR_PAIR] = { "Two bedrolls",
+        { "Two people slept here for a long time. One of them was %s, whose name is sewn into the blanket.",
+          "Two bedrolls, two cups, two spoons. One spoon is marked for %s.",
+          "%s and another made a home of this room. There is even a shelf.",
+          "Somebody carved %s into the wall here, and somebody else carved a small, bad picture of a bird beside it." },
+        { "One went out for water. One waited. There are marks on the wall for the days.",
+          "One was ill, and the other did not leave. You can tell which was which from the blankets.",
+          "They meant to go back up in the spring. There is no spring here, so they never knew when.",
+          "They seem to have stopped going out, a little at a time, and then altogether." },
+        { "There is only one body.",
+          "They are still holding hands.",
+          "One of the bedrolls is neatly tied, ready to be carried.",
+          "The second cup has been set out, full of dust." } },
+    [LR_WORSHIPPER] = { "The small altar",
+        { "%s came down to pray where no one else would hear it.",
+          "Somebody carried this altar down in pieces, on their back. A sling lies next to it, with %s stitched on the strap.",
+          "The candles are new. The bones in front of them are not. A ring on the hand says %s.",
+          "%s knelt here often enough to wear two hollows into the stone." },
+        { "The prayer is written on the altar, over and over, and each time there is one word fewer.",
+          "To begin with they asked for something. Later on, going by the marks, they only counted.",
+          "Something answered. The scorching is very even.",
+          "The offerings were bread, then hair, then teeth." },
+        { "The last word left is PLEASE.",
+          "Whatever stood on the altar is gone. The dust has kept its shape: it had too many arms.",
+          "The candles lean toward you when you come close, though there is no wind.",
+          "In the ash, one line is fresh: AND THEN I COULD NOT REMEMBER ITS NAME." } },
+    [LR_PRISONER] = { "The cell",
+        { "%s was kept here. The name is on the outside of the cage, on a tag, as you would label a jar.",
+          "There is a cage. There is a chair outside the cage, facing it. The scratches inside spell %s.",
+          "Somebody was held here for years. They were called %s, and they made sure that you would know it.",
+          "%s, says the tag. Under that is a list of dates, and beside each date a small tick." },
+        { "The lock was never broken. It was opened from outside, a long time after it mattered.",
+          "The keeper brought food every day, and one day did not. The tray is still outside the bars.",
+          "The cage door is open. The prisoner stayed.",
+          "The bones are in the chair. The cage is empty." },
+        { "The key is on a hook, one arm's length and a hand from the bars.",
+          "On the floor of the cage somebody drew a window, and the view from it.",
+          "There is a second tag, with a string ready to tie, and nothing written on it yet.",
+          "The scratches count to nine hundred. After that they are only scratches." } },
+    [LR_SCRIBE] = { "The writing room",
+        { "%s was writing down everything that happened here, so that somebody would know.",
+          "Every wall is covered in small, careful writing. The first line reads: MY NAME IS %s.",
+          "A desk, a chair, a great many pages. %s has signed each of them.",
+          "%s was sent to make a map. The early pages are very good." },
+        { "Farther along, the same day is described again and again, a little differently each time.",
+          "The writer began leaving gaps for words to be filled in later. By the end there are mostly gaps.",
+          "One page says: I went to the river to drink. The next page starts to learn the alphabet.",
+          "The writing turns at the corner and goes on into places where nobody could have reached to write." },
+        { "The last page is blank, except for the signature, which is a different name.",
+          "The final line is addressed to you, and describes what you are wearing.",
+          "The ink is gone. Something else was used for the end of it.",
+          "In the margin, much underlined: IT DOES NOT TAKE THINGS. IT ONLY FORGETS WHERE THEY GO." } },
+    [LR_COMPANION] = { "Good dog",
+        { "The large bones have a name on the belt buckle, %s. The small bones have a better collar.",
+          "%s came down here with a dog. There are two bowls. The dog's is bigger.",
+          "Two of them camped here: somebody called %s, and a dog called Captain.",
+          "There is a blanket with hair on it, of two colors. One of the colors belonged to %s." },
+        { "The person died first. The dog has not gone far.",
+          "The dog was hurt. You can see where the shirt was torn up to make bandages.",
+          "The last of the food was divided. Going by the bones, it was not divided evenly.",
+          "Something came to the door. There are tooth marks on it, and on the door." },
+        { "The smaller skull is resting on the larger foot.",
+          "On the wall, in charcoal: HE WAS A GOOD DOG. In another place: HE STILL IS.",
+          "There is a stick here, well chewed, put away safely on a ledge.",
+          "Both bowls are clean." } },
+    [LR_GARDENER] = { "The garden",
+        { "%s had a garden here, without any sun.",
+          "Things grow in this room, in rows. Each row has a little sign, and each sign is signed %s.",
+          "%s brought soil down, one hat at a time. The hat is here too.",
+          "Somebody had green hands. %s, says the watering can." },
+        { "It did well. It did so well that the gardener stopped going up to eat.",
+          "The signs give names to the plants. After a while they are the names of people.",
+          "Nothing here is a plant that you know. They have been bred for something, patiently.",
+          "The gardener lay down between the rows. The rows closed up." },
+        { "It is the only place down here that smells of anything good.",
+          "One sign has been prepared and not yet planted. It says TOMORROW.",
+          "The roots have been through every pocket.",
+          "Somebody has been watering it since." } },
+};
+
+typedef struct notice { const char *title, *text; } notice;
+static const notice notices[LR_COUNT] = {
+    [LR_VAULT] = { "The honest dead", "A skeleton sits against the wall by the door with its hands folded round a ring. Above it, cut deep and in some haste:\n\nTAKE ONE.\n\nIt had taken two." },
+    [LR_SCALES] = { "The scales", "Two pans hang in balance, one laden and one empty. Whoever built this had views about fairness.\n\nA weapon or armor is weighed against a weapon or armor, and magic against magic; a handful of darts will not fool it. Lay something of yours in the empty pan before you take what is in the other. The scales keep what they are given.\n\nThe skeleton beside them kept both." },
+    [LR_PRICE] = { "The toll", "THE BOATMAN IS PAID IN ADVANCE, says the altar.\n\nThe bones in front of it are old, and they are smaller than they should be, as if a little had been taken from every one.\n\nWhoever takes what lies here gives up 10 health, for good." },
+    [LR_CACHE] = { "Somebody's savings", "A blanket, a cold lamp, and a skeleton lying across a heap of things worth having. It got everything it wanted into this room, and then it closed the door.\n\nNobody is left to mind." },
+};
+
+static void tellRoom(char *title, char *text, short depth) {
+    const short room = lethe.levels[depth].room;
+    title[0] = text[0] = '\0';
+    if (room >= 1 && room <= LR_STORIES) {
+        const tale *t = &tales[room];
+        const char *name = names[hash(depth, 1) % (sizeof(names) / sizeof(*names))];
+        strcpy(title, t->title);
+        sprintf(text, t->who[hash(depth, 2) % 4], name);
+        strcat(text, "\n\n");
+        strcat(text, t->what[hash(depth, 3) % 4]);
+        strcat(text, "\n\n");
+        strcat(text, t->left[hash(depth, 4) % 4]);
+    } else if (room < LR_COUNT && notices[room].title) {
+        strcpy(title, notices[room].title);
+        strcpy(text, notices[room].text);
+    }
+}
+
+/* ---------- Digging them ---------- */
+
+static boolean isEquipment(const item *theItem) { return (theItem->category & (WEAPON | ARMOR)) != 0; }
+
+static void summonBehindDoor(void) {
+    pos where = INVALID_POS;
+    short count = 0;
+    for (short i = 0; i < DCOLS; i++) {
+        for (short j = 0; j < DROWS; j++) {
+            if (pmap[i][j].machineNumber == rogue.machineNumber && !cellHasTerrainFlag((pos){ i, j }, T_PATHING_BLOCKER)
+                && !(pmap[i][j].flags & (HAS_MONSTER | IS_GATE_SITE)) && rand_range(0, count++) == 0) where = (pos){ i, j };
+        }
+    }
+    if (!isPosInMap(where)) return;
+    HERE->liar = rand_percent(50);
+    if (HERE->liar) {
+        creature *leader = spawnHorde(0, where, (HORDE_IS_SUMMONED | HORDE_MACHINE_ONLY | HORDE_LEADER_CAPTIVE | HORDE_NO_PERIODIC_SPAWN), 0);
+        if (leader) {
+            for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {
+                creature *monst = nextCreature(&it);
+                if (monst == leader || monst->leader == leader) monst->creatureState = MONSTER_WANDERING;
+            }
+            if (!leader->carriedItem) leader->carriedItem = generateItem(ALL_ITEMS & ~(FOOD | GOLD), -1);      // it had to eat somebody
+            leader->carriedItem->originDepth = rogue.depthLevel;
+        }
+    } else {
+        spawnHorde(0, where, 0, (HORDE_MACHINE_KENNEL | HORDE_LEADER_CAPTIVE));
+    }
+}
+
+// A dead end can have another room hanging off the back of it, such as a vault with its own locked door.
+// Hiding our door would hide that too, so then ours is an ordinary door instead.
+static boolean somethingBeyond(void) {
+    for (short i = 1; i < DCOLS - 1; i++) {
+        for (short j = 1; j < DROWS - 1; j++) {
+            if (pmap[i][j].machineNumber != rogue.machineNumber || cellHasTerrainFlag((pos){ i, j }, T_OBSTRUCTS_PASSABILITY)) continue;
+            for (short dir = 0; dir < 4; dir++) {
+                const pos n = posNeighborInDirection((pos){ i, j }, dir);
+                if (pmapAt(n)->machineNumber != rogue.machineNumber
+                    && (!cellHasTerrainFlag(n, T_OBSTRUCTS_PASSABILITY) || cellHasTMFlag(n, (TM_IS_SECRET | TM_IS_WIRED | TM_PROMOTES_WITH_KEY | TM_PROMOTES_ON_STEP | TM_CONNECTS_LEVEL)) || pmapAt(n)->layers[DUNGEON] == WOODEN_BARRICADE)) return true;
+            }
+        }
+    }
+    return false;
+}
+
+static void unhide(void) {
+    for (short i = 0; i < DCOLS; i++) for (short j = 0; j < DROWS; j++) {
+        if (pmap[i][j].machineNumber == rogue.machineNumber && (pmap[i][j].layers[DUNGEON] == SECRET_DOOR || pmap[i][j].layers[DUNGEON] == VOICE_DOOR)) pmap[i][j].layers[DUNGEON] = DOOR;
+    }
+}
+
+void letheAddRooms(void) {
+    letheLevel *here = HERE;
+    here->room = LR_NONE;
+    if (gameVariant != VARIANT_BROGUE || rogue.depthLevel >= gameConst->amuletLevel) return;
+
+    // One of ours on a bit more than a third of the levels: a story twice as often as a treasure, and now and then a voice.
+    boolean any = rand_percent(rogue.depthLevel == 1 ? 25 : 42);
+#ifdef LETHE_TEST
+    if (lethe_force && (lethe_force < 20 || lethe_force == 50 || lethe_force >= 100)) any = true;
+#endif
+    if (!any) return;
+    const short first = gameConst->numberBlueprints - (LR_COUNT - 1);
+    for (short tries = 0; tries < 12; tries++) {
+        short room;
+        const short roll = rand_range(1, 100);
+        if (rogue.depthLevel >= 3 && roll <= 14) room = LR_VOICE;
+        else if (rogue.depthLevel >= 2 && roll <= 42) room = rand_range(LR_VAULT, LR_CACHE);
+        else room = rand_range(1, LR_STORIES);
+#ifdef LETHE_TEST
+        if (lethe_force && (lethe_force < 20 || lethe_force >= 100)) room = lethe_force % 100;
+#endif
+        if (!buildAMachine(first + room - 1, -1, -1, 0, NULL, NULL, NULL)) continue;
+        if (somethingBeyond()) {
+            unhide();
+            if (room == LR_VOICE) return;       // nobody to bar in
+        }
+        here->room = room;
+        if (room >= LR_VAULT && room <= LR_CACHE) rogue.rewardRoomsGenerated++;        // instead of one of the usual kind, not on top of it
+        if (room == LR_VOICE) summonBehindDoor();
+        if (room == LR_PRICE) {
+            for (item *theItem = floorItems->nextItem; theItem != NULL; theItem = theItem->nextItem) {
+                if (cellHasTerrainType(theItem->loc, PRICE_ALTAR)) {
+                    theItem->enchant1 += 2;
+                    if (theItem->category & STAFF) { theItem->charges += 2; theItem->enchant2 = 500 / max(1, theItem->enchant1); }
+                }
+            }
+        }
+        return;
+    }
+}
+
+/* ---------- Chests ---------- */
+
+static boolean fitsInChest(const item *theItem) {
+    return !(theItem->category & (FOOD | GOLD | KEY | AMULET | GEM))
+        && !((theItem->category & POTION) && (theItem->kind == POTION_STRENGTH || theItem->kind == POTION_LIFE))
+        && theItem->originDepth == rogue.depthLevel
+        && !(pmapAt(theItem->loc)->flags & IS_IN_MACHINE);
+}
+
+// Some of what the level was going to give anyway, in a box.
+void letheStashChest(void) {
+    letheLevel *here = HERE;
+    here->chest = (pos){ 0, 0 };
+    memset(here->inside, 0, sizeof(here->inside));
+    boolean any = rogue.depthLevel >= 2 && rand_percent(38);
+#ifdef LETHE_TEST
+    if (lethe_force >= 20) any = true;
+#endif
+    if (gameVariant != VARIANT_BROGUE || rogue.depthLevel >= gameConst->amuletLevel || !any) return;
+
+    item *some[60];
+    short count = 0;
+    for (item *theItem = floorItems->nextItem; theItem != NULL && count < 60; theItem = theItem->nextItem) {
+        if (fitsInChest(theItem)) some[count++] = theItem;
+    }
+    if (!count) return;
+    const boolean mimic = rogue.depthLevel >= 4 && rand_percent(13);
+    // It must not stand in anyone's way.
+    pos where = INVALID_POS;
+    for (short tries = 0; tries < 20 && !isPosInMap(where); tries++) {
+        const pos at = some[rand_range(0, count - 1)]->loc;
+        char blocking[DCOLS][DROWS] = {{0}};
+        blocking[at.x][at.y] = true;
+        if (!levelIsDisconnectedWithBlockingMap(blocking, false)) where = at;
+    }
+    if (!isPosInMap(where)) return;
+    const short many = mimic ? 1 : min(count, 1 + (rand_percent(55) ? 1 : 0) + (rand_percent(25) ? 1 : 0));
+    for (short i = 0; i < many; i++) {
+        short n = rand_range(0, count - 1);
+        if (i == 0) for (n = 0; !posEq(some[n]->loc, where); n++);          // the one that lay there goes in first
+        item *theItem = some[n];
+        some[n] = some[--count];
+        removeItemFromChain(theItem, floorItems);
+        pmapAt(theItem->loc)->flags &= ~HAS_ITEM;
+        here->inside[i] = theItem;
+    }
+    here->chest = where;
+    here->secret = mimic ? CHEST_MIMIC : rand_percent(32) ? rand_range(CHEST_NEEDLE, CHEST_BELL) : CHEST_PLAIN;
+#ifdef LETHE_TEST
+    if (lethe_force >= 20 && lethe_force < 30) here->secret = lethe_force - 20;
+#endif
+    here->secretKnown = false;
+    here->picked = 0;
+    pmapAt(where)->layers[DUNGEON] = CHEST_CLOSED;
+    pmapAt(where)->layers[SURFACE] = NOTHING;
+}
+
+void letheLevelReady(void) {
+    letheLevel *here = HERE;
+    here->owner = NULL;
+    if (!here->chest.x || here->secret == CHEST_MIMIC || !rand_percent(30)) return;
+    short count = 0;
+    for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {
+        creature *monst = nextCreature(&it);
+        if ((monst->info.flags & (MONST_MALE | MONST_FEMALE)) && !(monst->bookkeepingFlags & (MB_CAPTIVE | MB_FOLLOWER | MB_IS_DORMANT))
+            && !(monst->info.flags & (MONST_RESTRICTED_TO_LIQUID | MONST_IMMOBILE | MONST_INANIMATE))
+            && !(pmapAt(monst->loc)->flags & IS_IN_MACHINE) && rand_range(0, count++) == 0) here->owner = monst;
+    }
+    if (here->owner) strcpy(here->ownerName, here->owner->info.monsterName);
+}
+
+static void describeChest(char *buf) {
+    static const char *const honest[] = { "Dust lies thick on the lid.", "One of its hinges has rusted almost through.", "The wood is split along one side, and mended with wire.", "A spider has lived in the keyhole for some time." };
+    static const char *const armed[] = { "The keyhole is a good deal cleaner than the rest of it.", "The floor around it is marked, as if people had left in a hurry.", "One of the rivets on the lid is not quite the same color as the others.", "A hair has been laid across the lid, and it is still there." };
+    static const char *const alive[] = { "There is no dust on it at all.", "The grain of the wood is very like the grain of skin.", "It stands a little closer to the way in than you would have put it.", "Its corners are not quite square, and they are not quite still." };
+    const letheLevel *here = HERE;
+    strcpy(buf, "An iron-bound chest, locked. ");
+    strcat(buf, here->secret == CHEST_MIMIC ? PICK(alive, 11) : here->secret != CHEST_PLAIN ? PICK(armed, 11) : PICK(honest, 11));
+    if (here->secretKnown) strcat(buf, here->secret == CHEST_MIMIC ? "\n\nIt is breathing." : "\n\nThere was a trap in the lock. You have dealt with it.");
+    if (here->owner) sprintf(buf + strlen(buf), "\n\nA mark is scratched on the lid. It belongs to %s %s, who would not like you to touch it.", isVowelish(here->ownerName) ? "an" : "a", here->ownerName);
+    strcat(buf, "\n\nYou can pick the lock, which is quiet but takes time, or smash it open, which is quick, and which everything nearby will hear. Glass does not care for being smashed.");
+}
+
+static void scatter(item *theItem, pos from) {
+    pos where;
+    getQualifyingLocNear(&where, from, true, 0, (T_OBSTRUCTS_ITEMS | T_PATHING_BLOCKER), (HAS_ITEM | HAS_PLAYER | HAS_STAIRS), false, false);
+    placeItemAt(theItem, where);
+    uiEvent("throw", from, where, 1, theItem);
+    refreshDungeonCell(where);
+}
+
+static void sendHunters(void) {     // something that was not here hears of you
+    const short depth = rogue.depthLevel;
+    rogue.depthLevel = min(gameConst->amuletLevel - 1, depth);
+    pos where;
+    short tries = 0;
+    do randomMatchingLocation(&where, FLOOR, NOTHING, -1);
+    while (++tries < 100 && (distanceBetween(where, player.loc) < 12 || (pmapAt(where)->flags & (HAS_MONSTER | IN_FIELD_OF_VIEW | IS_IN_MACHINE))));
+    creature *leader = spawnHorde(0, where, (HORDE_IS_SUMMONED | HORDE_MACHINE_ONLY | HORDE_LEADER_CAPTIVE | HORDE_NO_PERIODIC_SPAWN), 0);
+    rogue.depthLevel = depth;
+    if (leader) {
+        wakeUp(leader);
+        leader->creatureState = MONSTER_TRACKING_SCENT;
+    }
+}
+
+static void openChest(boolean smashed) {
+    letheLevel *here = HERE;
+    const pos chest = here->chest;
+    char buf[COLS * 3], name[COLS * 3];
+
+    if (here->secret == CHEST_MIMIC) {
+        item *inside = here->inside[0];
+        pmapAt(chest)->layers[DUNGEON] = FLOOR;
+        here->chest = (pos){ 0, 0 };
+        creature *mimic = generateMonster(MK_MIMIC, false, false);
+        const short d = rogue.depthLevel;       // it grows with what it has been eating
+        mimic->info.maxHP = mimic->currentHP = 18 + d * 5;
+        mimic->info.defense = 10 + d * 3;
+        mimic->info.accuracy = 90 + d * 5;
+        mimic->info.damage = (randomRange){ 2 + d / 2, 5 + d * 5 / 4, 2 };
+        mimic->loc = chest;
+        mimic->carriedItem = inside;
+        mimic->creatureState = MONSTER_TRACKING_SCENT;
+        mimic->ticksUntilTurn = here->secretKnown ? 200 : 50;
+        pmapAt(chest)->flags |= HAS_MONSTER;
+        refreshDungeonCell(chest);
+        uiEvent("trap", player.loc, chest, 0, NULL);
+        messageWithColor("the lid opens by itself, and it has teeth!", &badMessageColor, 0);
+        rogue.disturbed = true;
+        return;
+    }
+
+    pmapAt(chest)->layers[DUNGEON] = CHEST_OPENED;
+    refreshDungeonCell(chest);
+    uiEvent(smashed ? "smash" : "unlock", player.loc, chest, 0, NULL);
+    messageWithColor(smashed ? "the chest breaks open, loudly." : "the lock gives, and the lid comes up.", &itemMessageColor, 0);
+    for (short i = 0; i < CHEST_MAX_ITEMS; i++) {
+        item *theItem = here->inside[i];
+        if (!theItem) continue;
+        here->inside[i] = NULL;
+        if (smashed && (theItem->category & POTION) && rand_percent(50)) {
+            itemName(theItem, name, false, true, NULL);
+            sprintf(buf, "%s does not survive it.", name);
+            upperCase(buf);
+            messageWithColor(buf, &badMessageColor, 0);
+            uiEvent("shatter", chest, chest, 0, theItem);
+            deleteItem(theItem);
+        } else scatter(theItem, chest);
+    }
+    if (smashed) aggravateMonsters(DCOLS / 3, chest.x, chest.y, &gray);
+    if (!here->secretKnown) {
+        if (here->secret != CHEST_PLAIN) uiEvent("trap", player.loc, chest, 0, NULL);
+        switch (here->secret) {
+            case CHEST_NEEDLE:
+                messageWithColor("a needle in the lock pricks your hand. It is poisoned!", &badMessageColor, 0);
+                addPoison(&player, 5 + rogue.depthLevel, 1);
+                break;
+            case CHEST_GAS:
+                messageWithColor("a glass bulb breaks under the lid, and your head begins to swim!", &badMessageColor, 0);
+                {
+                    dungeonFeature gas = dungeonFeatureCatalog[DF_CONFUSION_GAS_TRAP_CLOUD];
+                    gas.description[0] = '\0';          // we have said it already
+                    spawnDungeonFeature(chest.x, chest.y, &gas, true, false);
+                }
+                break;
+            case CHEST_BELL:
+                messageWithColor("a bell begins to ring inside the lid!", &badMessageColor, 0);
+                aggravateMonsters(DCOLS, chest.x, chest.y, &gray);
+                break;
+            default: break;
+        }
+    }
+    if (here->owner) {
+        for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {
+            creature *monst = nextCreature(&it);
+            if (monst != here->owner || monst->creatureState == MONSTER_ALLY || (monst->bookkeepingFlags & MB_CAPTIVE)) continue;
+            wakeUp(monst);
+            monst->creatureState = MONSTER_TRACKING_SCENT;
+            sprintf(buf, "somewhere, %s %s knows that its chest is open.", isVowelish(here->ownerName) ? "an" : "a", here->ownerName);
+            messageWithColor(buf, &badMessageColor, 0);
+        }
+        here->owner = NULL;
+    }
+    here->chest = (pos){ 0, 0 };
+}
+
+/* ---------- Walking into things ---------- */
+
+// Up to two things to do about it, or neither. The answer goes into the recording, so that a replay gives the same one.
+static short choose(char *prompt, const char *first, const char *second) {
+    if (rogue.playbackMode) {
+        rogueEvent theEvent;
+        do nextBrogueEvent(&theEvent, false, false, false); while (theEvent.eventType != KEYSTROKE && !rogue.gameHasEnded && rogue.playbackMode);
+        return theEvent.param1 == '2' ? 2 : 1;
+    }
+    if (rogue.autoPlayingLevel) return 0;
+    const char *const labels[3] = { first, second, "Leave it" };
+    brogueButton buttons[3] = {{{0}}};
+    short count = 0;
+    for (short i = 0; i < 3; i++) {
+        uiChoices[i][0] = '\0';
+        if (!labels[i]) continue;
+        initializeButton(&buttons[count]);
+        sprintf(buttons[count].text, "  %s  ", labels[i]);
+        strcpy(uiChoices[i], labels[i]);
+        buttons[count].hotkey[0] = i == 2 ? ESCAPE_KEY : '1' + i;
+        if (i == 2) { buttons[count].hotkey[1] = 'n'; buttons[count].hotkey[2] = ACKNOWLEDGE_KEY; }
+        buttons[count].flags |= (B_WIDE_CLICK_AREA | B_KEYPRESS_HIGHLIGHT);
+        count++;
+    }
+    const SavedDisplayBuffer rbuf = saveDisplayBuffer();
+    strncpy(uiAskText, prompt, sizeof(uiAskText) - 1);
+    uiAskItems[0] = '\0';
+    const short answer = printTextBox(prompt, COLS/3, ROWS/3, COLS/3, &white, &interfaceBoxColor, buttons, count);
+    uiAskText[0] = '\0';
+    for (short i = 0; i < 3; i++) uiChoices[i][0] = '\0';
+    restoreDisplayBuffer(&rbuf);
+    if (answer < 0 || answer == count - 1) return 0;
+    recordKeystroke('1' + answer, false, false);
+    return answer + 1;
+}
+
+static void bumpChest(boolean *acted) {
+    letheLevel *here = HERE;
+    char text[COLS * 10];
+    describeChest(text);
+    const short answer = choose(text, here->picked ? "Go on picking the lock" : "Pick the lock", "Smash it open");
+    if (!answer) return;
+    *acted = true;
+    if (answer == 2) {
+        openChest(true);
+        playerTurnEnded();
+        return;
+    }
+    if (!here->picked) message("you kneel down and start on the lock.", 0);
+    rogue.disturbed = false;
+    while (here->picked < CHEST_PICK_TURNS) {
+        here->picked++;
+        rogue.justSearched = true;                  // kneeling and quiet: as hard to notice as searching
+        uiEvent("pick", player.loc, here->chest, here->picked, NULL);
+        playerTurnEnded();
+        if (rogue.gameHasEnded || player.currentHP <= 0) return;
+        if (rogue.disturbed && here->picked < CHEST_PICK_TURNS) {
+            message("you look up from the lock.", 0);
+            return;
+        }
+    }
+    openChest(false);
+}
+
+static void bumpVoice(pos door, boolean *acted) {
+    static const char *const honest[] = {
+        "Is someone there? I will not tell you that I am worth the trouble. I have been in here a long time, and I would like to not be.",
+        "Please. I can hear you breathing. I am hurt, and chained, and I do not know who you are.",
+        "If you mean to rob me, there is nothing. If you do not, there is a bar on your side of the door.",
+        "They put me in here and forgot which door. You need not promise me anything. Only open it.",
+    };
+    static const char *const lying[] = {
+        "There you are! We have been waiting for you. We know the way you came, and we know what you are looking for.",
+        "Hello, friend. It is quite safe in here. Come in, and come in close. There is only me.",
+        "Open the door and you shall have gold, as much as you can lift. You are tired. You have been hurt. We can tell.",
+        "It is your mother, dear. It is so cold in here. Open the door.",
+    };
+    char text[COLS * 10];
+    sprintf(text, "The door is barred from this side. As you reach it, a voice says through the wood:\n\n\"%s\"", HERE->liar ? PICK(lying, 21) : PICK(honest, 21));
+    if (!choose(text, "Lift the bar", NULL)) return;
+    *acted = true;
+    pmapAt(door)->layers[DUNGEON] = OPEN_DOOR;
+    refreshDungeonCell(door);
+    updateVision(true);
+    uiEvent("unlock", player.loc, door, 0, NULL);
+    if (HERE->liar) {
+        messageWithColor("the voice laughs, and it is not one voice.", &badMessageColor, 0);
+        for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {
+            creature *monst = nextCreature(&it);
+            if (pmapAt(monst->loc)->machineNumber == pmapAt(door)->machineNumber) alertMonster(monst);
+        }
+    } else message("the bar comes up. The voice stops, as if it had not expected that.", 0);
+    playerTurnEnded();
+}
+
+boolean letheCanBump(pos loc) { return cellHasTerrainType(loc, CHEST_CLOSED) || cellHasTerrainType(loc, VOICE_DOOR); }
+
+boolean letheBump(pos loc, boolean *acted) {
+    *acted = false;
+    if (cellHasTerrainType(loc, CHEST_CLOSED)) bumpChest(acted);
+    else if (cellHasTerrainType(loc, VOICE_DOOR)) bumpVoice(loc, acted);
+    else return false;
+    return true;
+}
+
+boolean letheMayTake(pos loc) {
+    if (!cellHasTerrainType(loc, PRICE_ALTAR) || !itemAtLoc(loc) || numberOfItemsInPack() >= MAX_PACK_ITEMS) return true;
+    if (player.info.maxHP <= 10) {
+        message("you have too little left to pay with.", 0);
+        return false;
+    }
+    return confirm("Take it, and give up 10 health for good?", false);
+}
+
+static void payToll(void) {
+    player.info.maxHP -= 10;
+    player.currentHP = max(1, min(player.currentHP, player.info.maxHP));
+    messageWithColor("something is taken out of you, neatly, like a coin out of a purse. (-10 maximum health)", &badMessageColor, 0);
+    uiEvent("toll", player.loc, player.loc, 10, NULL);
+}
+
+static void weigh(pos pan, const item *taken) {
+    pos other = INVALID_POS;
+    for (short i = 0; i < DCOLS; i++) for (short j = 0; j < DROWS; j++) if (cellHasTerrainType((pos){ i, j }, SCALE_EMPTY)) other = (pos){ i, j };
+    if (!isPosInMap(other)) return;
+    item *given = itemAtLoc(other);
+    char buf[COLS * 3], name[COLS * 3];
+    pmapAt(pan)->layers[DUNGEON] = SCALE_DONE;
+    pmapAt(other)->layers[DUNGEON] = SCALE_DONE;
+    if (given && given != taken && !given->quiverNumber && isEquipment(given) == isEquipment(taken) && (isEquipment(given) || (given->category & (STAFF | RING | CHARM | WAND)))) {
+        itemName(given, name, false, false, NULL);
+        sprintf(buf, "the scales settle, level. Your %s %s gone.", name, given->quantity > 1 ? "are" : "is");
+        messageWithColor(buf, &itemMessageColor, 0);
+        removeItemFromChain(given, floorItems);
+        pmapAt(other)->flags &= ~HAS_ITEM;
+        deleteItem(given);
+        uiEvent("unlock", other, other, 0, NULL);
+    } else {
+        messageWithColor("the scales tip with a crash that goes all the way down. Something has been told about you.", &badMessageColor, 0);
+        uiEvent("trap", pan, pan, 0, NULL);
+        aggravateMonsters(DCOLS, pan.x, pan.y, &gray);
+        sendHunters();
+        sendHunters();
+    }
+    refreshDungeonCell(pan);
+    refreshDungeonCell(other);
+}
+
+static void rob(pos altar) {
+    const short taken = ++HERE->taken;
+    pmapAt(altar)->layers[DUNGEON] = ALTAR_INERT;
+    refreshDungeonCell(altar);
+    if (taken == 1) message("nothing happens. You were told that much.", 0);
+    else if (taken == 2) {
+        messageWithColor("the walls let out a long breath, and it stinks!", &badMessageColor, 0);
+        uiEvent("trap", altar, altar, 0, NULL);
+        spawnDungeonFeature(altar.x, altar.y, &dungeonFeatureCatalog[DF_POISON_GAS_CLOUD_POTION], true, false);
+    } else {
+        messageWithColor("a bell starts to toll, somewhere below, and does not stop.", &badMessageColor, 0);
+        uiEvent("trap", altar, altar, 0, NULL);
+        aggravateMonsters(DCOLS, altar.x, altar.y, &gray);
+        sendHunters();
+    }
+}
+
+void lethePickedUp(pos loc, item *theItem) {
+    if (cellHasTerrainType(loc, GREEDY_ALTAR)) rob(loc);
+    else if (cellHasTerrainType(loc, SCALE_LADEN)) weigh(loc, theItem);
+    else if (cellHasTerrainType(loc, PRICE_ALTAR)) {
+        pmapAt(loc)->layers[DUNGEON] = ALTAR_INERT;
+        payToll();
+    }
+}
+
+void letheSearched(short strength) {
+    letheLevel *here = HERE;
+    if (!here->chest.x || here->secret == CHEST_PLAIN || here->secretKnown || strength < 70 || distanceBetween(player.loc, here->chest) > 1) return;
+    if (!rand_percent(strength / 2)) return;
+    here->secretKnown = true;
+    uiEvent("find", player.loc, here->chest, 0, NULL);
+    messageWithColor(here->secret == CHEST_MIMIC ? "you look at the chest for long enough to see it breathe." : "you find a trap in the lock of the chest, and quietly bend it out of the way.", &itemMessageColor, 0);
+}
+
+boolean letheDescribe(char *buf, pos loc) {
+    char title[COLS];
+    if (cellHasTerrainType(loc, CHEST_CLOSED)) describeChest(buf);
+    else if (cellHasTerrainType(loc, THE_REMAINS) && pmapAt(loc)->flags & IS_IN_MACHINE && HERE->room) tellRoom(title, buf, rogue.depthLevel);
+    else if (cellHasTerrainType(loc, VOICE_DOOR)) strcpy(buf, "A heavy door with a bar across it, on this side. Whoever barred it wanted something to stay in.");
+    else if (cellHasTerrainType(loc, GREEDY_ALTAR)) strcpy(buf, itemAtLoc(loc) ? "An altar, with nothing at all to stop you." : "An altar.");
+    else if (cellHasTerrainType(loc, SCALE_EMPTY) || cellHasTerrainType(loc, SCALE_LADEN)) strcpy(buf, notices[LR_SCALES].text);
+    else if (cellHasTerrainType(loc, PRICE_ALTAR)) strcpy(buf, notices[LR_PRICE].text);
+    else return false;
+    return buf[0] != '\0';
+}
+
+// The first time you set eyes on whoever is lying there, you learn what there is to learn.
+void letheTurn(void) {
+#ifdef LETHE_TEST
+    if (lethe_force == 50) { player.info.maxHP = max(player.info.maxHP, 300); player.currentHP = player.info.maxHP; player.status[STATUS_NUTRITION] = STOMACH_SIZE; }      // a tester who does not die
+#endif
+    letheLevel *here = HERE;
+    if (rogue.gameHasEnded || !here->room || here->met) return;
+    for (short i = max(0, player.loc.x - 9); i <= min(DCOLS - 1, player.loc.x + 9); i++) {
+        for (short j = max(0, player.loc.y - 9); j <= min(DROWS - 1, player.loc.y + 9); j++) {
+            if (!cellHasTerrainType((pos){ i, j }, THE_REMAINS) || !playerCanDirectlySee(i, j) || !(pmap[i][j].flags & IS_IN_MACHINE)) continue;
+            char title[COLS], text[COLS * 20], buf[COLS * 2];
+            here->met = true;
+            rogue.disturbed = true;
+            tellRoom(title, text, rogue.depthLevel);
+            if (!title[0]) return;
+            sprintf(buf, "Someone was here. (%s)", title);
+            messageWithColor(buf, &lightBlue, 0);
+            uiStory(title, text, (pos){ i, j });
+            return;
+        }
+    }
+}
+
+#ifdef LETHE_TEST
+/* ---------- Checking the rooms (test builds only) ---------- */
+
+static short flood(boolean seen[DCOLS][DROWS], pos from, boolean ourDoorOpen, boolean chestGone) {
+    static pos queue[DCOLS * DROWS];
+    short head = 0, tail = 0;
+    memset(seen, 0, sizeof(boolean) * DCOLS * DROWS);
+    queue[tail++] = from;
+    seen[from.x][from.y] = true;
+    while (head < tail) {
+        const pos p = queue[head++];
+        for (short dir = 0; dir < 8; dir++) {
+            const pos n = posNeighborInDirection(p, dir);
+            if (!isPosInMap(n) || seen[n.x][n.y] || (dir > 3 && diagonalBlocked(p.x, p.y, n.x, n.y, false))) continue;
+            const enum tileType t = pmapAt(n)->layers[DUNGEON];
+            const boolean mine = (t == SECRET_DOOR || t == VOICE_DOOR) && pmapAt(n)->machineNumber && pmapAt(n)->machineNumber == lethe.levels[0].room;     // see below
+            boolean pass = !cellHasTerrainFlag(n, T_OBSTRUCTS_PASSABILITY) || t == SECRET_DOOR || (tileCatalog[t].mechFlags & (TM_PROMOTES_WITH_KEY | TM_CONNECTS_LEVEL)) != 0
+                || t == WOODEN_BARRICADE || t == STATUE_INERT_DOORWAY || t == STATUE_DORMANT_DOORWAY;
+            if (mine) pass = ourDoorOpen;
+            if (t == CHEST_CLOSED) pass = chestGone;
+            if (!pass) continue;
+            seen[n.x][n.y] = true;
+            queue[tail++] = n;
+        }
+    }
+    return tail;
+}
+
+// Prints one line for the level just made, and one for everything that is wrong with it.
+void letheAudit(void) {
+    static boolean shut[DCOLS][DROWS], open[DCOLS][DROWS], boxed[DCOLS][DROWS];
+    const letheLevel *here = HERE;
+    short machine = 0, inside = 0, doors = 0, count[NUMBER_TILETYPES] = {0}, items = 0, keys = 0, living = 0;
+    pos door = INVALID_POS;
+    #define BAD(...) do { printf("BAD seed %llu depth %i room %i: ", (unsigned long long) rogue.seed, rogue.depthLevel, here->room); printf(__VA_ARGS__); printf("\n"); } while (0)
+    if (here->room) {
+        // Ours is the machine that holds our furniture.
+        for (short i = 0; i < DCOLS; i++) for (short j = 0; j < DROWS; j++) {
+            if (here->room == LR_VOICE ? pmap[i][j].layers[DUNGEON] == VOICE_DOOR : (pmap[i][j].layers[SURFACE] == THE_REMAINS)) machine = pmap[i][j].machineNumber;
+        }
+        if (!machine) BAD("its centerpiece is missing");
+    }
+    lethe.levels[0].room = machine;         // the unused level 0 tells flood() which door is ours
+    for (short i = 0; i < DCOLS; i++) for (short j = 0; j < DROWS; j++) {
+        if (!machine || pmap[i][j].machineNumber != machine) continue;
+        const pos p = { i, j };
+        if (pmap[i][j].layers[DUNGEON] == SECRET_DOOR || pmap[i][j].layers[DUNGEON] == VOICE_DOOR) { doors++; door = p; }
+        else if (!cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY)) inside++;
+        for (short l = 0; l < NUMBER_TERRAIN_LAYERS; l++) count[pmap[i][j].layers[l]]++;
+        if (posEq(p, rogue.upLoc) || posEq(p, rogue.downLoc) || posEq(p, player.loc)) BAD("stairs inside");
+        if (cellHasTerrainFlag(p, T_PATHING_BLOCKER & ~T_OBSTRUCTS_PASSABILITY)) BAD("dangerous floor inside: %s", tileText(i, j));
+        for (item *theItem = floorItems->nextItem; theItem != NULL; theItem = theItem->nextItem) if (posEq(theItem->loc, p)) { items++; if (theItem->category & KEY) keys++; }
+        if (monsterAtLoc(p) && monsterAtLoc(p) != &player) living++;
+    }
+    const pos start = player.loc;
+    const short a = flood(shut, start, false, true), b = flood(open, start, true, true), c = flood(boxed, start, true, false);
+    if (machine) {
+        static const char needRemains[LR_COUNT] = { 0, 1,1,1,1,1,1,1,1, 1,1,1,1, 0 };
+        if (doors != 1 && !(doors == 0 && count[DOOR] + count[OPEN_DOOR] == 1)) BAD("%i doors", doors);
+        if (needRemains[here->room] && count[THE_REMAINS] != 1) BAD("%i remains", count[THE_REMAINS]);
+        if (here->room == LR_VAULT && (count[GREEDY_ALTAR] < 3 || items < 3)) BAD("%i altars, %i items", count[GREEDY_ALTAR], items);
+        if (here->room == LR_SCALES && (count[SCALE_LADEN] != 1 || count[SCALE_EMPTY] != 1 || items != 1)) BAD("scales %i %i, %i items", count[SCALE_LADEN], count[SCALE_EMPTY], items);
+        if (here->room == LR_PRICE && (count[PRICE_ALTAR] != 1 || items != 1)) BAD("price altars %i, %i items", count[PRICE_ALTAR], items);
+        if (here->room == LR_CACHE && items < 3) BAD("%i items in the cache", items);
+        if (here->room <= LR_STORIES && items) BAD("%i items where there should be nothing", items);
+        if (here->room == LR_VOICE && !living) BAD("nobody behind the voice");
+        if (here->room != LR_VOICE && living) BAD("%i creatures inside", living);
+        if (keys) BAD("a key inside");
+        short lost = 0, cut = 0, first = -1;
+        for (short i = 0; i < DCOLS; i++) for (short j = 0; j < DROWS; j++) {
+            const boolean ours = pmap[i][j].machineNumber == machine;
+            if (open[i][j] && !shut[i][j] && !ours) { lost++; if (first < 0) first = i * 100 + j; }
+            if (!open[i][j] && ours && !cellHasTerrainFlag((pos){ i, j }, T_OBSTRUCTS_PASSABILITY)) cut++;
+            if (shut[i][j] && ours && doors) BAD("a way in that is not the door, at %i,%i", i, j);
+        }
+        if (lost) BAD("shuts off %i squares of the level, the first at %i", lost, first);
+        if (cut) BAD("%i of its %i squares cannot be reached even with the door open", cut, inside);
+    }
+    if (here->chest.x) {
+        boolean reach = false;
+        short held = 0, lost = 0;
+        for (short dir = 0; dir < 8; dir++) { const pos n = posNeighborInDirection(here->chest, dir); if (isPosInMap(n) && boxed[n.x][n.y] && !diagonalBlocked(n.x, n.y, here->chest.x, here->chest.y, false)) reach = true; }
+        for (short i = 0; i < CHEST_MAX_ITEMS; i++) if (here->inside[i]) held++;
+        for (short i = 0; i < DCOLS; i++) for (short j = 0; j < DROWS; j++) if (open[i][j] && !boxed[i][j] && !posEq((pos){ i, j }, here->chest)) lost++;
+        if (!reach) BAD("the chest cannot be reached");
+        if (!held) BAD("the chest is empty");
+        if (lost) BAD("the chest blocks %i squares", lost);
+        if (pmapAt(here->chest)->layers[DUNGEON] != CHEST_CLOSED) BAD("the chest is gone");
+    }
+    if (lethe_force >= 100) {        // draw it
+        for (short j = 0; j < DROWS; j++) {
+            char row[DCOLS + 8] = "MAP ";
+            for (short i = 0; i < DCOLS; i++) {
+                const enum tileType t = pmap[i][j].layers[DUNGEON];
+                char ch = t == SECRET_DOOR || t == VOICE_DOOR ? 'S' : t == DOOR || t == OPEN_DOOR ? '+' : posEq((pos){ i, j }, player.loc) ? '@' : cellHasTerrainFlag((pos){ i, j }, T_OBSTRUCTS_PASSABILITY) ? (cellHasTMFlag((pos){ i, j }, TM_IS_SECRET | TM_IS_WIRED) ? '?' : '#') : '.';
+                if (machine && pmap[i][j].machineNumber == machine) { if (ch == '.') ch = 'o'; if (ch == '#') ch = '%'; } else if (pmap[i][j].machineNumber && ch == '.') ch = ',';
+                if (open[i][j] && !shut[i][j] && ch == '.') ch = '!'; 
+                row[4 + i] = ch; row[5 + i] = 0;
+            }
+            printf("%s\n", row);
+        }
+    }
+    printf("LEVEL depth %i room %i squares %i items %i chest %i owner %i level %i/%i/%i\n", rogue.depthLevel, here->room, inside, items, here->chest.x ? 1 + here->secret : 0, here->owner != NULL, a, b, c);
+    lethe.levels[0].room = 0;
+}
+#endif

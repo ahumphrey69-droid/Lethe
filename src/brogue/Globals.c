@@ -571,6 +571,18 @@ const floorTileType tileCatalog[NUMBER_TILETYPES] = {
  /*MUD_FLOOR*/                  {G_FLOOR,   &mudBackColor,          &refuseBackColor,   85, 0,  DF_STENCH_SMOLDER,0,0,                      0,  NO_LIGHT,       (T_IS_FLAMMABLE), (TM_VANISHES_UPON_PROMOTION),                                                     "the mud floor",        "Rotting animal matter has been ground into the mud floor; the stench is awful."},
  /*MUD_WALL*/                   {G_WALL,    &mudWallForeColor,      &mudWallBackColor,  0,  0,  DF_PLAIN_FIRE,0,0,                          0,  NO_LIGHT,       (T_OBSTRUCTS_EVERYTHING), (TM_STAND_IN_TILE),                                                       "a mud-covered wall",   "A malodorous layer of clay and fecal matter coats the wall."},
  /*MUD_DOORWAY*/                {G_DOORWAY, &mudWallForeColor,      &refuseBackColor,   25, 50, DF_EMBERS,0,0,                              0,  NO_LIGHT,       (T_OBSTRUCTS_VISION | T_OBSTRUCTS_GAS | T_IS_FLAMMABLE), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT), "hanging animal skins", "you push through the animal skins that hang across the threshold."},
+
+    // Lethe's own
+ /*THE_REMAINS*/  {G_BONES,       &white,          0,                  56, 0,  DF_PLAIN_FIRE,0,0, 0, NO_LIGHT,     (0), (TM_STAND_IN_TILE | TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT), "someone's remains", "somebody has been here for a long time."},
+ /*SHOP_COUNTER*/ {G_PEDESTAL,    &tanColor,       &doorBackColor,     17, 0,  DF_PLAIN_FIRE,0,0, 0, NO_LIGHT,     (T_OBSTRUCTS_SURFACE_EFFECTS), 0, "an empty wooden counter", "the counter is worn smooth, and there is nothing on it."},
+ /*CHEST_CLOSED*/ {G_CHEST,       &tanColor,       &floorBackColor,    12, 0,  0,0,0, 0, NO_LIGHT,     (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE | TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT), "a locked chest", "the chest is locked."},
+ /*CHEST_OPENED*/ {G_CHEST_OPEN,  &doorForeColor,  &floorBackColor,    57, 0,  0,0,0, 0, NO_LIGHT,     (T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE), "an empty chest", "the chest is open, and there is nothing left in it."},
+ /*VOICE_DOOR*/   {G_CLOSED_IRON_DOOR, &tanColor,  &doorBackColor,     15, 0,  0,0,0, 0, NO_LIGHT,     (T_OBSTRUCTS_EVERYTHING), (TM_STAND_IN_TILE | TM_LIST_IN_SIDEBAR | TM_CONNECTS_LEVEL | TM_VISUALLY_DISTINCT), "a barred door", "the door is barred from this side."},
+ /*GREEDY_ALTAR*/ {G_ALTAR,       &altarForeColor, &goldAltarBackColor,17, 0,  0,0,0, 0, CANDLE_LIGHT, (T_OBSTRUCTS_SURFACE_EFFECTS), (TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT), "an unguarded altar", "nothing at all is stopping you."},
+ /*SCALE_LADEN*/  {G_ORB_ALTAR,   &altarForeColor, &goldAltarBackColor,17, 0,  0,0,0, 0, CANDLE_LIGHT, (T_OBSTRUCTS_SURFACE_EFFECTS), (TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT), "the laden pan of the scales", "the pan hangs level with the other one."},
+ /*SCALE_EMPTY*/  {G_ORB_ALTAR,   &altarForeColor, &altarBackColor,    17, 0,  0,0,0, 0, CANDLE_LIGHT, (T_OBSTRUCTS_SURFACE_EFFECTS), (TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT), "the empty pan of the scales", "the pan hangs level with the other one, though there is nothing in it."},
+ /*SCALE_DONE*/   {G_ORB_ALTAR,   &black,          &altarBackColor,    17, 0,  0,0,0, 0, NO_LIGHT,     (T_OBSTRUCTS_SURFACE_EFFECTS), 0, "a pan of the scales", "the scales have settled, and do not move again."},
+ /*PRICE_ALTAR*/  {G_SAC_ALTAR,   &altarForeColor, &greenAltarBackColor,17,0,  0,0,0, 0, CANDLE_LIGHT, (T_OBSTRUCTS_SURFACE_EFFECTS), (TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT), "the boatman's altar", "the boatman is paid in advance."},
 };
 
 unsigned long terrainFlags(pos p) {
@@ -1141,6 +1153,8 @@ creatureType monsterCatalog[NUMBER_MONSTER_KINDS] = {
         (MONST_IMMUNE_TO_FIRE| MONST_IMMUNE_TO_WEBS | MONST_NEVER_SLEEPS | MONST_IMMOBILE | MONST_INANIMATE | MONST_WILL_NOT_USE_STAIRS | MONST_NO_POLYMORPH | MONST_ALWAYS_HUNTING | MONST_IMMUNE_TO_WEAPONS), (MA_CAST_SUMMON | MA_ENTER_SUMMONS)},
     {0, "mangrove dryad",G_ANCIENT_SPIRIT,   &tanColor,      70,     60,     175,    {2, 8, 2},      6,  100,    100,    DF_ASH_BLOOD,   0,    true,       0,      0,              {BOLT_ANCIENT_SPIRIT_VINES},
         (MONST_IMMUNE_TO_WEBS | MONST_ALWAYS_USE_ABILITY | MONST_MAINTAINS_DISTANCE | MONST_NO_POLYMORPH | MONST_MALE | MONST_FEMALE), (0)},
+    {0, "mimic",        G_CHEST,  &tanColor,      30,     10,     100,    {3, 8, 2},      0,  100,    100,    DF_RED_BLOOD,   0,    true,       0,      0,              {0},
+        (MONST_NO_POLYMORPH | MONST_NEVER_SLEEPS), (0)},
 };
 
 const monsterWords monsterText[NUMBER_MONSTER_KINDS] = {
@@ -1365,6 +1379,9 @@ const monsterWords monsterText[NUMBER_MONSTER_KINDS] = {
     {"This mangrove dryad is as old as the earth, and $HISHER gnarled figure houses an ancient power. When angered, $HESHE can call upon the forces of nature to bind $HISHER foes and tear them to shreds.",
         "absorbing", "Absorbing",
         {"whips", "lashes", "thrashes", "lacerates", {0}}},
+    {"What looked like a chest is mostly mouth. The mimic waits for years at a time, with something bright on its tongue, for anyone who likes to open things.",
+        "chewing on", "Chewing",
+        {"nips", "bites", "slams shut on", "chews", {0}}},
 };
 
 const mutation mutationCatalog[NUMBER_MUTATORS] = {

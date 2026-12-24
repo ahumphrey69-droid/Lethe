@@ -299,6 +299,11 @@ int printSeedCatalog(uint64_t startingSeed, uint64_t numberOfSeedsToScan, unsign
         rogue.playbackOmniscience = true;
         for (rogue.depthLevel = 1; rogue.depthLevel <= scanThroughDepth; rogue.depthLevel++) {
             startLevel(rogue.depthLevel == 1 ? 1 : rogue.depthLevel - 1, 1); // descending into level n
+#ifdef LETHE_TEST
+            void letheAudit(void);
+            letheAudit();
+            continue;
+#endif
             if (!isCsvFormat) {
                 printf("    Depth %i:\n", rogue.depthLevel);
             }

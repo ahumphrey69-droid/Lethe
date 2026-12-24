@@ -616,6 +616,91 @@ const blueprint blueprintCatalog_Brogue[] = {
     {1,DEEPEST_LEVEL}, {40, 40},   0,      2,          0,                  (BP_NO_INTERIOR_FLAG), {
         {0,         STATUE_INERT,DUNGEON,       {3, 3},     3,          0,          -1,         MK_SENTINEL,    2,              0,          0,          (MF_NOT_IN_HALLWAY | MF_TREAT_AS_BLOCKING | MF_IN_VIEW_OF_ORIGIN)},
         {DF_ASH,    0,          0,              {2, 3},     0,          0,          -1,         0,              0,              0,          0,          0}}},
+
+    // Lethe's own, in the order of enum letheRooms. They are asked for by name and never drawn at random, so their frequency is 0.
+    {"The shop",
+    {1, DEEPEST_LEVEL}, {12, 70}, 0, 4, 0, (BP_ROOM | BP_PURGE_INTERIOR | BP_SURROUND_WITH_WALLS), {
+        {0,         SECRET_DOOR,DUNGEON,        {1,1},      1,          0,          0,          0,              1,              0,          0,          (MF_PERMIT_BLOCKING | MF_BUILD_AT_ORIGIN)},
+        {0, THE_REMAINS, SURFACE, {1,1}, 1, 0, -1, 0, 1, 0, 0, (MF_NOT_IN_HALLWAY)},
+        {0, SHOP_COUNTER, DUNGEON, {3,4}, 2, 0, -1, 0, 1, 0, 0, (MF_TREAT_AS_BLOCKING)},
+        {DF_JUNK, 0, 0, {1,2}, 0, 0, -1, 0, 1, 0, 0, (0)}}},
+    {"The last watch",
+    {1, DEEPEST_LEVEL}, {16, 80}, 0, 6, 0, (BP_ROOM | BP_PURGE_INTERIOR | BP_SURROUND_WITH_WALLS), {
+        {0,         SECRET_DOOR,DUNGEON,        {1,1},      1,          0,          0,          0,              1,              0,          0,          (MF_PERMIT_BLOCKING | MF_BUILD_AT_ORIGIN)},
+        {0, THE_REMAINS, SURFACE, {1,1}, 1, 0, -1, 0, 1, 0, 0, (MF_NOT_IN_HALLWAY)},
+        {DF_BONES, 0, 0, {3,4}, 2, 0, -1, 0, 1, 0, 0, (0)},
+        {DF_RUBBLE, 0, 0, {2,3}, 1, 0, -1, 0, 1, 0, 0, (MF_NEAR_ORIGIN)},
+        {DF_AMBIENT_BLOOD, 0, 0, {2,3}, 0, 0, -1, 0, 1, 0, 0, (0)},
+        {0, HAY, SURFACE, {1,3}, 0, 0, -1, 0, 1, 0, 0, (MF_NOT_IN_HALLWAY)}}},
+    {"Two bedrolls",
+    {1, DEEPEST_LEVEL}, {10, 50}, 0, 4, 0, (BP_ROOM | BP_PURGE_INTERIOR | BP_SURROUND_WITH_WALLS), {
+        {0,         SECRET_DOOR,DUNGEON,        {1,1},      1,          0,          0,          0,              1,              0,          0,          (MF_PERMIT_BLOCKING | MF_BUILD_AT_ORIGIN)},
+        {0, THE_REMAINS, SURFACE, {1,1}, 1, 0, -1, 0, 1, 0, 0, (MF_NOT_IN_HALLWAY)},
+        {0, HAVEN_BEDROLL, SURFACE, {2,2}, 2, 0, -1, 0, 1, 0, 0, (MF_FAR_FROM_ORIGIN)},
+        {DF_JUNK, 0, 0, {0,1}, 0, 0, -1, 0, 1, 0, 0, (0)}}},
+    {"The small altar",
+    {1, DEEPEST_LEVEL}, {12, 60}, 0, 5, 0, (BP_ROOM | BP_PURGE_INTERIOR | BP_SURROUND_WITH_WALLS), {
+        {0,         SECRET_DOOR,DUNGEON,        {1,1},      1,          0,          0,          0,              1,              0,          0,          (MF_PERMIT_BLOCKING | MF_BUILD_AT_ORIGIN)},
+        {0, ALTAR_INERT, DUNGEON, {1,1}, 1, 0, -1, 0, 1, 0, 0, (MF_FAR_FROM_ORIGIN | MF_TREAT_AS_BLOCKING | MF_NOT_IN_HALLWAY)},
+        {0, THE_REMAINS, SURFACE, {1,1}, 1, 0, -1, 0, 1, 0, 0, (MF_NOT_IN_HALLWAY)},
+        {DF_ASH, 0, 0, {2,3}, 1, 0, -1, 0, 1, 0, 0, (0)},
+        {0, STATUE_INERT, DUNGEON, {0,2}, 0, 0, -1, 0, 2, 0, 0, (MF_BUILD_IN_WALLS | MF_TREAT_AS_BLOCKING)}}},
+    {"The cell",
+    {1, DEEPEST_LEVEL}, {12, 60}, 0, 4, 0, (BP_ROOM | BP_PURGE_INTERIOR | BP_SURROUND_WITH_WALLS), {
+        {0,         SECRET_DOOR,DUNGEON,        {1,1},      1,          0,          0,          0,              1,              0,          0,          (MF_PERMIT_BLOCKING | MF_BUILD_AT_ORIGIN)},
+        {0, MONSTER_CAGE_OPEN, DUNGEON, {1,1}, 1, 0, -1, 0, 1, 0, 0, (MF_FAR_FROM_ORIGIN | MF_TREAT_AS_BLOCKING | MF_NOT_IN_HALLWAY)},
+        {0, THE_REMAINS, SURFACE, {1,1}, 1, 0, -1, 0, 1, 0, 0, (MF_NOT_IN_HALLWAY)},
+        {DF_AMBIENT_BLOOD, 0, 0, {1,2}, 0, 0, -1, 0, 1, 0, 0, (0)}}},
+    {"The writing room",
+    {1, DEEPEST_LEVEL}, {12, 60}, 0, 5, 0, (BP_ROOM | BP_PURGE_INTERIOR | BP_SURROUND_WITH_WALLS), {
+        {0,         SECRET_DOOR,DUNGEON,        {1,1},      1,          0,          0,          0,              1,              0,          0,          (MF_PERMIT_BLOCKING | MF_BUILD_AT_ORIGIN)},
+        {0, CARPET, DUNGEON, {0,0}, 0, 0, -1, 0, 0, 0, 0, (MF_EVERYWHERE)},
+        {0, THE_REMAINS, SURFACE, {1,1}, 1, 0, -1, 0, 1, 0, 0, (MF_NOT_IN_HALLWAY)},
+        {0, SHOP_COUNTER, DUNGEON, {1,1}, 1, 0, -1, 0, 1, 0, 0, (MF_TREAT_AS_BLOCKING | MF_NOT_IN_HALLWAY)},
+        {0, PEDESTAL, DUNGEON, {0,2}, 0, 0, -1, 0, 2, 0, 0, (MF_TREAT_AS_BLOCKING | MF_NOT_IN_HALLWAY)}}},
+    {"Good dog",
+    {1, DEEPEST_LEVEL}, {10, 50}, 0, 5, 0, (BP_ROOM | BP_PURGE_INTERIOR | BP_SURROUND_WITH_WALLS), {
+        {0,         SECRET_DOOR,DUNGEON,        {1,1},      1,          0,          0,          0,              1,              0,          0,          (MF_PERMIT_BLOCKING | MF_BUILD_AT_ORIGIN)},
+        {0, THE_REMAINS, SURFACE, {1,1}, 1, 0, -1, 0, 1, 0, 0, (MF_NOT_IN_HALLWAY)},
+        {DF_BONES, 0, 0, {1,1}, 1, 0, -1, 0, 1, 0, 0, (0)},
+        {0, HAY, SURFACE, {2,3}, 1, 0, -1, 0, 1, 0, 0, (MF_NOT_IN_HALLWAY)},
+        {0, HAVEN_BEDROLL, SURFACE, {1,1}, 0, 0, -1, 0, 1, 0, 0, (MF_NOT_IN_HALLWAY)}}},
+    {"The garden",
+    {1, DEEPEST_LEVEL}, {14, 80}, 0, 4, 0, (BP_ROOM | BP_PURGE_INTERIOR | BP_SURROUND_WITH_WALLS), {
+        {0,         SECRET_DOOR,DUNGEON,        {1,1},      1,          0,          0,          0,              1,              0,          0,          (MF_PERMIT_BLOCKING | MF_BUILD_AT_ORIGIN)},
+        {DF_GRASS, 0, 0, {3,4}, 2, 0, -1, 0, 1, 0, 0, (0)},
+        {DF_LUMINESCENT_FUNGUS, 0, 0, {2,4}, 1, 0, -1, 0, 1, 0, 0, (0)},
+        {0, THE_REMAINS, SURFACE, {1,1}, 1, 0, -1, 0, 1, 0, 0, (MF_NOT_IN_HALLWAY)}}},
+    {"The honest dead -- three altars; the first is free",
+    {1, DEEPEST_LEVEL}, {18, 70}, 0, 5, 0, (BP_ROOM | BP_PURGE_INTERIOR | BP_SURROUND_WITH_WALLS), {
+        {0,         SECRET_DOOR,DUNGEON,        {1,1},      1,          0,          0,          0,              1,              0,          0,          (MF_PERMIT_BLOCKING | MF_BUILD_AT_ORIGIN)},
+        {0, THE_REMAINS, SURFACE, {1,1}, 1, 0, -1, 0, 1, 0, 0, (MF_NEAR_ORIGIN)},
+        {0, GREEDY_ALTAR, DUNGEON, {1,1}, 1, (WEAPON|ARMOR), -1, 0, 2, 0, (ITEM_KIND_AUTO_ID | ITEM_MAX_CHARGES_KNOWN | ITEM_PLAYER_AVOIDS), (MF_GENERATE_ITEM | MF_NO_THROWING_WEAPONS | MF_TREAT_AS_BLOCKING | MF_NOT_IN_HALLWAY)},
+        {0, GREEDY_ALTAR, DUNGEON, {1,2}, 1, (STAFF|RING|CHARM), -1, 0, 2, 0, (ITEM_KIND_AUTO_ID | ITEM_MAX_CHARGES_KNOWN | ITEM_PLAYER_AVOIDS), (MF_GENERATE_ITEM | MF_NO_THROWING_WEAPONS | MF_TREAT_AS_BLOCKING | MF_NOT_IN_HALLWAY)},
+        {0, GREEDY_ALTAR, DUNGEON, {1,1}, 1, (WAND|SCROLL|POTION), -1, 0, 2, 0, (ITEM_KIND_AUTO_ID | ITEM_MAX_CHARGES_KNOWN | ITEM_PLAYER_AVOIDS), (MF_GENERATE_ITEM | MF_NO_THROWING_WEAPONS | MF_TREAT_AS_BLOCKING | MF_NOT_IN_HALLWAY)}}},
+    {"The scales -- leave as much as you take",
+    {1, DEEPEST_LEVEL}, {18, 70}, 0, 4, 0, (BP_ROOM | BP_PURGE_INTERIOR | BP_SURROUND_WITH_WALLS), {
+        {0,         SECRET_DOOR,DUNGEON,        {1,1},      1,          0,          0,          0,              1,              0,          0,          (MF_PERMIT_BLOCKING | MF_BUILD_AT_ORIGIN)},
+        {0, THE_REMAINS, SURFACE, {1,1}, 1, 0, -1, 0, 1, 0, 0, (MF_NEAR_ORIGIN)},
+        {0, SCALE_LADEN, DUNGEON, {1,1}, 1, (WEAPON|ARMOR|STAFF|RING|CHARM), -1, 0, 2, 0, (ITEM_KIND_AUTO_ID | ITEM_MAX_CHARGES_KNOWN | ITEM_PLAYER_AVOIDS), (MF_GENERATE_ITEM | MF_NO_THROWING_WEAPONS | MF_TREAT_AS_BLOCKING | MF_NOT_IN_HALLWAY)},
+        {0, SCALE_EMPTY, DUNGEON, {1,1}, 1, 0, -1, 0, 2, 0, 0, (MF_TREAT_AS_BLOCKING | MF_NOT_IN_HALLWAY)}}},
+    {"The toll -- something good, for something of yours",
+    {1, DEEPEST_LEVEL}, {14, 60}, 0, 3, 0, (BP_ROOM | BP_PURGE_INTERIOR | BP_SURROUND_WITH_WALLS), {
+        {0,         SECRET_DOOR,DUNGEON,        {1,1},      1,          0,          0,          0,              1,              0,          0,          (MF_PERMIT_BLOCKING | MF_BUILD_AT_ORIGIN)},
+        {0, THE_REMAINS, SURFACE, {1,1}, 1, 0, -1, 0, 1, 0, 0, (MF_NEAR_ORIGIN)},
+        {0, PRICE_ALTAR, DUNGEON, {1,1}, 1, (STAFF|RING|CHARM), -1, 0, 2, 0, (ITEM_KIND_AUTO_ID | ITEM_MAX_CHARGES_KNOWN | ITEM_PLAYER_AVOIDS), (MF_GENERATE_ITEM | MF_NO_THROWING_WEAPONS | MF_TREAT_AS_BLOCKING | MF_NOT_IN_HALLWAY | MF_FAR_FROM_ORIGIN)}}},
+    {"Somebody's savings",
+    {1, DEEPEST_LEVEL}, {10, 50}, 0, 5, 0, (BP_ROOM | BP_PURGE_INTERIOR | BP_SURROUND_WITH_WALLS), {
+        {0,         SECRET_DOOR,DUNGEON,        {1,1},      1,          0,          0,          0,              1,              0,          0,          (MF_PERMIT_BLOCKING | MF_BUILD_AT_ORIGIN)},
+        {0, THE_REMAINS, SURFACE, {1,1}, 1, 0, -1, 0, 1, 0, 0, (MF_NOT_IN_HALLWAY)},
+        {0, HAVEN_BEDROLL, SURFACE, {1,1}, 1, 0, -1, 0, 1, 0, 0, (MF_NOT_IN_HALLWAY)},
+        {0, 0, 0, {2,2}, 2, (SCROLL|POTION|WAND), -1, 0, 1, 0, (ITEM_KIND_AUTO_ID | ITEM_MAX_CHARGES_KNOWN | ITEM_PLAYER_AVOIDS), (MF_GENERATE_ITEM | MF_NO_THROWING_WEAPONS | MF_TREAT_AS_BLOCKING | MF_NOT_IN_HALLWAY)},
+        {0, 0, 0, {1,2}, 1, GOLD, -1, 0, 1, 0, (ITEM_KIND_AUTO_ID | ITEM_MAX_CHARGES_KNOWN | ITEM_PLAYER_AVOIDS), (MF_GENERATE_ITEM | MF_NO_THROWING_WEAPONS | MF_TREAT_AS_BLOCKING | MF_NOT_IN_HALLWAY)}}},
+    {"The barred door -- a voice",
+    {1, DEEPEST_LEVEL}, {12, 50}, 0, 3, 0, (BP_ROOM | BP_PURGE_INTERIOR | BP_SURROUND_WITH_WALLS), {
+        {0,         VOICE_DOOR,DUNGEON,        {1,1},      1,          0,          0,          0,              1,              0,          0,          (MF_PERMIT_BLOCKING | MF_BUILD_AT_ORIGIN)},
+        {DF_AMBIENT_BLOOD, 0, 0, {1,2}, 0, 0, -1, 0, 1, 0, 0, (0)},
+        {0, HAY, SURFACE, {1,2}, 0, 0, -1, 0, 1, 0, 0, (MF_NOT_IN_HALLWAY)}}}
 };
 
 // To meter item generation (on level generation):

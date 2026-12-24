@@ -22,6 +22,7 @@
  */
 
 #include "Rogue.h"
+#include "Lethe.h"
 #include "GlobalsBase.h"
 #include "Globals.h"
 
@@ -2720,6 +2721,7 @@ void playerTurnEnded(void) {
     }
 
     removeDeadMonsters();
+    letheTurn();
     rogue.playbackBetweenTurns = true;
     RNGCheck();
     handleHealthAlerts();

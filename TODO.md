@@ -42,11 +42,15 @@ The map keeps its current look. The detail goes into the sidebar.
 - [ ] The first few legendaries: one of a kind, powerful with a cost, each with its own drawing on the avatar. Agree on them with Arthur first.
 - [x] Show one armor and three weapons first, before drawing the rest.
 
-## Round 5: rooms with a purpose
-- [ ] Secret rooms: treasure, or narrative (who was here, what happened, what's left). No outward sign of which.
-- [ ] More choice rooms; traps in treasure rooms that hang on the choice.
-- [ ] Chests (locked, trapped, alive, or owned) and drops that scatter.
-- [ ] Atmosphere sounds.
+## Round 5, v0.9: rooms with a purpose (done)
+- [x] Secret rooms on about 4 levels in 10, never more than one: twice as often a story as a treasure, and nothing outside says which. Eight kinds of story, each put together from hand-written pieces in 64 ways, with a name. A treasure room counts as one of the level's usual treasure rooms, so there is not more treasure overall.
+- [x] Choices with teeth: the honest dead (take one), the scales (leave as much as you take), the boatman's toll (10 health for good, for something fine), and the barred door with a voice behind it (some voices lie, and it can be told).
+- [x] Several prisoners and one choice was already in Brogue (its kennels).
+- [x] Chests on about 1 level in 3, holding what the level would have given anyway. Pick (8 quiet turns) or smash (loud, may break potions). Some are trapped, a few are alive, some belong to somebody. The description always holds a hint, and searching beside one finds the trap.
+- [x] What comes out of a chest scatters.
+- [x] Atmosphere: drips, creeks, fire, lava, moving air, louder when close.
+- [x] Title music, made in the game out of four old-machine voices. Starts at the first touch, because browsers insist.
+- [x] Checked by machine: thousands of generated levels, every room complete and reachable, and nothing else shut in behind it.
 
 ## Round 6: the dungeon remembers
 - [ ] Event memory and the death chronicle.
