@@ -1316,7 +1316,25 @@ typedef struct cellDisplayBuffer {
     char foreColorComponents[3];
     char backColorComponents[3];
     char opacity;
+    char layer; // what drew this cell: see enum screenLayers. Lets the page show pop-ups apart from the map.
 } cellDisplayBuffer;
+
+enum screenLayers {
+    LAYER_BASE = 0,     // the dungeon, sidebar and messages
+    LAYER_POPUP,        // text boxes, menus, whole-screen pages
+    LAYER_CHROME        // the row of buttons under the map
+};
+
+// What the game is waiting for, so that the page can offer the right controls.
+enum uiContexts {
+    UI_BUSY = 0,
+    UI_PLAY,            // the player's next move
+    UI_TARGET,          // aiming something
+    UI_ACKNOWLEDGE,     // "--MORE--"
+    UI_TEXT,            // typing
+    UI_DIALOG           // anything else: menus, confirmations, whole-screen pages
+};
+extern enum uiContexts uiContext;
 
 typedef struct screenDisplayBuffer {
     cellDisplayBuffer cells[COLS][ROWS];
@@ -3037,6 +3055,7 @@ extern "C" {
     SavedDisplayBuffer saveDisplayBuffer(void);
     void restoreDisplayBuffer(const SavedDisplayBuffer *savedBuf);
     void overlayDisplayBuffer(const screenDisplayBuffer *overBuf);
+    void overlayChrome(const screenDisplayBuffer *overBuf);
     void flashForeground(short *x, short *y, const color **flashColor, short *flashStrength, short count, short frames);
     void flashCell(const color *theColor, short frames, short x, short y);
     void colorFlash(const color *theColor, unsigned long reqTerrainFlags, unsigned long reqTileFlags, short frames, short maxRadius, short x, short y);

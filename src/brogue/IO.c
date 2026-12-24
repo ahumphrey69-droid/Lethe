@@ -910,6 +910,13 @@ void refreshScreen(void) {
 void displayLevel(void) {
     short i, j;
 
+    // Whatever page or pop-up was on the screen is gone.
+    for (i = 0; i < COLS; i++) {
+        for (j = 0; j < ROWS; j++) {
+            displayBuffer.cells[i][j].layer = LAYER_BASE;
+        }
+    }
+
     for( i=0; i<DCOLS; i++ ) {
         for (j = DROWS-1; j >= 0; j--) {
             refreshDungeonCell((pos){ i, j });
@@ -1508,6 +1515,7 @@ void refreshDungeonCell(pos loc) {
 
     getCellAppearance(loc, &cellChar, &foreColor, &backColor);
     plotCharWithColor(cellChar, mapToWindow(loc), &foreColor, &backColor);
+    displayBuffer.cells[mapToWindowX(loc.x)][mapToWindowY(loc.y)].layer = LAYER_BASE;
 }
 
 void applyColorMultiplier(color *baseColor, const color *multiplierColor) {
@@ -1721,6 +1729,7 @@ void hiliteCell(short x, short y, const color *hiliteColor, short hiliteStrength
         separateColors(&foreColor, &backColor);
     }
     plotCharWithColor(displayChar, mapToWindow((pos){ x, y }), &foreColor, &backColor);
+    displayBuffer.cells[mapToWindowX(x)][mapToWindowY(y)].layer = LAYER_BASE;
 
     restoreRNG;
 }
@@ -1918,6 +1927,7 @@ void blackOutScreen(void) {
     for (i=0; i<COLS; i++) {
         for (j=0; j<ROWS; j++) {
             plotCharWithColor(' ', (windowpos){ i, j }, &black, &black);
+            displayBuffer.cells[i][j].layer = LAYER_POPUP;
         }
     }
 }
@@ -1967,6 +1977,16 @@ void restoreDisplayBuffer(const SavedDisplayBuffer *savedBuf) {
 }
 
 // draws overBuf over the current display with per-cell pseudotransparency as specified in overBuf.
+enum uiContexts uiContext = UI_DIALOG;
+static enum screenLayers overlayLayer = LAYER_POPUP;
+
+// Overlays the main screen's own buttons, which are not a pop-up.
+void overlayChrome(const screenDisplayBuffer *overBuf) {
+    overlayLayer = LAYER_CHROME;
+    overlayDisplayBuffer(overBuf);
+    overlayLayer = LAYER_POPUP;
+}
+
 void overlayDisplayBuffer(const screenDisplayBuffer *overBuf) {
     for (int i=0; i<COLS; i++) {
         for (int j=0; j<ROWS; j++) {
@@ -1990,6 +2010,9 @@ void overlayDisplayBuffer(const screenDisplayBuffer *overBuf) {
                 applyColorAverage(&backColor, &tempColor, 100 - overBuf->cells[i][j].opacity);
 
                 plotCharWithColor(character, (windowpos){ i, j }, &foreColor, &backColor);
+                if (overBuf->cells[i][j].opacity >= 50) { // not the soft edges
+                    displayBuffer.cells[i][j].layer = overlayLayer;
+                }
             }
         }
     }
@@ -2732,6 +2755,7 @@ boolean getInputTextString(char *inputText,
     const short textEntryBounds[TEXT_INPUT_TYPES][2] = {{' ', '~'}, {' ', '~'}, {'0', '9'}};
     screenDisplayBuffer dbuf;
     SavedDisplayBuffer rbuf;
+    const enum uiContexts previousContext = uiContext;
 
     // handle defaultEntry values exceeding maxLength
     promptSuffixLen = strlen(promptSuffix);
@@ -2782,7 +2806,9 @@ boolean getInputTextString(char *inputText,
     do {
         printString(suffix, charNum + x, y, &gray, &black, 0);
         plotCharWithColor((suffix[0] ? suffix[0] : ' '), (windowpos){ x + charNum, y }, &black, &white);
+        uiContext = UI_TEXT;
         keystroke = nextKeyPress(true);
+        uiContext = previousContext;
         if (keystroke == DELETE_KEY && charNum > 0) {
             printString(suffix, charNum + x - 1, y, &gray, &black, 0);
             plotCharWithColor(' ', (windowpos){ x + charNum + strlen(suffix) - 1, y }, &black, &black);
@@ -2893,6 +2919,7 @@ void flashMessage(char *message, short x, short y, int time, const color *fColor
                     applyColorAverage(&foreColor, &backColor, (100 - percentComplete) * 2);
                 }
                 plotCharWithColor(dchar, (windowpos){ j+x, y }, &foreColor, &backColor);
+                displayBuffer.cells[j + x][y].layer = LAYER_POPUP;
             }
         }
         previousPercentComplete = percentComplete;
@@ -2901,6 +2928,7 @@ void flashMessage(char *message, short x, short y, int time, const color *fColor
     for (j=0; j<messageLength; j++) {
         foreColor = colorFromComponents(dbufs[j].foreColorComponents);
         plotCharWithColor(dbufs[j].character, (windowpos){ j+x, y }, &foreColor, &(backColors[j]));
+        displayBuffer.cells[j + x][y].layer = dbufs[j].layer;
     }
 
     restoreRNG;
@@ -2917,6 +2945,8 @@ void waitForAcknowledgment(void) {
         return;
     }
 
+    const enum uiContexts previousContext = uiContext;
+    uiContext = UI_ACKNOWLEDGE;
     do {
         nextBrogueEvent(&theEvent, false, false, false);
         if (theEvent.eventType == KEYSTROKE && theEvent.param1 != ACKNOWLEDGE_KEY && theEvent.param1 != ESCAPE_KEY) {
@@ -2924,13 +2954,17 @@ void waitForAcknowledgment(void) {
         }
     } while (!(theEvent.eventType == KEYSTROKE && (theEvent.param1 == ACKNOWLEDGE_KEY || theEvent.param1 == ESCAPE_KEY)
                || theEvent.eventType == MOUSE_UP));
+    uiContext = previousContext;
 }
 
 void waitForKeystrokeOrMouseClick(void) {
     rogueEvent theEvent;
+    const enum uiContexts previousContext = uiContext;
+    uiContext = UI_ACKNOWLEDGE;
     do {
         nextBrogueEvent(&theEvent, false, false, false);
     } while (theEvent.eventType != KEYSTROKE && theEvent.eventType != MOUSE_UP);
+    uiContext = previousContext;
 }
 
 boolean confirm(char *prompt, boolean alsoDuringPlayback) {

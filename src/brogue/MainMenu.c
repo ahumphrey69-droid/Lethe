@@ -40,7 +40,7 @@
 
 
 // What the title screen shows in its corner. Saves and recordings keep Brogue's own version string.
-static const char titleVersion[] = "v0.3.2";
+static const char titleVersion[] = "v0.4";
 
 static void drawMenuFlames(signed short flames[COLS][(ROWS + MENU_FLAME_ROW_PADDING)][3], unsigned char mask[COLS][ROWS]) {
     short i, j, versionStringLength, gameModeStringLength;

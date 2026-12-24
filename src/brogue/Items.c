@@ -5451,6 +5451,10 @@ boolean moveCursor(boolean *targetConfirmed,
     rogueEvent theEvent;
     short oldRNG;
 
+    // The main loop brings its row of buttons; aiming does not.
+    const enum uiContexts previousContext = uiContext;
+    uiContext = (rogue.playbackMode ? UI_DIALOG : state ? UI_PLAY : UI_TARGET);
+
     rogue.cursorLoc = *targetLoc;
 
     *targetConfirmed = *canceled = *tabKey = false;
@@ -5472,7 +5476,7 @@ boolean moveCursor(boolean *targetConfirmed,
 
             const SavedDisplayBuffer rbuf = saveDisplayBuffer();
             // Update the display.
-            overlayDisplayBuffer(&dbuf);
+            overlayChrome(&dbuf);
 
             // Get input.
             nextBrogueEvent(&theEvent, false, colorsDance, true);
@@ -5634,6 +5638,7 @@ boolean moveCursor(boolean *targetConfirmed,
             rogue.cursorLoc.y = clamp(rogue.cursorLoc.y, 0, DROWS - 1);
         }
     } while (again && (!event || !cursorMovementCommand));
+    uiContext = previousContext;
 
     if (event) {
         *event = theEvent;

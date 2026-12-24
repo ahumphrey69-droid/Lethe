@@ -23,12 +23,20 @@
 typedef struct { uint8_t fr, fg, fb, glyphLow, br, bg, bb, glyphHigh; } Cell;
 
 static Cell cells[ROWS][COLS];
+static uint8_t layers[ROWS][COLS];   // which layer drew each cell
 static boolean screenChanged = true;
-static enum graphicsModes showGraphics = TEXT_GRAPHICS;
-static rogueEvent lastEvent = { .eventType = EVENT_ERROR };
 
-EM_JS(void, hostPresent, (const void *cellData), { Host.present(cellData); });
+// Everything the page needs to know beyond the picture. The order is mirrored in web/game.js.
+enum { S_CONTEXT, S_IN_GAME, S_PLAYER_X, S_PLAYER_Y, S_CURSOR_X, S_CURSOR_Y, S_HP, S_MAX_HP,
+       S_HOSTILES, S_SEEN, S_DEPTH, S_NUTRITION, S_NUTRITION_MAX, S_COUNT };
+static int state[S_COUNT];
+static enum graphicsModes showGraphics = TEXT_GRAPHICS;
+
+EM_JS(void, hostPresent, (const void *cellData, const void *layerData, const int *stateData), {
+    Host.present(cellData, layerData, stateData);
+});
 EM_JS(int, hostPoll, (int *out), { return Host.poll(out); });
+EM_JS(int, hostHasInput, (int motionCounts), { return Host.hasInput(motionCounts); });
 EM_JS(int, hostModifier, (int which), { return Host.modifier(which); });
 EM_JS(void, hostSyncFiles, (void), { Host.syncFiles(); });
 EM_JS(void, hostSaveRun, (const char *name, const void *data, int length), {
@@ -106,9 +114,57 @@ static void _plotChar(
     screenChanged = true;
 }
 
-static void updateScreen(void) {
+extern screenDisplayBuffer displayBuffer;
+
+static int hostilesInView(boolean sleepersToo) {
+    int count = 0;
+    for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {
+        creature *monst = nextCreature(&it);
+        if (canSeeMonster(monst)
+            && monstersAreEnemies(&player, monst)
+            && !(monst->bookkeepingFlags & MB_CAPTIVE)
+            && (sleepersToo || monst->creatureState != MONSTER_SLEEPING)) {
+            count++;
+        }
+    }
+    return count;
+}
+
+static void updateState(enum uiContexts context) {
+    const boolean inGame = rogue.gameInProgress && levels != NULL && !rogue.gameHasEnded;
+    const int now[S_COUNT] = {
+        [S_CONTEXT] = context,
+        [S_IN_GAME] = inGame,
+        [S_PLAYER_X] = player.loc.x,
+        [S_PLAYER_Y] = player.loc.y,
+        [S_CURSOR_X] = isPosInMap(rogue.cursorLoc) ? rogue.cursorLoc.x : -1,
+        [S_CURSOR_Y] = isPosInMap(rogue.cursorLoc) ? rogue.cursorLoc.y : -1,
+        [S_HP] = player.currentHP,
+        [S_MAX_HP] = player.info.maxHP,
+        [S_HOSTILES] = (inGame && context == UI_PLAY) ? hostilesInView(false) : state[S_HOSTILES],
+        [S_SEEN] = (inGame && context == UI_PLAY) ? hostilesInView(true) : state[S_SEEN],
+        [S_DEPTH] = rogue.depthLevel,
+        [S_NUTRITION] = player.status[STATUS_NUTRITION],
+        [S_NUTRITION_MAX] = STOMACH_SIZE
+    };
+    if (memcmp(now, state, sizeof(now))) {
+        memcpy(state, now, sizeof(now));
+        screenChanged = true;
+    }
+}
+
+static void updateScreen(enum uiContexts context) {
+    for (int y = 0; y < ROWS; y++) {
+        for (int x = 0; x < COLS; x++) {
+            if (layers[y][x] != displayBuffer.cells[x][y].layer) {
+                layers[y][x] = displayBuffer.cells[x][y].layer;
+                screenChanged = true;
+            }
+        }
+    }
+    updateState(context);
     if (screenChanged) {
-        hostPresent(cells);
+        hostPresent(cells, layers, state);
         screenChanged = false;
     }
 }
@@ -177,36 +233,26 @@ static void delayUpTo(int ms, boolean wakeOnMotion) {
     lastDelayTime = emscripten_get_now();
 }
 
-static boolean interrupts(PauseBehavior behavior) {
-    return lastEvent.eventType != EVENT_ERROR
-        && (lastEvent.eventType != MOUSE_ENTERED_CELL || behavior.interuptForMouseMove);
-}
-
 static boolean _pauseForMilliseconds(short ms, PauseBehavior behavior) {
-    updateScreen();
-    if (interrupts(behavior)) return true;
+    updateScreen(UI_BUSY);
+    if (hostHasInput(behavior.interuptForMouseMove)) return true;
     delayUpTo(ms, behavior.interuptForMouseMove);
-    return pollBrogueEvent(&lastEvent) && interrupts(behavior);
+    return hostHasInput(behavior.interuptForMouseMove);
 }
 
 static void _nextKeyOrMouseEvent(rogueEvent *returnEvent, boolean textInput, boolean colorsDance) {
-    updateScreen();
+    updateScreen(uiContext);
     autosave();
     hostSyncFiles();
 
-    if (lastEvent.eventType != EVENT_ERROR) {
-        *returnEvent = lastEvent;
-        lastEvent.eventType = EVENT_ERROR;
-        return;
-    }
     while (true) {
+        if (pollBrogueEvent(returnEvent)) break;
+        delayUpTo(PAUSE_BETWEEN_EVENT_POLLING, true);
         if (colorsDance) {
             shuffleTerrainColors(3, true);
             commitDraws();
         }
-        updateScreen();
-        if (pollBrogueEvent(returnEvent)) break;
-        delayUpTo(PAUSE_BETWEEN_EVENT_POLLING, true);
+        updateScreen(uiContext);
     }
 }
 
@@ -219,7 +265,7 @@ static enum graphicsModes _setGraphicsMode(enum graphicsModes mode) {
     graphicsMode = mode;
     writeSettingsToConfig(); // the desktop game does this on exit, which a web page never reaches
     refreshScreen();
-    updateScreen();
+    updateScreen(uiContext);
     return mode;
 }
 
