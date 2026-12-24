@@ -14,6 +14,7 @@ no levels or experience; the game must be fully playable muted, on a phone, with
 - [ ] Generated sounds: throw, hit, miss, being hit, kill. Short, dry, slightly varied.
 - [ ] Warning sounds: noticed by something, low health, trap. Never the only sign.
 - [ ] Then doors, water, pickups, stairs. Sound on/off in the menu. Check silent mode on the Duo.
+- [ ] Announce the sneak attack, rules unchanged (triple damage, five times with a dagger, never misses). Looking at an enemy that hasn't noticed you says "Unaware: your first blow does 5x damage"; landing it gets its own message, flash and sound.
 - [ ] Sidebar: one row for summoned blades ("Spectral blades x5"); "Unarmed" in red when no weapon is held.
 - [ ] Item window: remove Relabel; Call only on unidentified items.
 

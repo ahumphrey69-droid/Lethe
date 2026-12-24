@@ -21,7 +21,6 @@ Nothing here is promised or scheduled. An idea moves to TODO.md only when Arthur
 
 ## Ways to play
 - The thief: pickpocketing, stealth gear, victims who remember. Hide itself is in round 3.
-- A thief's opening blow: striking first while unseen is a critical hit, building on Brogue's sneak attack.
 - Overhearing monsters while hidden.
 
 ## Companions
