@@ -36,7 +36,7 @@ no levels or experience; the game must be fully playable muted, on a phone, with
 The map keeps its current look. The detail goes into the sidebar.
 - [ ] A large drawn figure in the arch, built in layers so it always shows what is really worn and held.
 - [ ] Each of the 6 armors and every weapon has its own drawing; rings show on the hand. No weapon: empty hands.
-- [ ] Enchantment glows, unknown items look plain, cursed things look wrong. Legendaries get their own art.
+- [ ] Enchanted armor and weapons glow, stronger with each plus: +1 a faint edge, +3 a clear sheen, +5 a steady glow, +8 and up it lights the arch. Runics glow in their own color. Only what the player already knows: unidentified items look plain, even if cursed; known cursed ones look wrong. Legendaries get their own art.
 - [ ] It reacts: hurt, poisoned, burning, hasted, hidden. Lit by the torchlight where you stand.
 - [ ] Tap a worn item to see it large, with its text and (later) its history.
 - [ ] The first few legendaries: one of a kind, powerful with a cost, each with its own drawing on the avatar. Agree on them with Arthur first.
