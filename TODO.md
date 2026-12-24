@@ -49,7 +49,8 @@ The map keeps its current look. The detail goes into the sidebar.
 ## Round 6: the dungeon remembers
 - [ ] Event memory and the death chronicle.
 - [ ] Grudges: named monsters who survive, take your things and wear them.
-- [ ] Items that carry their history. Companions who can disappoint.
+- [ ] Items that carry their history.
+- [ ] Companions: a name, a line of past and exactly one trait, which only bends what allies already do. They grow by deeds, with a cap, and get a line in the chronicle when they die. No requests, loot shares or moral objections.
 
 ## Later
 - [ ] More legendaries.
