@@ -52,10 +52,4 @@ The map keeps its current look. The detail goes into the sidebar.
 - [ ] Items that carry their history.
 - [ ] Companions: a name, a line of past and exactly one trait, which only bends what allies already do. They grow by deeds, with a cap, and get a line in the chronicle when they die. No requests, loot shares or moral objections.
 
-## Later
-- [ ] More legendaries.
-- [ ] The thief: pickpocketing, stealth gear, victims who remember.
-- [ ] Generative items, breeding monsters, growing-mushroom rooms.
-- [ ] Map art, if wanted: curved shorelines, 5 puddle shapes, variants of grass and rubble.
-- [ ] Visible clues near secrets: a crack, a cobweb stirring, a leaning flame.
-- [ ] Bigger levels, if scrolling still feels good.
+Ideas that are not decided yet live in [IDEAS.md](IDEAS.md). They move here only when Arthur says so.
