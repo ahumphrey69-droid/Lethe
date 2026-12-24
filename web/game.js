@@ -23,7 +23,7 @@ const Store = {
   open() {
     return new Promise(done => {
       let request;
-      try { request = indexedDB.open('brogue-web', 1); } catch { return done(false); }
+      try { request = indexedDB.open('lethe', 1); } catch { return done(false); }
       request.onupgradeneeded = () => { request.result.createObjectStore('files'); request.result.createObjectStore('meta'); };
       request.onsuccess = () => { this.db = request.result; done(true); };
       request.onerror = request.onblocked = () => done(false);

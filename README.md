@@ -1,6 +1,6 @@
-# Brogue in the browser
+# Lethe
 
-A version of [Brogue: Community Edition](https://github.com/tmewett/BrogueCE) 1.16 that runs in a web page and installs on a phone like an app. It is the starting point for a new roguelike.
+A roguelike in the making, named for the river of forgetting. For now it is a version of [Brogue: Community Edition](https://github.com/tmewett/BrogueCE) 1.16 that runs in a web page and installs on a phone like an app. It is the starting point for a new roguelike.
 
 **This is a modified version of Brogue CE, changed from December 2026 onward.** So far the game's rules, dungeons and save files are the same as the original's. What was added:
 

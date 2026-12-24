@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Brogue",
-  "short_name": "Brogue",
-  "description": "Brogue Community Edition in the browser.",
+  "name": "Lethe",
+  "short_name": "Lethe",
+  "description": "A roguelike built on Brogue Community Edition.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

@@ -1,5 +1,5 @@
 // Keeps a complete copy of the game on the device so it opens without a connection.
-const VERSION = '@VERSION@', CACHE = 'brogue-' + VERSION;
+const VERSION = '@VERSION@', CACHE = 'lethe-' + VERSION;
 const FILES = ['./', 'brogue.js?v=' + VERSION, 'game.js?v=' + VERSION, 'brogue.wasm?v=' + VERSION, 'tiles.png?v=' + VERSION,
   'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
@@ -10,7 +10,7 @@ addEventListener('install', e => e.waitUntil((async () => {
 })()));
 
 addEventListener('activate', e => e.waitUntil((async () => {
-  for (const name of await caches.keys()) if (name.startsWith('brogue-') && name !== CACHE) await caches.delete(name);
+  for (const name of await caches.keys()) if (name.startsWith('lethe-') && name !== CACHE) await caches.delete(name);
   await clients.claim();
 })()));
 

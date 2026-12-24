@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Brogue in the browser</title>
-<meta name="claude:search" content="A playable browser version of Brogue Community Edition, the turn-based dungeon-crawling roguelike with permanent death and 26 generated levels. The player explores by keyboard, mouse or tap, and the run is saved in the browser every turn. A full-window dark screen of colored tiles or letters.">
+<title>Lethe</title>
+<meta name="claude:search" content="Lethe, a playable browser version of Brogue Community Edition, the turn-based dungeon-crawling roguelike with permanent death and 26 generated levels. The player explores by keyboard, mouse or tap, and the run is saved in the browser every turn. A full-window dark screen of colored tiles or letters.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07060b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Brogue">
+<meta name="apple-mobile-web-app-title" content="Lethe">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -41,9 +41,9 @@ dialog a { color: var(--ember); }
 </style>
 </head>
 <body>
-<main id="stage"><canvas id="screen" tabindex="0" aria-label="Brogue game screen"></canvas></main>
+<main id="stage"><canvas id="screen" tabindex="0" aria-label="Lethe game screen"></canvas></main>
 <footer>
-  <span id="edition">v0.2, Brogue CE 1.16</span>
+  <span id="edition">Lethe v0.2</span>
   <span id="note" role="status" hidden></span>
   <div id="keys">
     <button data-key="27">Esc</button><button data-key="10">Enter</button><button data-key="x">Explore</button><button data-key="i">Pack</button><button data-key="z">Rest</button><button data-key="s">Search</button><button data-key="g">Pick up</button><button data-key="t">Throw</button><button data-key="&gt;">Stairs</button>
@@ -52,14 +52,14 @@ dialog a { color: var(--ember); }
 </footer>
 <div id="loading"><p id="loadingText">Digging the dungeon…</p><button id="reload" hidden>Reload</button></div>
 <dialog id="about">
-  <h1>Brogue in the browser, v0.2</h1>
-  <p>This is Brogue: Community Edition 1.16, created by Brian Walker and continued by its community. The rules and dungeons are unchanged; only the display, input and saving were adapted for the browser.</p>
+  <h1>Lethe, v0.2</h1>
+  <p>A roguelike in the making, built on Brogue: Community Edition 1.16, created by Brian Walker and continued by its community. The rules and dungeons are unchanged; only the display, input and saving were adapted for the browser.</p>
   <p>Press <b>?</b> in the game for its commands and <b>G</b> to switch between tiles and letters. Your run is saved in this browser every turn.</p>
   <p>Licensed under the GNU AGPL v3, with no warranty. <span id="ourSource" hidden>Source of this version: <a target="_blank" rel="noopener"></a>. </span>Original source: <a href="https://github.com/tmewett/BrogueCE" target="_blank" rel="noopener">github.com/tmewett/BrogueCE</a>. Tiles by the Brogue CE maintainers, originally by Antony Boucher after Oryx Design Lab, under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
   <form method="dialog"><button>Back to the dungeon</button></form>
 </dialog>
-<script>const VERSION = "d9eba58343";</script>
-<script src="brogue.js?v=d9eba58343"></script>
-<script src="game.js?v=d9eba58343"></script>
+<script>const VERSION = "12283c221d";</script>
+<script src="brogue.js?v=12283c221d"></script>
+<script src="game.js?v=12283c221d"></script>
 </body>
 </html>
