@@ -235,6 +235,7 @@ static void delayUpTo(int ms, boolean wakeOnMotion) {
 
 static boolean _pauseForMilliseconds(short ms, PauseBehavior behavior) {
     updateScreen(UI_BUSY);
+    if (!rogue.gameInProgress) hostSyncFiles(); // the title screen only ever pauses, so record a finished run here
     if (hostHasInput(behavior.interuptForMouseMove)) return true;
     delayUpTo(ms, behavior.interuptForMouseMove);
     return hostHasInput(behavior.interuptForMouseMove);
