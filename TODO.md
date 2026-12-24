@@ -29,6 +29,7 @@ no levels or experience; the game must be fully playable muted, on a phone, with
 - [ ] Hold Search to keep going; stops when something turns up. A ring of light shows the reach. Searching is quiet, like resting.
 - [ ] Bumping a wall searches that spot, one turn, fresh taps only. Odds climb until certain.
 - [ ] Hints when a secret is near but missed ("It sounds hollow", "Something seems not right"...). Always true; silence proves nothing.
+- [ ] Sneak attacks count at range: thrown weapons do triple damage to anything that hasn't noticed you (today they get nothing). Never 5x, and they can still miss. The announcement covers the Throw button too.
 - [ ] Hide: needs cover, must be unseen, ends on moving; hunters come to where they lost you.
 
 ## Round 4, v0.9: the avatar
