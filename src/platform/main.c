@@ -90,7 +90,9 @@ int main(int argc, char *argv[])
     exit(0);
 #endif
 
-#ifdef BROGUE_SDL
+#ifdef BROGUE_WASM
+    currentConsole = wasmConsole;
+#elif defined(BROGUE_SDL)
     currentConsole = sdlConsole;
 #elif BROGUE_WEB
     currentConsole = webConsole;

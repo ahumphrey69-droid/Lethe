@@ -1,0 +1,22 @@
+#!/bin/bash
+# Builds web/dist from the Brogue sources. Needs Emscripten (emcc) and Python 3.
+set -e
+cd "$(dirname "$0")/.."
+OUT=web/dist; OBJ=web/obj; mkdir -p $OUT $OBJ
+python3 - <<'P'
+d=open('bin/assets/tiles.bin','rb').read()
+open('web/obj/tiles-bin.inc','w').write(','.join(str(b-256 if b>127 else b) for b in d))
+P
+CF="-O2 -std=gnu99 -DBROGUE_WASM -DDATADIR=. -DBROGUE_EXTRA_VERSION=\"\" -Isrc/brogue -Isrc/platform -Isrc/variants -I$OBJ -Wno-everything -Dmain=brogueMain"
+for f in src/brogue/*.c src/variants/*.c src/platform/{main,platformdependent,null-platform,wasm-platform,wasm-tiles}.c external/cJSON/cJSON.c; do
+  o=$OBJ/$(basename $f .c).o
+  [ $o -nt $f ] || echo "$f $o"
+done | xargs -r -P "$(nproc)" -L1 bash -c 'emcc '"$(printf '%q ' $CF)"' -c $0 -o $1'
+emcc -O2 $LINKFLAGS $OBJ/*.o -o $OUT/brogue.js \
+  -s ASYNCIFY=1 -s ASYNCIFY_STACK_SIZE=262144 -s ASYNCIFY_IMPORTS='["hostWait"]' \
+  -s TOTAL_STACK=8388608 -s INITIAL_MEMORY=67108864 -s ALLOW_MEMORY_GROWTH=1 \
+  -s MODULARIZE=1 -s EXPORT_NAME=createBrogue -s ENVIRONMENT=web,node -s INVOKE_RUN=0 \
+  -s EXPORTED_FUNCTIONS=_main,_malloc,_free -s EXPORTED_RUNTIME_METHODS=FS,callMain,HEAPU8,HEAP32 \
+  -s FORCE_FILESYSTEM=1
+cp web/index.html web/game.js bin/assets/tiles.png $OUT/ 2>/dev/null || true
+ls -la $OUT

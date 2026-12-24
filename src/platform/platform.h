@@ -109,6 +109,10 @@ extern struct brogueConsole cursesConsole;
 extern struct brogueConsole webConsole;
 #endif
 
+#ifdef BROGUE_WASM
+extern struct brogueConsole wasmConsole;
+#endif
+
 extern struct brogueConsole nullConsole;
 
 extern struct brogueConsole currentConsole;

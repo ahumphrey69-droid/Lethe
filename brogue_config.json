@@ -1,0 +1,8 @@
+{
+	"gameVariant":	"brogue",
+	"graphicsMode":	"text",
+	"gameMode":	"normal",
+	"playbackDelayPerTurn":	50,
+	"stealthRangeEnabled":	false,
+	"colorEffectsEnabled":	false
+}
