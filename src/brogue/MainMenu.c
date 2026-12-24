@@ -39,6 +39,9 @@
 #define MENU_FLAME_DENOMINATOR          (100 + MENU_FLAME_RISE_SPEED + MENU_FLAME_SPREAD_SPEED)
 
 
+// What the title screen shows in its corner. Saves and recordings keep Brogue's own version string.
+static const char titleVersion[] = "v0.3";
+
 static void drawMenuFlames(signed short flames[COLS][(ROWS + MENU_FLAME_ROW_PADDING)][3], unsigned char mask[COLS][ROWS]) {
     short i, j, versionStringLength, gameModeStringLength;
     color tempColor = {0};
@@ -46,7 +49,7 @@ static void drawMenuFlames(signed short flames[COLS][(ROWS + MENU_FLAME_ROW_PADD
     char gameModeString[COLS] = "";
     char dchar;
 
-    versionStringLength = strLenWithoutEscapes(gameConst->versionString);
+    versionStringLength = strLenWithoutEscapes(titleVersion);
 
     if (WIZARD_MODE) {
         strcpy(gameModeString, "Wizard Mode");
@@ -58,7 +61,7 @@ static void drawMenuFlames(signed short flames[COLS][(ROWS + MENU_FLAME_ROW_PADD
     for (j=0; j<ROWS; j++) {
         for (i=0; i<COLS; i++) {
             if (j == ROWS - 1 && i >= COLS - versionStringLength) {
-                dchar = gameConst->versionString[i - (COLS - versionStringLength)];
+                dchar = titleVersion[i - (COLS - versionStringLength)];
             } else if (gameModeStringLength && j == ROWS - 1 && i <= gameModeStringLength) {
                 dchar = gameModeString[i];
             } else {

@@ -1,5 +1,5 @@
 // Keeps a complete copy of the game on the device so it opens without a connection.
-const VERSION = '12283c221d', CACHE = 'lethe-' + VERSION;
+const VERSION = '06e8773f64', CACHE = 'lethe-' + VERSION;
 const FILES = ['./', 'brogue.js?v=' + VERSION, 'game.js?v=' + VERSION, 'brogue.wasm?v=' + VERSION, 'tiles.png?v=' + VERSION,
   'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
