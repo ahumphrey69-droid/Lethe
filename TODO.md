@@ -30,11 +30,14 @@ no levels or experience; the game must be fully playable muted, on a phone, with
 - [ ] Hints when a secret is near but missed ("It sounds hollow", "Something seems not right"...). Always true; silence proves nothing.
 - [ ] Hide: needs cover, must be unseen, ends on moving; hunters come to where they lost you.
 
-## Round 4, v0.9: graphics
-- [ ] Water: curved shorelines, 5 puddle shapes, deep clearly darker than shallow.
-- [ ] Same edges for grass, lava, mud, chasms, walls. 5 variants of grass, rubble, bones, mushrooms, blood.
-- [ ] Better monsters and items. Avatar shows what is worn and held. Keep Brogue's lighting on top.
-- [ ] Visible clues near secrets: a crack, a cobweb stirring, a leaning flame.
+## Round 4, v0.9: the avatar
+The map keeps its current look. The detail goes into the sidebar.
+- [ ] A large drawn figure in the arch, built in layers so it always shows what is really worn and held.
+- [ ] Each of the 6 armors and every weapon has its own drawing; rings show on the hand. No weapon: empty hands.
+- [ ] Enchantment glows, unknown items look plain, cursed things look wrong. Legendaries get their own art.
+- [ ] It reacts: hurt, poisoned, burning, hasted, hidden. Lit by the torchlight where you stand.
+- [ ] Tap a worn item to see it large, with its text and (later) its history.
+- [ ] Show one armor and three weapons first, before drawing the rest.
 
 ## Round 5: rooms with a purpose
 - [ ] Secret rooms: treasure, or narrative (who was here, what happened, what's left). No outward sign of which.
@@ -51,4 +54,6 @@ no levels or experience; the game must be fully playable muted, on a phone, with
 - [ ] Legendaries: something powerful, with a cost.
 - [ ] The thief: pickpocketing, stealth gear, victims who remember.
 - [ ] Generative items, breeding monsters, growing-mushroom rooms.
+- [ ] Map art, if wanted: curved shorelines, 5 puddle shapes, variants of grass and rubble.
+- [ ] Visible clues near secrets: a crack, a cobweb stirring, a leaning flame.
 - [ ] Bigger levels, if scrolling still feels good.
