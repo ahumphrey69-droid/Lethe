@@ -54,6 +54,9 @@ const Controls = {
     const now = this.context;
     if (this.held && c !== UI.BUSY && c !== this.held.context) this.release();
     body.toggle('page', page);
+    body.toggle('titled', page && !game.inGame && c !== UI.ACK && c !== UI.DIALOG && !View.panel?.held);
+    $('continue').hidden = !unplayed;
+    if (unplayed) $('continue').textContent = 'Continue your run';
     body.toggle('play', !page && now === UI.PLAY);
     body.toggle('target', !page && now === UI.TARGET);
     body.toggle('ack', !page && now === UI.ACK);
@@ -139,6 +142,10 @@ const actions = {
   keyboard: () => { $('typing').value = ' '; $('typing').focus(); },
   strip: () => { View.drawer = !View.drawer; Side.shown = ''; View.arrange(); },
   read: () => Page.open(),
+  begin: () => { if (unplayed) Sheet.confirm('Start again?', 'You have a run that could not be opened. It will be set aside, not deleted.', () => Input.key(110)); else Input.key(110); },
+  resume: () => { sessionStorage.setItem('lethe-continue', '1'); location.reload(); },
+  lives: () => Sheet.lives(),
+  seed: () => Input.key(115),
   history: () => Side.look ? Page.open() : Input.tap([MAP.x + 1, 0]),      // the game's own list of past messages
   about: () => $('about').showModal()
 };
@@ -181,6 +188,7 @@ addEventListener('keydown', e => {
   if (num && (e.shiftKey || e.ctrlKey || e.key.length > 1)) code = 48 + +num[1];
   if (code === undefined && e.key.length === 1 && e.key.charCodeAt(0) < 128) code = e.key.charCodeAt(0);
   if (code === undefined) return;
+  if (game.context === UI.PLAY && 'SOV&'.includes(String.fromCharCode(code)) && code > 32) return;      // saves, recordings and easy mode have no place here
   e.preventDefault();
   Input.push(EV.KEY, code, 0);
 });

@@ -52,7 +52,7 @@ const Sheet = {
       this.asked = key;
       if (ask) this.ask(ask); else if (this.open === 'ask') this.hide();
     }
-    if (this.open && this.open !== 'ask' && (View.page || game.context === UI.ACK || game.context === UI.TARGET)) this.hide();
+    if (this.open && this.open !== 'ask' && this.open !== 'lives' && this.open !== 'confirm' && (View.page || game.context === UI.ACK || game.context === UI.TARGET)) this.hide();
   },
 
   ask(q) {
@@ -119,6 +119,24 @@ const Sheet = {
     if (way === 'equip' || way === 'remove') Sound.play('equip');
     Input.key(WAYS[way][1].charCodeAt(0), UI.PLAY);
     Input.key(letter, UI.DIALOG);
+  },
+
+  confirm(title, text, yes) {
+    const b = (t, run, cls) => { const x = el('button', cls, t); x.onclick = () => { this.hide(); if (run) run(); }; return x; };
+    this.show('confirm', title, el('div', 'question', el('p', '', text)), el('footer', '', b('No', null, ''), b('Yes', yes, 'gold')), 'small');
+  },
+
+  lives() {
+    const box = el('div', 'lives');
+    if (!Lives.list.length) box.append(el('p', 'dim', 'No one has died here yet.'));
+    for (const l of Lives.list) {
+      const when = new Date(l.time), bits = [l.depth ? `Depth ${l.depth}` : '', l.turns ? `${l.turns.toLocaleString()} turns` : '', l.gold ? `${l.gold.toLocaleString()} gold` : '', when.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })];
+      const e = el('div', 'life' + (l.won ? ' won' : ''), el('p', '', el('b', '', l.how)), el('p', 'dim', bits.filter(Boolean).join(' · ')));
+      if (l.gear.length) e.append(el('p', 'dim', 'Carrying ' + l.gear.map(g => bare(g).replace(/\s*[<[][^>\]]*[>\]]\??/g, '')).join(', ')));
+      if (l.story && l.story.length) e.append(el('ul', '', ...l.story.map(t => el('li', '', t))));
+      box.append(e);
+    }
+    this.show('lives', 'Past lives', box, null, 'tall');
   },
 
   menu() {

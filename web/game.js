@@ -44,7 +44,53 @@ function saveWarning() {
 }
 
 let known = new Map();    // file name -> "size:time" as last stored
-let running = null;       // name of the run in progress
+
+/* ---------- The run in progress ----------
+   Kept as two complete copies, written in turn, each with a checksum. A copy that cannot be read is skipped, never
+   deleted: only a death (or giving up, or winning) ends a run, and that is written down the instant it happens. */
+
+const RULES = 'RULES_NUMBER';                            // which version of the rules this build plays by
+const checksum = bytes => { let h = 0x811c9dc5; for (let i = 0; i < bytes.length; i++) h = Math.imul(h ^ bytes[i], 0x01000193); return h >>> 0; };
+
+const Run = {
+  id: null, n: 0, rules: RULES, name: null, over: false,
+
+  // The copies worth trying, best first.
+  choices(meta) {
+    return [meta.runA, meta.runB].filter(c => c && c.data && c.id !== meta.ended && checksum(c.data) === c.sum).sort((a, b) => b.time - a.time || b.n - a.n);
+  },
+  adopt(copy, name) { this.id = copy.id; this.n = copy.n; this.rules = copy.rules; this.name = name; this.over = false; },
+
+  save(name, data) {
+    if (this.over && !game.inGame) return;                // the dead stay dead
+    if (!this.id || this.over) {
+      this.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7); this.n = 0; this.rules = playing; this.over = false;
+      if (unplayed) { Store.write([], [], { ['aside-' + unplayed.id]: unplayed }); unplayed = null; }      // never overwrite a run that is not over
+    }
+    this.name = name; this.n++;
+    Store.write([], [], { [this.n % 2 ? 'runA' : 'runB']: { id: this.id, n: this.n, rules: this.rules, time: Date.now(), turn: game.turn, depth: game.depth, sum: checksum(data), data }, trying: null });
+  },
+  end(life) {
+    this.over = true;
+    life.time = Date.now(); life.id = this.id;
+    Lives.list.unshift(life);
+    Lives.fresh = life;
+    Store.write([], [], { ended: this.id, lives: Lives.list.slice(0, 200) });
+  }
+};
+let playing = RULES;      // the rules of the engine that is loaded
+let unplayed = null;      // a run that is not over but could not be opened
+
+const Lives = {
+  list: [], fresh: null,
+  // Scores kept by Brogue itself before the game remembered its dead.
+  old(files) {
+    const f = files.find(([name]) => /HighScores/i.test(name));
+    if (!f) return [];
+    return new TextDecoder().decode(f[1].data).split('\n').map(l => l.split('\t')).filter(l => l.length > 2 && +l[0] > 0)
+      .map(([gold, date, how]) => { const d = / on depth (\d+)/.exec(how); return { how: how.replace(/ on depth.*$/, ''), depth: d ? +d[1] : 0, gold: +gold, time: +date * 1000, gear: [] }; }).sort((a, b) => b.time - a.time);
+  }
+};
 
 /* ---------- What the C side calls ---------- */
 
@@ -80,26 +126,23 @@ const Host = window.Host = {
   },
 
   // A complete save of the run in progress, made once per turn.
-  saveRun(path, pointer, length) {
-    const name = path.replace(/^.*\//, '');
-    running = name;
-    Store.write([[name, { data: M.HEAPU8.slice(pointer, pointer + length), time: Date.now() }]], [], { running: name, resuming: false });
-  },
+  saveRun(path, pointer, length) { Run.save(path.replace(/^.*\//, ''), M.HEAPU8.slice(pointer, pointer + length)); },
+  runEnded(life) { Run.end(life); },
 
-  // Everything else the game writes: finished saves, recordings, high scores, settings.
+  // Everything else the game writes: finished recordings, scores, settings.
   syncFiles() {
     const now = new Map(), puts = [];
     for (const name of M.FS.readdir(DIR)) {
-      if (name === '.' || name === '..') continue;
+      if (name === '.' || name === '..' || name === Run.name) continue;
       const s = M.FS.stat(DIR + '/' + name), stamp = s.size + ':' + +s.mtime;
       now.set(name, stamp);
-      if (known.get(name) !== stamp && name !== running) puts.push([name, { data: M.FS.readFile(DIR + '/' + name), time: +s.mtime }]);
+      if (known.get(name) !== stamp) puts.push([name, { data: M.FS.readFile(DIR + '/' + name), time: +s.mtime }]);
     }
     const gone = [...known.keys()].filter(name => !now.has(name));
-    const ended = running && !now.has(running);
-    if (ended) { if (!gone.includes(running)) gone.push(running); running = null; }
-    if (puts.length || gone.length) Store.write(puts, gone, ended ? { running: null } : {});
+    if (puts.length || gone.length) Store.write(puts, gone, {});
     known = now;
+    // Back at the title with an older run finished: the next one plays by today's rules.
+    if (!game.inGame && View.page && playing !== RULES && Run.over && !this.leaving) { this.leaving = true; location.reload(); }
   }
 };
 
@@ -127,11 +170,44 @@ function fail(error) {
 }
 $('reload').onclick = () => location.reload();
 
+// The engine that plays by the given rules. Older ones are kept so that a run finishes as it began.
+function engine(rules) {
+  const at = rules === RULES ? '' : 'engines/' + rules + '/', tag = rules === RULES ? '?v=' + VERSION : '';
+  return new Promise((done, failed) => {
+    const s = document.createElement('script');
+    s.src = at + 'brogue.js' + tag;
+    s.onload = () => done(name => at + name + tag);
+    s.onerror = () => failed(new Error('The game could not be loaded. Check your connection and try again.'));
+    document.head.append(s);
+  });
+}
+
 async function boot() {
   const stored = await Store.open();
   const [files, meta] = await Promise.all([Store.all('files'), Store.all('meta').then(Object.fromEntries)]);
+  Lives.list = meta.lives || Lives.old(files);
+
+  // Runs saved before v0.7 were kept as an ordinary file.
+  if (meta.running) {
+    const f = files.find(([name]) => name === meta.running);
+    if (f && !meta.runA && !meta.runB) {
+      meta.runA = { id: 'old-' + f[1].time, n: 1, rules: '1', time: f[1].time, turn: 0, depth: 0, sum: checksum(f[1].data), data: f[1].data };
+      Store.write([], [meta.running], { runA: meta.runA, running: null });
+    } else Store.write([], [meta.running], { running: null });
+  }
+  for (let i = files.length - 1; i >= 0; i--) if (/\.broguesave$/.test(files[i][0])) files.splice(i, 1);
+
+  // The newest copy first. If the game never got going with it last time, the one before; if neither, the title offers it again.
+  const choices = Run.choices(meta), tried = meta.trying || [];
+  const again = sessionStorage.getItem('lethe-continue');
+  sessionStorage.removeItem('lethe-continue');
+  const copy = choices.find(c => !tried.includes(c.id + c.n)) || (again && choices[0]) || null;
+  if (choices.length && !copy) unplayed = choices[0];
+  playing = copy ? copy.rules : RULES;
+
+  const locate = await engine(playing);
   M = await createBrogue({
-    locateFile: name => name + '?v=' + VERSION,
+    locateFile: locate,
     print: console.log, printErr: console.warn,
     onAbort: reason => fail(new Error(reason || 'unexpected error.'))
   });
@@ -151,11 +227,14 @@ async function boot() {
   canvas.focus({ preventScroll: true });
 
   // First visit starts with tiles; after that the game remembers the player's choice (G key).
-  const args = files.length ? [] : ['--graphics'];
-  // Pick an interrupted run up where it was. If that failed last time, go to the title instead.
-  const resume = meta.running && known.has(meta.running) && !meta.resuming;
-  Store.write([], [], { resuming: !!resume });   // saveRun clears it once the run is back
-  if (resume) args.push('-o', meta.running);
+  const args = files.length || copy ? [] : ['--graphics'];
+  if (copy) {
+    const name = 'LastGame.broguesave';
+    M.FS.writeFile(DIR + '/' + name, copy.data);
+    Run.adopt(copy, name);
+    Store.write([], [], { trying: [...tried, copy.id + copy.n].slice(-4) });      // the first save after this clears it
+    args.push('-o', name);
+  }
   M.callMain(args);
 }
 // On its own site the game installs like an app and works offline. Inside claude.ai this quietly does nothing.

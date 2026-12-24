@@ -2657,6 +2657,10 @@ void executeKeystroke(signed long keystroke, boolean controlKey, boolean shiftKe
             if (rogue.playbackMode || serverMode) {
                 return;
             }
+#ifdef BROGUE_WASM
+            message("Your run is saved every turn. Just close the game.", 0);
+            return;
+#endif
             if (confirm("Save this game and exit?", false)) {
                 saveGame();
             }
@@ -2668,7 +2672,7 @@ void executeKeystroke(signed long keystroke, boolean controlKey, boolean shiftKe
             }
             break;
         case QUIT_KEY:
-            if (confirm("Quit and abandon this game? (The save will be deleted.)", false)) {
+            if (confirm("Give up this run? There is no way back.", false)) {
                 recordKeystroke(QUIT_KEY, false, false);
                 rogue.quit = true;
                 gameOver("Quit", true);

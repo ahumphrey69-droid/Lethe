@@ -40,7 +40,7 @@
 
 
 // What the title screen shows in its corner. Saves and recordings keep Brogue's own version string.
-static const char titleVersion[] = "v0.6";
+static const char titleVersion[] = "v0.7";
 
 static void drawMenuFlames(signed short flames[COLS][(ROWS + MENU_FLAME_ROW_PADDING)][3], unsigned char mask[COLS][ROWS]) {
     short i, j, versionStringLength, gameModeStringLength;
@@ -562,12 +562,16 @@ static void titleMenu(void) {
                 // Update the display.
                 updateMenuFlames(colors, colorSources, flames);
                 drawMenuFlames(flames, mask);
+#ifndef BROGUE_WASM
                 overlayDisplayBuffer(&mainShadowBuf);
+#endif
 
                 // Draw the main menu buttons
                 screenDisplayBuffer dbuf;
                 clearDisplayBuffer(&dbuf);
+#ifndef BROGUE_WASM // the page has its own buttons
                 redrawMainMenuButtons(&mainMenu, &dbuf);
+#endif
                 overlayDisplayBuffer(&dbuf);
 
                 //Show flyout if selected
@@ -591,6 +595,14 @@ static void titleMenu(void) {
                         break;
                     }
 
+#ifdef BROGUE_WASM
+                    if (theEvent.eventType == KEYSTROKE && theEvent.param1 == 's') {
+                        rogue.nextGame = NG_NEW_GAME_WITH_SEED;
+                        break;
+                    }
+                    theEvent.eventType = EVENT_ERROR;
+                    continue;
+#endif
                     // Process the flyout menu input as needed
                     if (isFlyoutActive()) {
                         flyoutIndex = processButtonInput(&flyoutMenu, NULL, &theEvent);

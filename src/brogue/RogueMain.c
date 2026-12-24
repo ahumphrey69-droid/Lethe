@@ -1081,6 +1081,12 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
     }
 
     player.bookkeepingFlags |= MB_IS_DYING;
+    if (!rogue.playbackMode) {
+        if (rogue.quit) strcpy(buf, "Gave up");
+        else if (useCustomPhrasing) strcpy(buf, killedBy);
+        else sprintf(buf, "Killed by a%s %s", (isVowelish(killedBy) ? "n" : ""), killedBy);
+        uiRunEnded(buf, 0);
+    }
     rogue.autoPlayingLevel = false;
     rogue.gameInProgress = false;
     flushBufferToFile();
@@ -1218,7 +1224,9 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
         saveRecordingNoPrompt(recordingFilename);
     } else {
         if (!rogue.playbackMode && saveHighScore(theEntry)) {
+#ifndef BROGUE_WASM
             printHighScores(true);
+#endif
         }
         blackOutScreen();
         saveRecording(recordingFilename);
@@ -1253,6 +1261,7 @@ void victory(boolean superVictory) {
     unsigned long totalValue = 0;
     rogueHighScoresEntry theEntry;
     boolean qualified, isPlayback;
+    if (!rogue.playbackMode) uiRunEnded(superVictory ? "Transcended the dungeon" : "Escaped with the Amulet", superVictory ? 2 : 1);
     
     char recordingFilename[BROGUE_FILENAME_MAX] = {0};
 

@@ -1343,7 +1343,9 @@ extern char uiLookText[COLS * 100];
 #ifdef BROGUE_WASM
 struct item;
 void uiEvent(const char *what, pos from, pos to, int amount, const struct item *theItem);
+void uiRunEnded(const char *how, int won);   // the moment a run is over, before anything is shown
 #else
+#define uiRunEnded(how, won) ((void) 0)
 #define uiEvent(what, from, to, amount, theItem) ((void) 0)
 #endif
 extern pos uiLookLoc;

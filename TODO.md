@@ -18,11 +18,11 @@ no levels or experience; the game must be fully playable muted, on a phone, with
 - [x] Sidebar: one row for summoned blades ("Spectral blades x5"); "Unarmed" in red when no weapon is held.
 - [x] Item window: remove Relabel; Call only on unidentified items.
 
-## Round 2, v0.7: saves that cannot glitch
-- [ ] Two alternating, checked copies. A failed load never deletes anything.
-- [ ] Death is recorded the moment it happens; closing the game cannot undo it.
-- [ ] A run finishes on the rules it began with, so later rounds never break it.
-- [ ] Title is New Game / Continue only. No Save, Load or "save recording" prompts.
+## Round 2, v0.7: saves that cannot glitch (done)
+- [x] Two alternating, checked copies. A failed load never deletes anything.
+- [x] Death is recorded the moment it happens; closing the game cannot undo it.
+- [x] A run finishes on the rules it began with, so later rounds never break it.
+- [x] Title is New Game / Continue only. No Save, Load or "save recording" prompts.
 
 ## Round 3, v0.8: searching and hiding
 - [ ] Search ramps over five turns (reach 3, 6, 9, 12, 15; certain within 3 on the 4th, 6 on the 5th). Same odds for doors, traps, levers.

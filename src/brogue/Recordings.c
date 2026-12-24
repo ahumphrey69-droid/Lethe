@@ -1238,7 +1238,15 @@ void saveRecording(char *filePathWithoutSuffix) {
     if (rogue.playbackMode) {
         return;
     }
-
+#ifdef BROGUE_WASM
+    // No questions at a time like this: the last run is kept as it was played, and nothing asks for a file name.
+    snprintf(filePath, BROGUE_FILENAME_MAX, "%s%s", LAST_RECORDING_NAME, RECORDING_SUFFIX);
+    strcpy(filePathWithoutSuffix, LAST_RECORDING_NAME);
+    remove(filePath);
+    rename(currentFilePath, filePath);
+    rogue.recording = false;
+    return;
+#endif
     getDefaultFilePath(defaultPath, true);
     getAvailableFilePath(filePathWithoutSuffix, defaultPath, RECORDING_SUFFIX);
     filePath[0] = '\0';

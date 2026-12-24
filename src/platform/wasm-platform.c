@@ -42,6 +42,7 @@ EM_JS(void, hostReport, (const char *json), { Host.report(UTF8ToString(json)); }
 EM_JS(void, hostEvent, (const char *what, int x0, int y0, int x1, int y1, int amount, int glyph, int rgb), {
     Host.event(UTF8ToString(what), x0, y0, x1, y1, amount, glyph, rgb);
 });
+EM_JS(void, hostRunEnded, (const char *json), { Host.runEnded(JSON.parse(UTF8ToString(json))); });
 EM_JS(int, hostHasInput, (int motionCounts), { return Host.hasInput(motionCounts); });
 EM_JS(int, hostModifier, (int which), { return Host.modifier(which); });
 EM_JS(void, hostSyncFiles, (void), { Host.syncFiles(); });
@@ -508,6 +509,26 @@ static void report(void) {
     }
 }
 
+void uiRunEnded(const char *how, int won) {
+    char buf[COLS * 3];
+    jsonLength = 0;
+    lastJson[0] = '\0';
+    put("{\"how\":");
+    putText(how);
+    put(",\"won\":%i,\"quit\":%s,\"depth\":%i,\"deepest\":%i,\"turns\":%lu,\"gold\":%li,\"seed\":\"%llu\",\"gear\":[", won, rogue.quit ? "true" : "false",
+        rogue.depthLevel, rogue.deepestLevel, rogue.absoluteTurnNumber, rogue.gold, (unsigned long long) rogue.seed);
+    item *const worn[] = { rogue.weapon, rogue.armor, rogue.ringLeft, rogue.ringRight };
+    int count = 0;
+    for (int i = 0; i < 4; i++) {
+        if (!worn[i]) continue;
+        itemName(worn[i], buf, true, true, NULL);
+        if (count++) put(",");
+        putText(buf);
+    }
+    put("]}");
+    hostRunEnded(json);
+}
+
 static void bigEndian(unsigned char *to, unsigned long n) {
     for (int i = 3; i >= 0; i--, n >>= 8) to[i] = n & 255;
 }
@@ -574,6 +595,7 @@ static void delayUpTo(int ms, boolean wakeOnMotion) {
 
 static boolean _pauseForMilliseconds(short ms, PauseBehavior behavior) {
     updateScreen(UI_BUSY);
+    if (rogue.gameInProgress) autosave();         // also while walking: closing the game mid-stride loses nothing
     if (!rogue.gameInProgress) hostSyncFiles(); // the title screen only ever pauses, so record a finished run here
     if (hostHasInput(behavior.interuptForMouseMove)) return true;
     delayUpTo(ms, behavior.interuptForMouseMove);
