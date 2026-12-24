@@ -44,6 +44,7 @@ void letheNewGame(void);
 void letheAddRooms(void);                                   // while a level is dug
 void letheStashChest(void);                                 // after its items are placed
 void letheLevelReady(void);                                 // after its monsters are placed
+void letheGone(const struct creature *monst);
 void letheTurn(void);                                       // at the end of each turn
 boolean letheBump(pos loc, boolean *acted);                 // walking into one of our things; true if that was the whole move
 boolean letheCanBump(pos loc);

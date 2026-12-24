@@ -133,7 +133,7 @@ const Host = window.Host = {
 
   // A complete save of the run in progress, made once per turn.
   saveRun(path, pointer, length) { Run.save(path.replace(/^.*\//, ''), M.HEAPU8.slice(pointer, pointer + length)); },
-  runEnded(life) { Run.end(life); },
+  runEnded(life) { Run.end(life); setTimeout(() => Sheet.grave(life), life.quit ? 150 : 1300); },
 
   // Everything else the game writes: finished recordings, scores, settings.
   syncFiles() {

@@ -39,6 +39,7 @@ const Sheet = {
     canvas.focus({ preventScroll: true });
   },
   back() {
+    if (this.open === 'grave') return this.leave();
     if (this.open === 'ask') { this.hide(); Input.key(ESC, UI.DIALOG); return; }
     if (this.open === 'item' && this.from) return this.pack();
     this.hide();
@@ -46,6 +47,13 @@ const Sheet = {
 
   // Called whenever the game pauses for the player: opens and closes the windows the game itself asks for.
   update() {
+    // Between the last page of a life and the title there is nothing worth stopping for.
+    if (this.leaving) {
+      if (View.page && !game.inGame && document.body.classList.contains('titled') || performance.now() - this.leaving > 9000) { this.leaving = 0; document.body.classList.remove('leaving'); }
+      else if (game.context === UI.ACK && !Input.queue.length) Input.key(32, UI.ACK);
+      return;
+    }
+    if (this.open === 'grave') return;
     const ask = !View.page && game.context === UI.DIALOG && Side.data && Side.data.ask, key = ask ? JSON.stringify(ask) : '';
     if (ask && Input.queue.length) return;                    // the answer is already on its way
     if (key !== this.asked) {
@@ -68,7 +76,7 @@ const Sheet = {
         this.show('ask', /^The door/.test(q.text) ? 'A barred door' : 'A locked chest', el('div', 'question long', ...parts), el('footer', 'choices', ...q.choices.map((c, n) => b(c, keys[n], n ? '' : 'gold'))), 'small');
         return;
       }
-      this.show('ask', 'Are you sure?', body, el('footer', '', b('No', 110, ''), b('Yes', 121, 'gold')), 'small');
+      this.show('ask', /Free the captive/.test(q.text) ? 'A prisoner' : 'Are you sure?', body, el('footer', '', b('No', 110, ''), b('Yes', 121, 'gold')), 'small');
     }
   },
 
@@ -131,6 +139,17 @@ const Sheet = {
     const b = (t, run, cls) => { const x = el('button', cls, t); x.onclick = () => { this.hide(); if (run) run(); }; return x; };
     this.show('confirm', title, el('div', 'question', el('p', '', text)), el('footer', '', b('No', null, ''), b('Yes', yes, 'gold')), 'small');
   },
+
+  // The end of a run: how it went, before anything else can be tapped.
+  grave(life) {
+    const [line, ...rest] = life.story && life.story.length ? life.story : [life.how + (life.depth ? ` on depth ${life.depth}` : '') + '.'];
+    const bits = [`Depth ${life.depth}`, `${life.turns.toLocaleString()} turns`, life.gold ? `${life.gold.toLocaleString()} gold` : ''].filter(Boolean).join(' · ');
+    const body = el('div', 'grave', el('p', 'line', line), rest.length ? el('ul', '', ...rest.map(t => el('li', '', t))) : null, el('p', 'dim', bits));
+    if (life.gear.length) body.append(el('p', 'dim', 'Carrying ' + life.gear.map(g => bare(g).replace(/\s*[<[][^>\]]*[>\]]\??/g, '')).join(', ')));
+    const go = el('button', 'gold', 'Back to the river'); go.onclick = () => this.leave();
+    this.show('grave', life.won ? 'You came back up' : life.quit ? 'You gave up' : 'You died', body, el('footer', '', go));
+  },
+  leave() { this.hide(); this.leaving = performance.now(); document.body.classList.add('leaving'); this.update(); },
 
   lives() {
     const box = el('div', 'lives');

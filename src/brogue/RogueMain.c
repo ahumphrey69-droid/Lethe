@@ -973,6 +973,7 @@ static void freeGlobalDynamicGrid(short ***grid) {
 }
 
 void freeCreature(creature *monst) {
+    letheGone(monst);
     freeGlobalDynamicGrid(&(monst->mapToMe));
     freeGlobalDynamicGrid(&(monst->safetyMap));
     if (monst->carriedItem) {

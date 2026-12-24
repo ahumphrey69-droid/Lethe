@@ -322,6 +322,11 @@ void letheStashChest(void) {
     pmapAt(where)->layers[SURFACE] = NOTHING;
 }
 
+// Someone is gone for good. Forget them, or a stranger who happens to be put in the same place in memory would be taken for them.
+void letheGone(const creature *monst) {
+    for (short i = 0; i < 50; i++) if (lethe.levels[i].owner == monst) lethe.levels[i].owner = NULL;
+}
+
 void letheLevelReady(void) {
     letheLevel *here = HERE;
     here->owner = NULL;

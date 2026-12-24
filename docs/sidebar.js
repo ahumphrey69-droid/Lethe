@@ -156,9 +156,9 @@ const Side = {
     let fit = View.wide ? Math.max(1, Math.floor(room() / ROW)) : list.length;      // the folded drawer scrolls instead
     if (list.length > fit) fit = Math.max(1, Math.floor((room() - LINE) / ROW));
     for (const m of list.slice(0, fit)) {
-      const i = el('i'), b = el('button', 'foe' + (m.enemy ? '' : ' friend') + (m.x === game.cursorX && m.y === game.cursorY ? ' chosen' : ''));
+      const i = el('i'), b = el('button', 'foe' + (m.enemy ? '' : ' friend') + (m.grudge ? ' grudge' : '') + (m.x === game.cursorX && m.y === game.cursorY ? ' chosen' : ''));
       i.style.width = m.maxHp ? clamp(m.hp / m.maxHp, 0, 1) * 100 + '%' : '100%';
-      const moods = [m.mood, m.mutation, ...m.states.map(s => s.name.toLowerCase())].filter(Boolean).join(', ');
+      const moods = [m.grudge ? 'after you' : m.mood, m.trait, m.mutation, ...m.states.map(s => s.name.toLowerCase())].filter(Boolean).join(', ');
       b.append(Sprite.draw(m.glyph, m.color, 34), el('span', 'who', el('span', 'name', m.name), el('span', 'mood', moods)), el('span', 'life', i));
       b.onclick = () => this.lookAt(m);
       foes.append(b);
@@ -202,7 +202,7 @@ const Words = {
       if (last && (last.color === color || ch === ' ')) last.text += ch; else runs.push({ text: ch, color });
     }
     if (runs.length) runs[runs.length - 1].text = runs[runs.length - 1].text.trimEnd();
-    for (const r of runs) r.text = r.text.replace(/ ?\(<hjklyubn>[^)]*\)/, '');       // advice for keyboards
+    for (const r of runs) r.text = r.text.replace(/ ?\(<hjklyubn>[^)]*\)| ?\(press 'i' to view your inventory\)/, '');       // advice for keyboards
     return runs.filter(r => r.text);
   },
 
@@ -222,7 +222,7 @@ const Words = {
     const box = [];
     if (look) {
       const c = look.creature, who = el('p', 'seen');
-      who.append(el('b', '', look.name), c ? [c.mood, c.mutation, ...c.states.map(s => s.name.toLowerCase())].filter(Boolean).map(s => ', ' + s).join('') : '');
+      who.append(el('b', '', look.name), c ? [c.mood, c.trait, c.mutation, ...c.states.map(s => s.name.toLowerCase())].filter(Boolean).map(s => ', ' + s).join('') : '');
       if (look.sneak) who.append(el('em', 'sneak', ` Unaware: strike first for ${look.sneak}× damage${look.fatal ? ', enough to kill' : ''}${look.sneak > 3 && playing !== '1' ? ', or throw for 3×' : ''}`));
       box.push(who, ...look.facts.slice(0, 2).map(f => el('p', f.cls, f.text)));
       if (!c) { const p = this.read(ROWS - 2, MAP.x, COLS); if (p.length) box.splice(0, 1, paint('p', p)); }
@@ -253,7 +253,7 @@ const Page = {
   open(what = Side.look) {
     if (!what || this.shown) return;
     const c = what.creature, head = el('header', '', el('div', 'arch small', Sprite.draw(what.glyph, what.color, 92)), el('div', '', el('h1', '', what.name)));
-    if (c) head.lastChild.append(el('p', 'dim', [c.mood, c.mutation, ...c.states.map(s => s.name.toLowerCase()), c.maxHp ? `health ${c.hp} of ${c.maxHp}` : ''].filter(Boolean).join(', ')));
+    if (c) head.lastChild.append(el('p', 'dim', [c.mood, c.trait, c.mutation, ...c.states.map(s => s.name.toLowerCase()), c.maxHp ? `health ${c.hp} of ${c.maxHp}` : ''].filter(Boolean).join(', ')));
     const body = el('article', '', head, ...what.story.slice(0, 1).map(p => paint('p', p)));
     if (what.facts.length) body.append(el('div', 'facts', ...what.facts.map(f => { const p = f.full ? paint('p', f.full) : el('p', '', f.text); p.className = f.cls; return p; })));
     body.append(...what.story.slice(1).map(p => paint('p', p)));

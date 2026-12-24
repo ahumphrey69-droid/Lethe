@@ -96,6 +96,8 @@ const Sound = {
     pick(n) { this.noise(3600 + (n % 3) * 500, 2600, 0.025, 0.28, { q: 4 }); this.tone(1700 + (n % 4) * 140, 1600, 0.03, 0.05, { type: 'triangle', at: 0.05 }); },
     toll() { this.tone(98, 96, 2.4, 0.3, { wet: 1.5 }); this.tone(233, 230, 1.8, 0.1, { type: 'triangle', at: 0.02, wet: 1.5 }); },
     story() { [220, 262, 330].forEach((f, i) => this.tone(f, f, 1.6, 0.06, { type: 'triangle', at: i * 0.16, attack: 0.12, wet: 1.6 })); },
+    grow() { [294, 370, 440, 587].forEach((f, i) => this.tone(f, f, 0.5, 0.08, { type: 'triangle', at: i * 0.09, wet: 1.2 })); },
+    grudge() { this.tone(98, 92, 1.2, 0.2, { type: 'sawtooth', attack: 0.05, wet: 1.2 }); this.tone(139, 130, 1.2, 0.14, { type: 'sawtooth', attack: 0.05, at: 0.18, wet: 1.2 }); },
     hide() { this.noise(900, 240, 0.4, 0.4, { q: 0.8, attack: 0.1 }); },
     tap() { this.noise(1500, 900, 0.03, 0.3, { q: 2, wet: 0 }); }
   }
