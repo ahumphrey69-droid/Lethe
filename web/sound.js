@@ -149,23 +149,39 @@ const Ambience = {
   later(ms) { clearTimeout(this.timer); this.timer = setTimeout(() => this.now(), ms); },
   stop() { for (const b of Object.values(this.beds || {})) b.gain.value = 0; },
 
-  // One steady sound: noise through a filter whose pitch and strength wander. Returns its volume.
-  bed(type, f, q, sway, speed, rate = 1, wet = 0.7) {
+  // Eleven seconds of noise. A short loop is heard as a shuffle.
+  long() {
+    const c = Sound.ctx; if (this.hush && this.hush.c === c) return this.hush.b;
+    const r = c.sampleRate, n = r * 11, b = c.createBuffer(1, n, r), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    this.hush = { c, b }; return b;
+  },
+  // One steady sound: noise through a filter whose pitch and strength wander, never in time. Returns its volume.
+  bed(type, f, q, sway, pace, rate = 1, wet = 0.7) {
     const c = Sound.ctx, level = c.createGain(), noise = c.createBufferSource(), filter = c.createBiquadFilter(), breath = c.createGain();
-    noise.buffer = Sound.hiss; noise.loop = true; noise.playbackRate.value = rate;
+    noise.buffer = this.long(); noise.loop = true; noise.playbackRate.value = rate;
     filter.type = type; filter.frequency.value = f; filter.Q.value = q; breath.gain.value = 0.7;
-    for (const [hz, to, by] of [[speed, filter.frequency, f * sway], [speed * 2.7, breath.gain, 0.3]]) { const o = c.createOscillator(), d = c.createGain(); o.frequency.value = hz; d.gain.value = by; o.connect(d); d.connect(to); o.start(); }
     noise.connect(filter); filter.connect(breath); breath.connect(level); level.gain.value = 0; level.connect(Sound.out);
     const w = c.createGain(); w.gain.value = wet; level.connect(w); w.connect(Sound.echo);
-    noise.start();
+    noise.start(0, Math.random() * 10);
+    level.drift = { pitch: filter.frequency, f, sway, breath: breath.gain, pace, next: 0 };
     return level;
   },
   build() {
-    this.beds = {
-      creek: this.bed('lowpass', 420, 0.7, 0.3, 0.19, 0.7), lap: this.bed('bandpass', 950, 3, 0.3, 0.23, 0.8),
-      fire: this.bed('bandpass', 420, 0.8, 0.35, 1.3, 0.8, 0.3), lava: this.bed('lowpass', 95, 1.5, 0.3, 0.11, 0.35, 1),
-      wind: this.bed('bandpass', 260, 5, 0.4, 0.07, 0.6, 1.5)
+    this.beds = {                                          // the fifth is how many seconds a change takes
+      creek: this.bed('lowpass', 420, 0.7, 0.3, 1.4, 0.7), lap: this.bed('bandpass', 950, 3, 0.3, 1.2, 0.8),
+      fire: this.bed('lowpass', 330, 0.5, 0.25, 0.35, 0.8, 0.3), lava: this.bed('lowpass', 95, 1.5, 0.3, 1.8, 0.35, 1),
+      wind: this.bed('bandpass', 260, 5, 0.4, 2.6, 0.6, 1.5)
     };
+  },
+  // Moves every bed on to somewhere new, after an uneven wait. A steady swing sounds like machinery.
+  wander(t) {
+    for (const { drift: d } of Object.values(this.beds)) {
+      if (t < d.next) continue;
+      d.next = t + d.pace * (0.6 + Math.random() * 2);
+      d.breath.setTargetAtTime(0.6 + Math.random() * 0.35, t, d.pace * (0.5 + Math.random() * 0.5));
+      d.pitch.setTargetAtTime(d.f * (1 + (Math.random() * 2 - 1) * d.sway), t, d.pace * (0.5 + Math.random() * 0.5));
+    }
   },
   // Everything with a voice, louder the closer you are.
   flow() {
@@ -174,8 +190,9 @@ const Ambience = {
     const live = this.ready() && game.inGame && !View.page, t = Sound.ctx.currentTime;
     const near = (away, reach, power = 1.6) => live && away < reach ? Math.pow(1 - away / reach, power) : 0;
     const water = near(game.water, 17), fire = near(game.fire, 13), lava = near(game.lava, 17), wind = near(game.chasm, 15);
+    this.wander(t);
     const set = (bed, v) => this.beds[bed].gain.setTargetAtTime(v, t, 0.8);
-    set('creek', water * 0.17); set('lap', water * 0.12); set('fire', fire * 0.14); set('lava', lava * 0.3); set('wind', wind * 0.3);
+    set('creek', water * 0.17); set('lap', water * 0.12); set('fire', fire * 0.06); set('lava', lava * 0.3); set('wind', wind * 0.3);
     if (water > 0.08 && Math.random() < 0.6) this.bubble(water * 0.07);
     if (fire > 0.03) for (let i = 0; i < 1 + fire * 5; i++) Sound.noise(1800 + Math.random() * 3500, 900, 0.008 + Math.random() * 0.02, fire * (0.04 + Math.random() * 0.1), { at: Math.random() * 0.7, q: 1.5, attack: 0.001, wet: 0.4 });
     if (lava > 0.05 && Math.random() < 0.4) { const f = 70 + Math.random() * 60; Sound.tone(f, f * 1.7, 0.18, lava * 0.14, { at: Math.random() * 0.5, attack: 0.04, wet: 1 }); }
