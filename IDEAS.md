@@ -9,8 +9,10 @@ Nothing here is promised or scheduled. An idea moves to TODO.md only when Arthur
 
 - Arthur, 25 December: build up strength and gear until a certain level, say 25, then cross the river Lethe. After that it gets turned up, progressively harder but drastically weirder.
 - Arthur, 25 December: you can forget who you are, but only once you have crossed the river. Something has to be eaten all along the way (akin to food), or you forget yourself and lose the game.
+- Arthur, 25 December: the far side is somewhere you are not supposed to be. Pressure, like holding your breath: manageable and balanced, but you should be eager to cross back to the mortal realm, and you must, or you will inevitably forget.
 - Gold needs a purpose; Arthur is thinking about it. Today it is only a score.
 - Claude's suggestions, undecided: gold is memory (the Orphic gold leaves), spent to hold on to yourself beyond the river; below it, forgetting replaces hunger instead of adding a second clock; forgetting shows as the game losing things (names of items, the map, companions' names) before it ends the run.
+- Claude's suggestions, undecided: what you eat over there buys less each time, so you can stretch the dive but never settle; the way back is what you must save breath for; crossing back restores you, and what you forgot returns.
 
 ## The realm beyond (after the game Ragnarok, where you ended up among the gods)
 - The 14 levels below the Amulet become another realm, with its own look and rules. Optional.
