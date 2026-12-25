@@ -8,7 +8,7 @@ Nothing here is promised or scheduled. An idea moves to TODO.md only when Arthur
 - The river Lethe at the bottom. Last choice: drink and forget, or carry it all back up.
 
 - Arthur, 25 December: build up strength and gear until a certain level, say 25, then cross the river Lethe. After that it gets turned up, progressively harder but drastically weirder.
-- Arthur, 25 December: you can forget who you are. Something has to be eaten all along the way (akin to food), or you forget yourself and lose the game.
+- Arthur, 25 December: you can forget who you are, but only once you have crossed the river. Something has to be eaten all along the way (akin to food), or you forget yourself and lose the game.
 - Gold needs a purpose; Arthur is thinking about it. Today it is only a score.
 - Claude's suggestions, undecided: gold is memory (the Orphic gold leaves), spent to hold on to yourself beyond the river; below it, forgetting replaces hunger instead of adding a second clock; forgetting shows as the game losing things (names of items, the map, companions' names) before it ends the run.
 
