@@ -75,7 +75,7 @@ const Sheet = {
       if (q.choices) {
         const parts = paragraphs(q.text).map(p => paint('p', p));
         const keys = q.choices.map((c, n) => n === q.choices.length - 1 ? 27 : 49 + n);
-        this.show('ask', /^The door/.test(q.text) ? 'A barred door' : 'A locked chest', el('div', 'question long', ...parts), el('footer', 'choices', ...q.choices.map((c, n) => b(c, keys[n], n ? '' : 'gold'))), 'small');
+        this.show('ask', /^The door/.test(q.text) ? 'A barred door' : /^A plain/.test(q.text) ? 'A wooden box' : /^A fine/.test(q.text) ? 'A fine chest' : 'A locked chest', el('div', 'question long', ...parts), el('footer', 'choices', ...q.choices.map((c, n) => b(c, keys[n], n ? '' : 'gold'))), 'small');
         return;
       }
       this.show('ask', /Free the captive/.test(q.text) ? 'A prisoner' : 'Are you sure?', body, el('footer', '', b('No', 110, ''), b('Yes', 121, 'gold')), 'small');

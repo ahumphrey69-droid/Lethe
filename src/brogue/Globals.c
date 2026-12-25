@@ -587,6 +587,8 @@ const floorTileType tileCatalog[NUMBER_TILETYPES] = {
  /*ROPE_BURNT*/   {G_COUNTERWEIGHT,&wallForeColor, &wallBackColor,     0,  0,  0,0,0, 0, NO_LIGHT,     (T_OBSTRUCTS_EVERYTHING), (TM_STAND_IN_TILE), "a fallen counterweight", "the stone has done its work, and is not going back up."},
  /*CELL_LEVER*/   {G_LEVER,       &wallForeColor,  &wallBackColor,     0,  0,  0,0,DF_PULL_LEVER, 0, NO_LIGHT, (T_OBSTRUCTS_EVERYTHING), (TM_STAND_IN_TILE | TM_VANISHES_UPON_PROMOTION | TM_IS_WIRED | TM_PROMOTES_ON_PLAYER_ENTRY | TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT | TM_INVERT_WHEN_HIGHLIGHTED), "a heavy lever", "the lever comes down, and every bar in the room goes up."},
  /*CELL_CLOSED*/  {G_CLOSED_CAGE, &gray,           &darkGray,          17, 0,  0,0,DF_MONSTER_CAGE_OPENS, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_SURFACE_EFFECTS | T_OBSTRUCTS_GAS | T_OBSTRUCTS_ITEMS), (TM_STAND_IN_TILE | TM_VANISHES_UPON_PROMOTION | TM_IS_WIRED | TM_VISUALLY_DISTINCT), "a barred cell", "the bars do not give, and there is no lock to pick."},
+ /*WOODEN_BOX*/   {G_CHEST,       &doorForeColor,  &floorBackColor,    12, 0,  0,0,0, 0, NO_LIGHT,     (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE | TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT), "a wooden box", "the box is locked."},
+ /*FINE_CHEST*/   {G_CHEST,       &yellow,         &goldAltarBackColor,12, 0,  0,0,0, 0, CANDLE_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE | TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT), "a fine chest", "the chest is locked."},
 };
 
 unsigned long terrainFlags(pos p) {
@@ -1572,10 +1574,20 @@ itemTable keyTable[NUMBER_KEY_TYPES] = {
     {"crystal orb",         "", "", 1, 0,   0, 0, {0,0,0}, true, false, 0, false, "A faceted orb, seemingly cut from a single crystal, sparkling and perpetually warm to the touch. What manner of device might such an object activate?"},
 };
 
+// Every find is worth about a ration, whether it is one big thing or a handful of small ones, so hunger stays as tight as it was.
 itemTable foodTable[NUMBER_FOOD_KINDS] = {
-    {"ration of food",      "", "", 3, 25,  0, 1800, {0,0,0}, true, false, 0, false, "A ration of food. Was it left by former adventurers? Is it a curious byproduct of the subterranean ecosystem?"},
-    {"mango",               "", "", 1, 15,  0, 1550, {0,0,0}, true, false, 0, false, "An odd fruit to be found so deep beneath the surface of the earth, but only slightly less filling than a ration of food."}
+    {"ration of food",      "", "", 6, 25,  0, 1800, {1,1,1}, true, false, 0, false, "A ration of food. Was it left by former adventurers? Is it a curious byproduct of the subterranean ecosystem?"},
+    {"mango",               "", "", 3, 15,  0, 1550, {1,1,1}, true, false, 0, false, "An odd fruit to be found so deep beneath the surface of the earth, but only slightly less filling than a ration of food."},
+    {"piece of old bread",  "", "", 3, 10,  0, 900,  {2,2,1}, true, false, 0, false, "Hard enough to be used as a tool, and somebody has. Soaked for a while in something wet, it is still bread. It takes two of them to make a meal."},
+    {"strip of dried meat", "", "", 3, 10,  0, 600,  {3,3,1}, true, false, 0, false, "Dark, salty and very chewy. It does not say what it used to be, and it has kept so well that you decide not to ask."},
+    {"wheel of cheese",     "", "", 2, 25,  0, 1800, {1,1,1}, true, false, 0, false, "It is sealed in black wax. The wax has the marks of small teeth in it, which gave up. The inside is perfect."},
+    {"jar of honey",        "", "", 2, 25,  0, 1700, {1,1,1}, true, false, 0, false, "Honey does not spoil, not in a year and not in a thousand. The seal on this one is older than any language you know."},
+    {"wrinkled apple",      "", "", 2, 5,   0, 450,  {4,4,1}, true, false, 0, false, "Somebody laid these down in straw, for a winter that they did not come back for. They have gone soft and very sweet."},
+    {"cave mushroom",       "", "", 2, 5,   0, 600,  {3,3,1}, true, false, 0, false, "Pale, broad and cold. Something has been nibbling at them, and it was not lying dead beside them, which is a good sign."},
 };
+const char *const foodPlurals[NUMBER_FOOD_KINDS] = { "rations of food", "mangos", "pieces of old bread", "strips of dried meat", "wheels of cheese", "jars of honey", "wrinkled apples", "cave mushrooms" };
+const char *const foodTastes[NUMBER_FOOD_KINDS] = { "That food tasted delicious!", "My, what a yummy mango!", "you break the bread on a stone, and eat both of them, nearly.", "you chew for a long time, and feel better for it.",
+    "the cheese is magnificent, down here or anywhere.", "you scrape the jar clean with one finger.", "the apple tastes of some other year.", "it tastes of rain and cellars, and nothing happens." };
 
 itemTable weaponTable[NUMBER_WEAPON_KINDS] = {
     {"dagger",              "", "", 10, 190,        12, 0, {3, 4,  1},     true, false, 0, false, "A simple iron dagger with a well-worn wooden handle. Daggers will deal quintuple damage upon a successful sneak attack instead of triple damage."},

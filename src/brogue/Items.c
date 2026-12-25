@@ -197,6 +197,11 @@ item *makeItemInto(item *theItem, unsigned long itemCategory, short itemKind) {
                 itemKind = chooseKind(foodTable, NUMBER_FOOD_KINDS);
             }
             theEntry = &foodTable[itemKind];
+            theItem->quantity = foodTable[itemKind].range.lowerBound;       // small things are found by the handful
+            if (itemKind > FRUIT) {
+                static const color *const looks[] = { &tanColor, &brown, &yellow, &orange, &red, &white };
+                theItem->foreColor = looks[itemKind - BREAD];
+            }
             theItem->flags |= ITEM_IDENTIFIED;
             break;
 
@@ -745,7 +750,7 @@ void populateItems(pos upstairs) {
         theItem->originDepth = rogue.depthLevel;
 
         if (theItem->category & FOOD) {
-            rogue.foodSpawned += foodTable[theItem->kind].power;
+            rogue.foodSpawned += foodTable[theItem->kind].power * theItem->quantity;
             if (D_MESSAGE_ITEM_GENERATION) printf("\n(:)  Depth %i: generated food", rogue.depthLevel);
         }
 
@@ -1499,8 +1504,8 @@ void itemName(const item *theItem, char *root, boolean includeDetails, boolean i
 
     switch (theItem -> category) {
         case FOOD:
-            if (theItem -> kind == FRUIT) {
-                sprintf(root, "mango%s", pluralization);
+            if (theItem->kind != RATION) {
+                strcpy(root, theItem->quantity > 1 ? foodPlurals[theItem->kind] : foodTable[theItem->kind].name);
             } else {
                 if (theItem->quantity == 1) {
                     sprintf(article, "some ");
@@ -4494,7 +4499,7 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
                     if (player.currentHP <= 0) {
                         killCreature(monst, false);
                         if (caster == &player) {
-                            sprintf(buf, "Killed by a reflected %s", theBolt->name);
+                            sprintf(buf, alreadyReflected ? "Killed by a reflected %s" : "Killed by your own %s", theBolt->name);
                             gameOver(buf, true);
                         }
                         terminateBolt = true;
@@ -5847,7 +5852,7 @@ boolean chooseTarget(pos *returnLoc,
     hiliteTrajectory(coordinates, numCells, true, &theBolt, &trajColor);
     refreshDungeonCell(oldTargetLoc);
 
-    if (posEq(originLoc, targetLoc) && !(touchedSelf && theItem && theItem->category == WAND && targetMode == AUTOTARGET_MODE_USE_STAFF_OR_WAND)) {
+    if (posEq(originLoc, targetLoc) && !(touchedSelf && theItem && (theItem->category & (WAND | STAFF)) && targetMode == AUTOTARGET_MODE_USE_STAFF_OR_WAND)) {
         confirmMessages();
         restoreRNG;
         rogue.cursorLoc = INVALID_POS;
@@ -6672,10 +6677,10 @@ static void recordApplyItemCommand(item *theItem) {
     recordKeystrokeSequence(command);
 }
 
-// A wand turned around. It always tells you what it is.
+// A wand or a staff turned around. It always tells you what it is.
 static void zapYourself(item *theItem, const bolt *theBolt, const char *name) {
     char buf[COLS * 3], buf2[COLS * 3];
-    const boolean known = wandTable[theItem->kind].identified;
+    const boolean known = tableForItemCategory(theItem->category)[theItem->kind].identified;
     sprintf(buf, "you point your %s at yourself.", name);
     message(buf, 0);
     if (theBolt->backColor) flashMonster(&player, theBolt->backColor, 100);
@@ -6684,6 +6689,43 @@ static void zapYourself(item *theItem, const bolt *theBolt, const char *name) {
         itemName(theItem, buf2, false, true, NULL);
         sprintf(buf, "(Your %s must be %s.)", name, buf2);
         messageWithColor(buf, &itemMessageColor, 0);
+    }
+    if (theItem->category == STAFF) {
+        bolt inward = *theBolt;
+        switch (theBolt->boltEffect) {
+            case BE_HEALING:
+            case BE_HASTE:
+            case BE_SHIELDING:
+                // Meant for others. Turned on yourself, it takes everything the staff has.
+                updateBolt(&inward, &player, player.loc.x, player.loc.y, true, false, NULL, NULL, 0, NULL);
+                if (theItem->charges > 1) message("the staff gives all it has at once, and goes dark.", 0);
+                theItem->charges = 1;           // and that one goes the usual way
+                if (theBolt->boltEffect == BE_HEALING) message("your wounds close.", 0);
+                if (theBolt->boltEffect == BE_SHIELDING) message("a shell of light settles over you.", 0);
+                break;
+            case BE_DAMAGE:
+            case BE_POISON:
+            case BE_ENTRANCEMENT:
+                updateBolt(&inward, &player, player.loc.x, player.loc.y, true, false, NULL, NULL, 0, NULL);
+                break;
+            case BE_CONJURATION:
+            case BE_OBSTRUCTION:
+                detonateBolt(&inward, &player, player.loc.x, player.loc.y, NULL);
+                break;
+            case BE_DISCORD:
+                message("you disagree with yourself for a while, and lose.", 0);
+                break;
+            case BE_BLINKING:
+                message("you blink.", 0);
+                break;
+            case BE_TUNNELING:
+                message("it tickles. You are not made of stone, then.", 0);
+                break;
+            default:
+                message("nothing happens.", 0);
+                break;
+        }
+        return;
     }
     switch (theBolt->boltEffect) {
         case BE_TELEPORT:
@@ -6882,18 +6924,14 @@ boolean eat(item *theItem, boolean recordCommands) {
     if (STOMACH_SIZE - player.status[STATUS_NUTRITION] < foodTable[theItem->kind].power) { // Not hungry enough.
         char buf[COLS * 3];
         sprintf(buf, "You're not hungry enough to fully enjoy the %s. Eat it anyway?",
-                (theItem->kind == RATION ? "food" : "mango"));
+                (theItem->kind == RATION ? "food" : foodTable[theItem->kind].name));
         if (!confirm(buf, false)) {
             return false;
         }
     }
 
     player.status[STATUS_NUTRITION] = min(foodTable[theItem->kind].power + player.status[STATUS_NUTRITION], STOMACH_SIZE);
-    if (theItem->kind == RATION) {
-        messageWithColor("That food tasted delicious!", &itemMessageColor, 0);
-    } else {
-        messageWithColor("My, what a yummy mango!", &itemMessageColor, 0);
-    }
+    messageWithColor(foodTastes[theItem->kind], &itemMessageColor, 0);
 
     if (recordCommands) {
         recordApplyItemCommand(theItem);
@@ -7403,6 +7441,22 @@ boolean readScroll(item *theItem) {
         case SCROLL_DISCORD:
             discordBlast("the scroll", DCOLS);
             break;
+        case SCROLL_BOUNTY: {
+            const short many = rand_range(1, 3);
+            for (short n = 0; n < many; n++) {
+                item *food = generateItem(FOOD, -1);
+                pos where;
+                food->quantity = 1;
+                food->originDepth = rogue.depthLevel;
+                rogue.foodSpawned += foodTable[food->kind].power;       // the dungeon will want it back: less turns up later
+                getQualifyingLocNear(&where, player.loc, true, 0, (T_OBSTRUCTS_ITEMS | T_PATHING_BLOCKER), (HAS_ITEM | HAS_PLAYER | HAS_STAIRS), false, false);
+                placeItemAt(food, where);
+                uiEvent("grow", player.loc, where, 0, NULL);
+                refreshDungeonCell(where);
+            }
+            messageWithColor(many == 1 ? "the words lift off the page, and settle as something to eat." : "the words lift off the page, and settle around you as things to eat.", &itemMessageColor, 0);
+            break;
+        }
     }
 
     // all scrolls auto-identify on use

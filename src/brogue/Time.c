@@ -872,7 +872,7 @@ static void forceEatFood(void) {
     // Force the player to eat something if he has it
     for (item *theItem = packItems->nextItem; theItem != NULL; theItem = theItem->nextItem) {
         if (theItem->category == FOOD) {
-            const char *foodName = theItem->kind == FRUIT ? "mango" : "ration of food";
+            const char *foodName = foodTable[theItem->kind].name;
             sprintf(buf, "unable to control your hunger, you eat a %s.", foodName);
             messageWithColor(buf, &itemMessageColor, REQUIRE_ACKNOWLEDGMENT);
             confirmMessages();

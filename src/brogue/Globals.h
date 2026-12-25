@@ -116,6 +116,8 @@ extern const char itemGemsRef[NUMBER_ITEM_GEMS][30];
 
 extern itemTable keyTable[NUMBER_KEY_TYPES];
 extern itemTable foodTable[NUMBER_FOOD_KINDS];
+extern const char *const foodPlurals[NUMBER_FOOD_KINDS];
+extern const char *const foodTastes[NUMBER_FOOD_KINDS];
 extern itemTable weaponTable[NUMBER_WEAPON_KINDS];
 extern itemTable armorTable[NUMBER_ARMOR_KINDS];
 extern itemTable *potionTable;

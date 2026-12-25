@@ -699,6 +699,8 @@ enum tileType {
     ROPE_BURNT,
     CELL_LEVER,
     CELL_CLOSED,
+    WOODEN_BOX,
+    FINE_CHEST,
 
     NUMBER_TILETYPES,
 };
@@ -812,6 +814,12 @@ enum keyKind {
 enum foodKind {
     RATION,
     FRUIT,
+    BREAD,
+    DRIED_MEAT,
+    CHEESE,
+    HONEY,
+    APPLE,
+    MUSHROOM,
     NUMBER_FOOD_KINDS
 };
 
@@ -1003,6 +1011,7 @@ enum scrollKind {
     SCROLL_NEGATION,
     SCROLL_SHATTERING,
     SCROLL_DISCORD,
+    SCROLL_BOUNTY,
     SCROLL_AGGRAVATE_MONSTER,
     SCROLL_SUMMON_MONSTER,
 };
@@ -1096,7 +1105,7 @@ enum monsterTypes {
 
 // flavors
 
-#define NUMBER_ITEM_TITLES          14
+#define NUMBER_ITEM_TITLES          15
 #define NUMBER_ITEM_COLORS          21
 #define NUMBER_TITLE_PHONEMES       21
 #define NUMBER_ITEM_WOODS           21

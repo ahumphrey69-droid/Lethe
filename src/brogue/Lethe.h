@@ -18,7 +18,9 @@ enum letheRooms {
 enum chestSecrets { CHEST_PLAIN, CHEST_NEEDLE, CHEST_GAS, CHEST_BELL, CHEST_MIMIC };
 
 #define CHEST_MAX_ITEMS 4
-#define CHEST_PICK_TURNS 8
+#define CHEST_PICK_TURNS 4          // for each try
+enum chestKinds { BOX_WOOD, BOX_IRON, BOX_FINE };
+#define IS_CHEST(tile) ((tile) == CHEST_CLOSED || (tile) == WOODEN_BOX || (tile) == FINE_CHEST)
 
 typedef struct letheLevel {
     short room;                         // one of letheRooms
@@ -28,7 +30,10 @@ typedef struct letheLevel {
     pos chest;                          // 0,0 for none
     enum chestSecrets secret;
     boolean secretKnown;                // found by searching, and made safe
-    short picked;                       // turns spent on the lock
+    short picked;                       // turns spent on the lock, in this try
+    short tries;
+    boolean jammed;
+    short make;                         // one of chestKinds
     struct item *inside[CHEST_MAX_ITEMS];
     boolean sanctuary;                  // the glyphs of the scroll are here, and you are on them
     struct creature *owner;             // only ever compared, never followed, unless found among the living

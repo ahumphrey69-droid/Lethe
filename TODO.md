@@ -96,20 +96,24 @@ The map keeps its current look. The detail goes into the sidebar.
 - [x] "Forget, and begin again..."
 - [ ] After playing: whether the five in the cells are a lot, or too much. How often both rooms turn up (now about one full dungeon in four has each, so they are rare to test).
 
+## Round 11, v0.15 (done)
+- [x] Chests (Arthur): picking is a roll against your own quiet hands: ring of stealth, rune of silence, heavy armor; not light or resting. 25% a try with nothing special, 75% at +5, between 5% and 90%. A failure slips, bites or jams, a third each; you can try again until it jams. A jammed one can only be smashed.
+- [x] Smashing is loud, and each thing inside may break: 15%, potions 35%.
+- [x] Three makes: a wooden box (easier, few traps), the iron chest, a fine chest (harder, always trapped, the best things of the level inside; from level 3).
+- [x] Staffs on yourself. Healing, haste and protection take every charge at once (Claude's choice of price). The others do to you what they do to anybody.
+- [x] Eight foods. A find is always worth about a ration, so small ones come by the handful. Measured on 40 dungeons: 9.5 finds and 9.2 rations' worth, the same as before.
+- [x] Scroll of bounty: one to three things to eat, counted in the rationing.
+- [ ] After playing: the list of foods is Claude's, for Arthur to change. Whether picking feels right at 25%.
+
 ## Still open
-- [ ] Staffs on yourself: healing, haste and protection recharge, so they need a price.
-- [ ] More kinds of food, each filling you by a different amount. Thematic: things that could plausibly be found in a dungeon (an old piece of bread, not a burger). No more frequent than now, and the same nourishment overall. Brogue places food by nourishment owed, not by count, so small items would turn up more often unless large ones balance them. List of foods to be agreed with Arthur. New runs only.
 
 ## Soon: the uniques
 Arthur, 25 December: before the endgame and separate from it. The details are in [IDEAS.md](IDEAS.md).
 - [ ] The uniques: one for each type of armor and weapon, all eighteen approved, announced as legends, remembered between runs, with a book in the menu. New runs only.
 - [ ] While they are being tested they turn up far more often than they should. One number sets it; it goes back to about 0.7 for a full run, never more than 2, once each has been tried at least a little.
 
-## Food and items
-- [ ] Hunger and items: varied food, scroll of bounty, more cursed and more powerful gear beyond the river. Hunger stays tight.
-
 ## Last: the endgame
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
-- [ ] The endgame: the crossing on level 25 and the ferryman's price; the far side, 26 to 30; its monsters; the Amulet on 30, three bosses, the stolen food and the climb out. Released together. New runs only.
+- [ ] The endgame: the crossing on level 25 and the ferryman's price; the far side, 26 to 30; its monsters; the Amulet on 30, three bosses, the stolen food and the climb out; more cursed and more powerful gear beyond the river. Released together. New runs only.
 
 Ideas that are not decided yet live in [IDEAS.md](IDEAS.md). They move here only when Arthur says so.

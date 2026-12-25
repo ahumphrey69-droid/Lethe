@@ -279,6 +279,11 @@ static boolean fitsInChest(const item *theItem) {
 }
 
 // Some of what the level was going to give anyway, in a box.
+static long worth(const item *theItem) {
+    const itemTable *table = tableForItemCategory(theItem->category);
+    return (table ? table[theItem->kind].marketValue : 0) + ((theItem->category & (WEAPON | ARMOR | RING | CHARM | STAFF)) ? theItem->enchant1 * 200 : 0) + ((theItem->flags & ITEM_RUNIC) ? 400 : 0) - (itemMagicPolarity(theItem) < 0 ? 2000 : 0);
+}
+
 void letheStashChest(void) {
     letheLevel *here = HERE;
     here->chest = (pos){ 0, 0 };
@@ -296,6 +301,7 @@ void letheStashChest(void) {
     }
     if (!count) return;
     const boolean mimic = rogue.depthLevel >= 4 && rand_percent(13);
+    const short kind = rand_range(1, 100), make = kind <= 42 ? BOX_WOOD : kind <= 84 || rogue.depthLevel < 3 ? BOX_IRON : BOX_FINE;
     // It must not stand in anyone's way.
     pos where = INVALID_POS;
     for (short tries = 0; tries < 20 && !isPosInMap(where); tries++) {
@@ -305,10 +311,14 @@ void letheStashChest(void) {
         if (!levelIsDisconnectedWithBlockingMap(blocking, false)) where = at;
     }
     if (!isPosInMap(where)) return;
-    const short many = mimic ? 1 : min(count, 1 + (rand_percent(55) ? 1 : 0) + (rand_percent(25) ? 1 : 0));
+    const short many = mimic ? 1 : make == BOX_FINE ? min(count, 3) : min(count, 1 + (rand_percent(55) ? 1 : 0) + (rand_percent(25) ? 1 : 0));
     for (short i = 0; i < many; i++) {
         short n = rand_range(0, count - 1);
         if (i == 0) for (n = 0; !posEq(some[n]->loc, where); n++);          // the one that lay there goes in first
+        else if (make == BOX_FINE) {                    // somebody kept the best things in here
+            n = 0;
+            for (short k = 1; k < count; k++) if (worth(some[k]) > worth(some[n])) n = k;
+        }
         item *theItem = some[n];
         some[n] = some[--count];
         removeItemFromChain(theItem, floorItems);
@@ -316,13 +326,16 @@ void letheStashChest(void) {
         here->inside[i] = theItem;
     }
     here->chest = where;
-    here->secret = mimic ? CHEST_MIMIC : rand_percent(32) ? rand_range(CHEST_NEEDLE, CHEST_BELL) : CHEST_PLAIN;
+    here->make = make;
+    here->tries = 0;
+    here->jammed = false;
+    here->secret = mimic ? CHEST_MIMIC : rand_percent(make == BOX_FINE ? 100 : make == BOX_IRON ? 40 : 12) ? rand_range(CHEST_NEEDLE, CHEST_BELL) : CHEST_PLAIN;
 #ifdef LETHE_TEST
     if (lethe_force >= 20 && lethe_force < 30) here->secret = lethe_force - 20;
 #endif
     here->secretKnown = false;
     here->picked = 0;
-    pmapAt(where)->layers[DUNGEON] = CHEST_CLOSED;
+    pmapAt(where)->layers[DUNGEON] = make == BOX_WOOD ? WOODEN_BOX : make == BOX_IRON ? CHEST_CLOSED : FINE_CHEST;
     pmapAt(where)->layers[SURFACE] = NOTHING;
 }
 
@@ -531,16 +544,27 @@ void letheLevelReady(void) {
     if (here->owner) strcpy(here->ownerName, here->owner->info.monsterName);
 }
 
+// How quiet your own hands are: what you wear, not where you stand. The closest thing here to nimble fingers.
+static short pickChance(void) {
+    short quiet = rogue.stealthBonus - armorStealthAdjustment(rogue.armor);
+    if (rogue.armor && (rogue.armor->flags & ITEM_RUNIC) && rogue.armor->enchant2 == A_SILENCE) quiet += netEnchant(rogue.armor) / FP_FACTOR;
+    return clamp(25 + 10 * quiet + (HERE->make == BOX_WOOD ? 20 : HERE->make == BOX_FINE ? -10 : 0), 5, 90);
+}
+
 static void describeChest(char *buf) {
     static const char *const honest[] = { "Dust lies thick on the lid.", "One of its hinges has rusted almost through.", "The wood is split along one side, and mended with wire.", "A spider has lived in the keyhole for some time." };
     static const char *const armed[] = { "The keyhole is a good deal cleaner than the rest of it.", "The floor around it is marked, as if people had left in a hurry.", "One of the rivets on the lid is not quite the same color as the others.", "A hair has been laid across the lid, and it is still there." };
     static const char *const alive[] = { "There is no dust on it at all.", "The grain of the wood is very like the grain of skin.", "It stands a little closer to the way in than you would have put it.", "Its corners are not quite square, and they are not quite still." };
     const letheLevel *here = HERE;
-    strcpy(buf, "An iron-bound chest, locked. ");
+    strcpy(buf, here->make == BOX_WOOD ? "A plain wooden box with a cheap lock. " : here->make == BOX_FINE ? "A fine chest, inlaid with silver. Its lock is a small masterpiece. " : "An iron-bound chest, locked. ");
     strcat(buf, here->secret == CHEST_MIMIC ? PICK(alive, 11) : here->secret != CHEST_PLAIN ? PICK(armed, 11) : PICK(honest, 11));
     if (here->secretKnown) strcat(buf, here->secret == CHEST_MIMIC ? "\n\nIt is breathing." : "\n\nThere was a trap in the lock. You have dealt with it.");
     if (here->owner) sprintf(buf + strlen(buf), "\n\nA mark is scratched on the lid. It belongs to %s %s, who would not like you to touch it.", isVowelish(here->ownerName) ? "an" : "a", here->ownerName);
-    strcat(buf, "\n\nYou can pick the lock, which is quiet but takes time, or smash it open, which is quick, and which everything nearby will hear. Glass does not care for being smashed.");
+    if (here->jammed) { strcat(buf, "\n\nThe lock is jammed for good. There is only one way left into it, and everything nearby will hear it."); return; }
+    const short chance = pickChance();
+    strcat(buf, "\n\n");
+    strcat(buf, chance >= 70 ? "Your hands are quiet enough to talk this lock into anything." : chance >= 45 ? "You have a fair chance with this lock." : chance >= 20 ? "You might manage this lock, with some luck." : "Your hands are far too loud for this lock.");
+    strcat(buf, " If you slip it may bite you, or jam. Smashing it is quick, wakes whatever is near, and can break something inside.");
 }
 
 static void scatter(item *theItem, pos from) {
@@ -564,6 +588,33 @@ static void sendHunters(void) {     // something that was not here hears of you
         wakeUp(leader);
         leader->creatureState = MONSTER_TRACKING_SCENT;
     }
+}
+
+// What a lock does to a hand that slips.
+static void springTrap(void) {
+    letheLevel *here = HERE;
+    const pos chest = here->chest;
+    uiEvent("trap", player.loc, chest, 0, NULL);
+    switch (here->secret) {
+        case CHEST_GAS: {
+            messageWithColor("a glass bulb breaks inside the lock, and your head begins to swim!", &badMessageColor, 0);
+            dungeonFeature gas = dungeonFeatureCatalog[DF_CONFUSION_GAS_TRAP_CLOUD];
+            gas.description[0] = '\0';          // we have said it already
+            spawnDungeonFeature(chest.x, chest.y, &gas, true, false);
+            here->secret = CHEST_PLAIN;         // spent
+            break;
+        }
+        case CHEST_BELL:
+            messageWithColor("a bell begins to ring inside the lid!", &badMessageColor, 0);
+            aggravateMonsters(DCOLS, chest.x, chest.y, &gray);
+            here->secret = CHEST_PLAIN;
+            break;
+        default:
+            messageWithColor(here->secret == CHEST_NEEDLE ? "a needle in the lock pricks your hand. It is poisoned!" : "the lock snaps shut on your finger, and it is filthy.", &badMessageColor, 0);
+            addPoison(&player, here->secret == CHEST_NEEDLE ? 5 + rogue.depthLevel : 3 + rogue.depthLevel / 2, 1);
+            break;
+    }
+    rogue.disturbed = true;
 }
 
 enum { BY_LOCK = 0, BY_FORCE, BY_MAGIC };
@@ -608,39 +659,17 @@ static void openChest(short how) {
         item *theItem = here->inside[i];
         if (!theItem) continue;
         here->inside[i] = NULL;
-        if (smashed && (theItem->category & POTION) && rand_percent(50)) {
+        if (smashed && rand_percent(theItem->category & POTION ? 35 : 15)) {
             itemName(theItem, name, false, true, NULL);
             sprintf(buf, "%s does not survive it.", name);
             upperCase(buf);
             messageWithColor(buf, &badMessageColor, 0);
-            uiEvent("shatter", chest, chest, 0, theItem);
+            uiEvent(theItem->category & POTION ? "shatter" : "smash", chest, chest, 0, theItem);
             deleteItem(theItem);
         } else scatter(theItem, chest);
     }
     if (smashed) aggravateMonsters(DCOLS / 3, chest.x, chest.y, &gray);
-    if (!here->secretKnown) {
-        if (here->secret != CHEST_PLAIN) uiEvent("trap", player.loc, chest, 0, NULL);
-        switch (here->secret) {
-            case CHEST_NEEDLE:
-                if (how == BY_MAGIC) { messageWithColor("a poisoned needle drops out of the lock.", &itemMessageColor, 0); break; }
-                messageWithColor("a needle in the lock pricks your hand. It is poisoned!", &badMessageColor, 0);
-                addPoison(&player, 5 + rogue.depthLevel, 1);
-                break;
-            case CHEST_GAS:
-                messageWithColor("a glass bulb breaks under the lid, and your head begins to swim!", &badMessageColor, 0);
-                {
-                    dungeonFeature gas = dungeonFeatureCatalog[DF_CONFUSION_GAS_TRAP_CLOUD];
-                    gas.description[0] = '\0';          // we have said it already
-                    spawnDungeonFeature(chest.x, chest.y, &gas, true, false);
-                }
-                break;
-            case CHEST_BELL:
-                messageWithColor("a bell begins to ring inside the lid!", &badMessageColor, 0);
-                aggravateMonsters(DCOLS, chest.x, chest.y, &gray);
-                break;
-            default: break;
-        }
-    }
+    if (how != BY_LOCK && !here->secretKnown && (here->secret == CHEST_GAS || here->secret == CHEST_BELL)) springTrap();
     if (here->owner) {
         for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {
             creature *monst = nextCreature(&it);
@@ -695,15 +724,22 @@ static void bumpChest(boolean *acted) {
     letheLevel *here = HERE;
     char text[COLS * 10];
     describeChest(text);
-    const short answer = choose(text, here->picked ? "Go on picking the lock" : "Pick the lock", "Smash it open");
-    if (!answer) return;
-    *acted = true;
-    if (answer == 2) {
-        openChest(true);
+    if (here->jammed) {
+        if (!choose(text, "Smash it open", NULL)) return;
+        *acted = true;
+        openChest(BY_FORCE);
         playerTurnEnded();
         return;
     }
-    if (!here->picked) message("you kneel down and start on the lock.", 0);
+    const short answer = choose(text, here->picked ? "Go on picking the lock" : here->tries ? "Try the lock again" : "Pick the lock", "Smash it open");
+    if (!answer) return;
+    *acted = true;
+    if (answer == 2) {
+        openChest(BY_FORCE);
+        playerTurnEnded();
+        return;
+    }
+    if (!here->picked) message(here->tries ? "you try again." : "you kneel down and start on the lock.", 0);
     rogue.disturbed = false;
     while (here->picked < CHEST_PICK_TURNS) {
         here->picked++;
@@ -718,7 +754,23 @@ static void bumpChest(boolean *acted) {
             return;
         }
     }
-    openChest(false);
+    here->picked = 0;
+    here->tries++;
+    if (here->secret == CHEST_MIMIC || rand_percent(pickChance())) { openChest(BY_LOCK); return; }
+    switch (rand_range(1, 3)) {
+        case 1:
+            message("the pick slips. Nothing is lost but time.", 0);
+            break;
+        case 2:
+            if (here->secretKnown) message("the pick slips, past the trap that you have already dealt with.", 0);
+            else springTrap();
+            break;
+        default:
+            here->jammed = true;
+            uiEvent("knock", player.loc, here->chest, 0, NULL);
+            messageWithColor("something breaks off inside the lock. It is jammed for good.", &badMessageColor, 0);
+            break;
+    }
 }
 
 static void bumpVoice(pos door, boolean *acted) {
@@ -753,10 +805,10 @@ static void bumpVoice(pos door, boolean *acted) {
     playerTurnEnded();
 }
 
-boolean letheCanBump(pos loc) { return cellHasTerrainType(loc, CHEST_CLOSED) || cellHasTerrainType(loc, VOICE_DOOR); }
+boolean letheCanBump(pos loc) { return IS_CHEST(pmapAt(loc)->layers[DUNGEON]) || cellHasTerrainType(loc, VOICE_DOOR); }
 
 boolean letheForceChest(pos loc) {
-    if (pmapAt(loc)->layers[DUNGEON] != CHEST_CLOSED || !posEq(HERE->chest, loc)) return false;
+    if (!IS_CHEST(pmapAt(loc)->layers[DUNGEON]) || !posEq(HERE->chest, loc)) return false;
     openChest(BY_MAGIC);
     return true;
 }
@@ -862,7 +914,7 @@ boolean letheBump(pos loc, boolean *acted) {
     extern short letheHold;
     if (!letheCanBump(loc)) return false;
     letheHold++;                    // one answer, up to eight turns
-    if (cellHasTerrainType(loc, CHEST_CLOSED)) bumpChest(acted); else bumpVoice(loc, acted);
+    if (IS_CHEST(pmapAt(loc)->layers[DUNGEON])) bumpChest(acted); else bumpVoice(loc, acted);
     letheHold--;
     return true;
 }
@@ -951,7 +1003,7 @@ void letheSearched(short strength) {
 
 boolean letheDescribe(char *buf, pos loc) {
     char title[COLS];
-    if (cellHasTerrainType(loc, CHEST_CLOSED)) describeChest(buf);
+    if (IS_CHEST(pmapAt(loc)->layers[DUNGEON])) describeChest(buf);
     else if (cellHasTerrainType(loc, THE_REMAINS) && pmapAt(loc)->flags & IS_IN_MACHINE && HERE->room) tellRoom(title, buf, rogue.depthLevel);
     else if (cellHasTerrainType(loc, VOICE_DOOR)) strcpy(buf, "A heavy door with a bar across it, on this side. Whoever barred it wanted something to stay in.");
     else if (cellHasTerrainType(loc, HEMP_ROPE)) strcpy(buf, "An old hemp rope runs down out of a slot in the wall and is made fast to a ring, well above your reach. It is stretched as tight as a bowstring. With your hand on the stones beside it, you can feel something shift behind them.");
@@ -1014,7 +1066,7 @@ static short flood(boolean seen[DCOLS][DROWS], pos from, boolean ourDoorOpen, bo
             boolean pass = !cellHasTerrainFlag(n, T_OBSTRUCTS_PASSABILITY) || t == SECRET_DOOR || (tileCatalog[t].mechFlags & (TM_PROMOTES_WITH_KEY | TM_CONNECTS_LEVEL)) != 0
                 || t == WOODEN_BARRICADE || t == STATUE_INERT_DOORWAY || t == STATUE_DORMANT_DOORWAY;
             if (mine) pass = ourDoorOpen;
-            if (t == CHEST_CLOSED) pass = chestGone;
+            if (IS_CHEST(t)) pass = chestGone;
             if (!pass) continue;
             seen[n.x][n.y] = true;
             queue[tail++] = n;
@@ -1052,6 +1104,7 @@ static void auditKeyRooms(void) {
 // Prints one line for the level just made, and one for everything that is wrong with it.
 void letheAudit(void) {
     auditKeyRooms();
+    for (item *f = floorItems->nextItem; f; f = f->nextItem) if (f->category & FOOD) printf("KEYFOOD %i x%i power %i\n", f->kind, f->quantity, foodTable[f->kind].power * f->quantity);
     static boolean shut[DCOLS][DROWS], open[DCOLS][DROWS], boxed[DCOLS][DROWS];
     const letheLevel *here = HERE;
     short machine = 0, inside = 0, doors = 0, count[NUMBER_TILETYPES] = {0}, items = 0, keys = 0, living = 0;
@@ -1109,7 +1162,7 @@ void letheAudit(void) {
         if (!reach) BAD("the chest cannot be reached");
         if (!held) BAD("the chest is empty");
         if (lost) BAD("the chest blocks %i squares", lost);
-        if (pmapAt(here->chest)->layers[DUNGEON] != CHEST_CLOSED) BAD("the chest is gone");
+        if (!IS_CHEST(pmapAt(here->chest)->layers[DUNGEON])) BAD("the chest is gone");
     }
     if (lethe_force >= 100) {        // draw it
         for (short j = 0; j < DROWS; j++) {
