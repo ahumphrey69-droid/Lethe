@@ -33,7 +33,7 @@ const Avatar = (() => {
   uniform sampler2D wall, figure, normals, masks, weapon, noise;
   uniform float time, seen, low, haste, lift, dark, poison, shield, burn, bright, high, sharp;
   uniform vec4 onWeapon, onArmor;            // color, and level / 8 (0: none)
-  uniform vec2 bad, plain;                   // which of the two is cursed; which is only well made
+  uniform vec2 bad, plain, famous;                   // which of the two is cursed; which is only well made
   uniform vec3 torch, touch, ring0, ring1; uniform vec2 hand;
   const float A = .6923, PX = 1. / 1040.;    // sizes below are in the pixels of the original painting
   float piece(int k, vec2 q, float lod) {
@@ -115,11 +115,11 @@ const Avatar = (() => {
       float far = 2.2 * wide(k, p, 6.2) + 1.1 * wide(k, p + vec2(0., .06), 6.8);
       c = 1. - (1. - min(c, 1.)) * exp(-col * far * (1. - body * .85) * bricks * (.05 + (k == 0 ? 1.1 : .62) * pow(l, 1.8)) * b);
       // the piece itself keeps its paint at the middle strengths; only a strong one is washed in its color
-      float edge = pow(1. - clamp(n.z, 0., 1.), 2.2) * m.r, wash = (k == 0 ? .10 + .5 * l : .02 + .30 * smoothstep(.55, 1.05, l)) * mine * (k == 2 ? 0. : 1.);
+      float edge = pow(1. - clamp(n.z, 0., 1.), 2.2) * m.r, wash = (k == 0 ? .10 + .5 * l : .02 + .30 * smoothstep(.55, 1.05, l)) * mine * (k == 2 ? 0. : 1.) * (k < 2 && famous[k] > 0. ? .22 : 1.);     // a famous thing has to be recognized
       c = c * (1. - wash * .55) + wash * (lum * 1.25 + .02) * (col * .85 + .15) * 1.6;
       vec4 a = aura(k, l, sick, float(k) * 4. + 1.);
-      float open = 1. - shape * (k == 0 ? .40 : .90); if (k == 2) open = 1. - shape * .72;
-      float rim = k == 0 ? w.a * .16 : edge * mine;
+      float open = 1. - shape * (k == 0 && famous.x == 0. ? .40 : .90); if (k == 2) open = 1. - shape * .72;
+      float rim = k == 0 ? w.a * (famous.x > 0. ? .03 : .16) : edge * mine;
       vec3 add = col * a.z * (.10 + .50 * pow(l, 1.3)) * (1. - shape * (k == 1 ? .90 : .7)) + col * a.x * (.35 + 1.05 * l) * open + hot * max(0., a.x - .45) * (.2 + .9 * l) * open
         + hot * a.y * (.15 + .75 * l) * open + (col * .75 + hot * .25) * rim * (.45 + 1.5 * l) + hot * a.w * (.5 + l) * (1. - shape * .5);
       c = 1. - (1. - min(c, 1.)) * exp(-add * b);
@@ -138,7 +138,7 @@ const Avatar = (() => {
     result = vec4(clamp(c, 0., 1.) + (hash(gl_FragCoord.xy + 7.) - .5) / 255., 1.);
   }`;
 
-  const url = name => `doll/${name}.webp?v=4b80e39832`;
+  const url = name => `doll/${name}.webp?v=6cce61097e`;
   const canvas = document.createElement('canvas'), still = matchMedia('(prefers-reduced-motion: reduce)');
   canvas.className = 'avatar';
   let gl = null, at = null, look = null, ready = {}, wanted = {}, touched = { piece: -1, from: 0 }, frame = 0, last = 0, begun = performance.now(), outline = {};
@@ -227,7 +227,7 @@ const Avatar = (() => {
     const g = (n, l) => gl.uniform4f(at[n], ...(l ? rgb(l.color) : [0, 0, 0]), l ? l.level / 8 : 0), t = Math.max(0, 1 - (performance.now() - touched.from) / 420);
     f('time', time % 3600); f('seen', seenNow()); f('bright', TUNE.bright); f('high', TUNE.height); f('low', look.low); f('haste', look.haste); f('dark', look.dark); f('poison', look.poison); f('shield', look.shield); f('burn', look.burn);
     f('lift', look.lift ? .035 + .012 * Math.sin(time * 1.6) : 0); g('onWeapon', look.weapon); g('onArmor', look.armor);
-    gl.uniform2f(at.bad, look.weapon && look.weapon.bad ? 1 : 0, look.armor && look.armor.bad ? 1 : 0); gl.uniform2f(at.plain, look.weapon && look.weapon.plain ? 1 : 0, look.armor && look.armor.plain ? 1 : 0); gl.uniform3f(at.torch, ...look.torch); gl.uniform2f(at.hand, ...HAND.left);
+    gl.uniform2f(at.bad, look.weapon && look.weapon.bad ? 1 : 0, look.armor && look.armor.bad ? 1 : 0); gl.uniform2f(at.famous, look.famous[0], look.famous[1]); gl.uniform2f(at.plain, look.weapon && look.weapon.plain ? 1 : 0, look.armor && look.armor.plain ? 1 : 0); gl.uniform3f(at.torch, ...look.torch); gl.uniform2f(at.hand, ...HAND.left);
     gl.uniform3f(at.ring0, ...look.rings[0]); gl.uniform3f(at.ring1, ...look.rings[1]); gl.uniform3f(at.touch, ...[0, 1, 2].map(i => i === touched.piece ? t : 0));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     const gleams = !still.matches && !!(look.weapon && look.weapon.plain || look.armor && look.armor.plain), glint = time % 9;
@@ -266,7 +266,7 @@ const Avatar = (() => {
     const w = gear.find(g => g.slot === 'weapon'), a = gear.find(g => g.slot === 'armor'), rings = gear.filter(g => g.slot === 'ring');
     const top = Math.max(1, ...you.color), ring = (r, i) => !r ? [0, 0, 0] : r.cursed ? [.4, .6, .1] : GEM[i].map(v => v * (.8 + .12 * Math.max(0, r.plus)));
     look = {
-      kind: a ? Math.min(5, a.kind) : -1, held: w && w.kind <= 14 ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13][w.kind] : -1, bare: !a, weapon: glow(w, W_RUNE), armor: glow(a, A_RUNE),
+      kind: a ? (a.legend ? 5 + a.legend : Math.min(5, a.kind)) : -1, held: w && w.legend ? 7 + w.legend : w && w.kind <= 14 ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13][w.kind] : -1, bare: !a, weapon: glow(w, W_RUNE), armor: glow(a, A_RUNE), famous: [w && w.legend ? 1 : 0, a && a.legend ? 1 : 0],
       rings: [ring(rings[0], 0), ring(rings[1], 1)], seen: solid(you.stealth), torch: you.color.map(v => .55 + .6 * v / top),
       low: health <= .34 ? 1 - health / .5 : 0, haste: has('hasted'), lift: has('levit'), dark: has('dark'), poison: has('poison', 'fatal', 'lichen'), shield: has('shield'), burn: has('burning') * .62,
     };
@@ -281,7 +281,7 @@ const Avatar = (() => {
   function piece(g) {
     if (g.slot !== 'weapon' && g.slot !== 'armor') return '';
     const l = glow(g, g.slot === 'weapon' ? W_RUNE : A_RUNE), n = v => Math.round(v * 10) / 10;
-    return `<img class="gearArt${g.slot === 'armor' ? ' worn' : ''}" alt="" src="${url(g.slot === 'weapon' ? 'iw' + (g.kind > 12 ? g.kind - 1 : g.kind) : 'ia' + Math.min(5, g.kind))}"${l ? ` style="--l:${n((1.5 + l.level * .6) * (l.plain ? .5 : 1))}px;--glow:${l.color}"` : ''}>`;
+    return `<img class="gearArt${g.slot === 'armor' ? ' worn' : ''}" alt="" src="${url(g.legend ? (g.slot === 'weapon' ? 'iw' + (7 + g.legend) : 'ia' + (5 + g.legend)) : g.slot === 'weapon' ? 'iw' + (g.kind > 12 ? g.kind - 1 : g.kind) : 'ia' + Math.min(5, g.kind))}"${l ? ` style="--l:${n((1.5 + l.level * .6) * (l.plain ? .5 : 1))}px;--glow:${l.color}"` : ''}>`;
   }
   return { draw, piece, glow, hit, press, TUNE, W_RUNE, A_RUNE };
 })();

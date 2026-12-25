@@ -3234,7 +3234,7 @@ static void moveAlly(creature *monst) {
             monst->corpseAbsorptionCounter = 20;
             monst->bookkeepingFlags |= MB_ABSORBING;
         }
-    } else if ((monst->bookkeepingFlags & MB_DOES_NOT_TRACK_LEADER)
+    } else if ((monst->bookkeepingFlags & MB_DOES_NOT_TRACK_LEADER) || WEARS(L_COAT)
                || (distanceBetween((pos){x, y}, player.loc) < 3 && (pmap[x][y].flags & IN_FIELD_OF_VIEW))) {
 
         monst->bookkeepingFlags &= ~MB_GIVEN_UP_ON_SCENT;

@@ -398,7 +398,7 @@ static void putGear(void) {
         const boolean known = (theItem->flags & ITEM_IDENTIFIED) != 0;
         put(",\"letter\":%i", theItem->inventoryLetter);
         put(",\"marks\":%i", theItem->timesEnchanted);
-        put(",\"kind\":%i,\"known\":%s,\"plus\":%i,\"runic\":%i,\"cursed\":%s}", theItem->kind, known ? "true" : "false", known ? theItem->enchant1 : 0,
+        put(",\"legend\":%i,\"kind\":%i,\"known\":%s,\"plus\":%i,\"runic\":%i,\"cursed\":%s}", theItem->legend, theItem->kind, known ? "true" : "false", known ? theItem->enchant1 : 0,
             (theItem->flags & ITEM_RUNIC) && (theItem->flags & ITEM_RUNIC_IDENTIFIED) ? theItem->enchant2 : -1,
             (known && theItem->enchant1 < 0) || ((theItem->flags & ITEM_MAGIC_DETECTED) && itemMagicPolarity(theItem) == -1) ? "true" : "false");
     }
@@ -481,7 +481,7 @@ static void putPack(void) {
         put(",\"slot\":\"%s\",\"kind\":%i,\"plus\":%i,\"runic\":%i,\"cursed\":%s", theItem->category & WEAPON ? "weapon" : theItem->category & ARMOR ? "armor" : "", theItem->kind,
             theItem->flags & ITEM_IDENTIFIED ? theItem->enchant1 : 0, (theItem->flags & ITEM_RUNIC) && (theItem->flags & ITEM_RUNIC_IDENTIFIED) ? theItem->enchant2 : -1,
             ((theItem->flags & ITEM_IDENTIFIED) && theItem->enchant1 < 0) || ((theItem->flags & ITEM_MAGIC_DETECTED) && itemMagicPolarity(theItem) == -1) ? "true" : "false");
-        put(",\"marks\":%i,\"name\":", theItem->timesEnchanted);
+        put(",\"legend\":%i,\"marks\":%i,\"name\":", theItem->legend, theItem->timesEnchanted);
         putText(buf);
         put("}");
     }
@@ -538,6 +538,32 @@ void uiStoryOf(const char *title, const char *text, const creature *who) {
     hostStory(json);
 }
 
+// One of the eighteen has been found. The page knows who had it last.
+void uiLegend(const char *title, const char *text, const item *theItem) {
+    if (rogue.playbackMode || rogue.playbackFastForward || rogue.gameHasEnded) return;
+    jsonLength = 0;
+    lastJson[0] = '\0';
+    put("{\"name\":");
+    putText(title);
+    put(",");
+    putSprite(theItem->displayChar, &orange);
+    put(",\"legend\":%i,\"slot\":\"%s\",\"kind\":%i,\"plus\":%i,\"runic\":%i,\"text\":", theItem->legend, theItem->category & WEAPON ? "weapon" : "armor", theItem->kind, theItem->enchant1, theItem->flags & ITEM_RUNIC ? theItem->enchant2 : -1);
+    putText(text);
+    put("}");
+    hostStory(json);
+}
+
+// For the book: what there is to know about each, whether or not a run is going on.
+EMSCRIPTEN_KEEPALIVE const char *wasmLegend(int which) {
+    static char out[COLS * 20];
+    if (which < 1 || which >= L_COUNT) return "";
+    const legendEntry *it = &legends[which];
+    snprintf(out, sizeof(out), "%s%s\n%s\n%i\n%i\n%s\n%s\n%s", it->the ? "The " : "", it->name, it->category & WEAPON ? "weapon" : "armor", it->kind, it->rune,
+        it->category & WEAPON ? weaponTable[it->kind].name : armorTable[it->kind].name, it->told, it->plain);
+    return out;
+}
+EMSCRIPTEN_KEEPALIVE void wasmLegendsFound(int found) { legendsFound = found; }
+
 static void report(void) {
     if (!rogue.gameInProgress || levels == NULL || rogue.gameHasEnded || uiContext == UI_ACKNOWLEDGE || uiContext == UI_TEXT) return;
 
@@ -552,6 +578,7 @@ static void report(void) {
     putSprite(G_PLAYER, &fore);
     const boolean armorKnown = !rogue.armor || (rogue.armor->flags & ITEM_IDENTIFIED);
     put(",\"arms\":%i,\"hide\":%s", fontIndex(G_WEAPON), !rogue.hidden && !reasonNotToHide() ? "true" : "false");
+    put(",\"debt\":%i", lg.debt);
     put(",\"strength\":%i,\"weak\":%s,\"armor\":%i,\"armorKnown\":%s,\"stealth\":%i,\"gold\":%li,\"hunger\":\"%s\",",
         rogue.strength - player.weaknessAmount, player.weaknessAmount ? "true" : "false",
         armorKnown ? (int) displayedArmorValue() : (int) estimatedArmorValue(), armorKnown ? "true" : "false",
@@ -637,6 +664,9 @@ void uiRunEnded(const char *how, int won) {
         if (count++) put(",");
         putText(buf);
     }
+    put("],\"legends\":[");
+    count = 0;
+    for (const item *theItem = packItems->nextItem; theItem; theItem = theItem->nextItem) if (theItem->legend) put("%s%i", count++ ? "," : "", theItem->legend);
     put("],\"story\":[");
     char lines[8][300];
     count = letheChronicle(lines, how);
@@ -789,6 +819,17 @@ int wasmMain(int argc, char *argv[]) {
 EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
     const pos east = { player.loc.x + a, player.loc.y + b };
     switch (what) {
+        case 30: { item *it = legendItem(a); if (b == 7) { pos p; getQualifyingLocNear(&p, player.loc, true, 0, T_PATHING_BLOCKER, HAS_ITEM | HAS_PLAYER | HAS_STAIRS, false, false); placeItemAt(it, p); return p.x * 100 + p.y; } if (b) it->enchant1 = b; it = addItemToPack(it); return it->inventoryLetter; }
+        case 31: return a == 0 ? lg.debt : a == 1 ? lg.steps : a == 2 ? lg.servants : a == 3 ? (lg.serpent ? lg.serpent->loc.x * 100 + lg.serpent->loc.y : -1) : a == 4 ? lg.unfed : a == 5 ? lg.wounded : a == 6 ? lg.sworn != NULL : a == 7 ? lg.plan[b] : a == 8 ? (int) lg.found : 0;
+        case 32: { creature *m = monsterAtLoc(east); return m ? m->currentHP * 100 + m->creatureState * 10 + (m->status[STATUS_POISONED] > 0) : -1; }
+        case 35: { const pos p = { player.loc.x + b, player.loc.y }; creature *old = monsterAtLoc(p); if (old && old != &player) killCreature(old, true); creature *m = generateMonster(a / 100, false, false); if (m->carriedItem) { deleteItem(m->carriedItem); m->carriedItem = NULL; } m->loc = p; pmapAt(p)->flags |= HAS_MONSTER; m->creatureState = a % 100; m->info.defense = 0; m->info.accuracy = 0; return m->currentHP; }
+        case 36: { const pos p = { player.loc.x + a, player.loc.y }; pmapAt(p)->layers[b] = b == LIQUID ? DEEP_WATER : NOTHING; return 1; }
+        case 37: { creature *m = monsterAtLoc((pos){ player.loc.x + b, player.loc.y }); const short was = player.currentHP; inflictDamage(m == &player ? NULL : m, &player, a, &red, false); return was - player.currentHP; }
+        case 38: { int n = 0; for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *m = nextCreature(&it); if (m->creatureState == a) n++; } return n; }
+        case 39: rogue.absoluteTurnNumber += a; return 1;
+        case 40: if (lg.serpent) { inflictLethalDamage(NULL, lg.serpent); killCreature(lg.serpent, false); } return 1;
+        case 33: { rogue.strength = a; return 0; }
+        case 34: { int n = 0; for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *m = nextCreature(&it); if (m->carriedItem && m->carriedItem->legend) n = m->carriedItem->legend * 1000 + m->info.monsterID; } for (item *i = floorItems->nextItem; i; i = i->nextItem) if (i->legend) n = -i->legend; return n; }
         case 16: { extern boolean lethe_trace; lethe_trace = a; return a; }
         case 10: { extern short lethe_force; lethe_force = a; return a; }
         case 11: { for (short x = 0; x < DCOLS; x++) for (short y = 0; y < DROWS; y++) if (pmap[x][y].layers[DUNGEON] == a || pmap[x][y].layers[SURFACE] == a) return x * 100 + y; return -1; }

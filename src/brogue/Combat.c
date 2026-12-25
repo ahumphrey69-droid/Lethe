@@ -795,7 +795,7 @@ static void attackVerb(char returnString[DCOLS], const creature *attacker, short
         return;
     }
 
-    if (attacker == &player && !rogue.weapon) {
+    if (attacker == &player && (!rogue.weapon || HOLDS(L_SERPENT))) {
         strcpy(returnString, "punch");
         return;
     }
@@ -933,6 +933,7 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
         case A_REPRISAL:
             if (melee && !(attacker->info.flags & (MONST_INANIMATE | MONST_INVULNERABLE))) {
                 newDamage = max(1, armorReprisalPercent(enchant) * (*damage) / 100); // 5% reprisal per armor level
+                if (WEARS(L_BRIAR)) newDamage = max(newDamage, *damage);
                 if (inflictDamage(&player, attacker, newDamage, &blue, true)) {
                     if (canSeeMonster(attacker)) {
                         sprintf(returnString, "your %s pulses and %s drops dead!", armorName, attackerName);
@@ -1142,6 +1143,8 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
             }
         }
 
+        if (attacker == &player) damage = legendStrike(defender, damage, lungeAttack);
+
         if (damage == 0) {
             if (canSeeMonster(defender)) uiEvent("block", attacker->loc, defender->loc, 0, NULL);
             sprintf(explicationClause, " but %s no damage", (attacker == &player ? "do" : "does"));
@@ -1235,6 +1238,8 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
         }
 
         splitMonster(defender, attacker);
+
+        if (attacker == &player) legendStruck(defender, damage, sneakAttack || defenderWasAsleep || defenderWasParalyzed);
 
         if (attacker == &player
             && (defender->bookkeepingFlags & MB_IS_DYING)
@@ -1549,6 +1554,8 @@ boolean inflictDamage(creature *attacker, creature *defender,
         }
     }
 
+    if (defender == &player) damage = legendWound(attacker, damage, flashColor, ignoresProtectionShield);
+
     defender->bookkeepingFlags &= ~MB_ABSORBING; // Stop eating a corpse if you are getting hurt.
 
     // bleed all over the place, proportionately to damage inflicted:
@@ -1587,7 +1594,7 @@ boolean inflictDamage(creature *attacker, creature *defender,
             transferenceAmount = transferenceAmount * 9 / 10; // enemies get 90% recovery rate, deal with it
         }
 
-        attacker->currentHP += transferenceAmount;
+        attacker->currentHP += attacker == &player ? legendHealed(transferenceAmount) : transferenceAmount;
 
         if (attacker == &player && player.currentHP <= 0) {
             gameOver("Drained by a cursed ring", true);
@@ -1693,6 +1700,7 @@ void killCreature(creature *decedent, boolean administrativeDeath) {
         }
     }
 
+    legendDied(decedent, administrativeDeath);
     if (!administrativeDeath) letheDied(decedent);
     else if (decedent == lethe.grudge) lethe.grudge = NULL;
 

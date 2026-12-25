@@ -76,6 +76,7 @@ const Run = {
     Lives.list.unshift(life);
     Lives.fresh = life;
     Store.write([], [], { ended: this.id, lives: Lives.list.slice(0, 200) });
+    Book.ended(life);
   }
 };
 let unplayed = null;      // a run that is not over but could not be opened
@@ -89,6 +90,34 @@ const Lives = {
     return new TextDecoder().decode(f[1].data).split('\n').map(l => l.split('\t')).filter(l => l.length > 2 && +l[0] > 0)
       .map(([gold, date, how]) => { const d = / on depth (\d+)/.exec(how); return { how: how.replace(/ on depth.*$/, ''), depth: d ? +d[1] : 0, gold: +gold, time: +date * 1000, gear: [] }; }).sort((a, b) => b.time - a.time);
   }
+};
+
+// What has been found of the eighteen, in all runs, and who had each of them last.
+const Book = {
+  seen: {}, COUNT: 18,
+  mask() { return Object.keys(this.seen).reduce((m, k) => m | 1 << k, 0); },
+  about(n) {
+    const [name, slot, kind, runic, what, told, plain] = M.UTF8ToString(M._wasmLegend(n)).split('\n');
+    return { legend: n, name, slot, kind: +kind, runic: +runic, plus: 0, what, told, plain };
+  },
+  // What happened to whoever had it before, in the voice of the thing.
+  before(n) {
+    const it = this.seen[n];
+    if (!it || !it.last) return '';
+    const { how, depth, won } = it.last, end = (how[0].toLowerCase() + how.slice(1)).replace(/\byou\b/, 'they');
+    if (won) return 'The last to carry it brought it up into the light. And yet here it is.';
+    return `The last to carry it ${/^(killed|drained)/i.test(how) ? 'was ' + end : /^gave up/i.test(how) ? 'gave up' : end}${depth && !/depth/.test(how) ? ` on depth ${depth}` : ''}.`;
+  },
+  found(n) {
+    const it = this.seen[n] = this.seen[n] || { times: 0 };
+    it.times++; it.depth = game.depth;
+    this.save();
+  },
+  ended(life) {
+    for (const n of life.legends || []) { const it = this.seen[n] = this.seen[n] || { times: 1 }; it.last = { how: life.how, depth: life.depth, won: !!life.won, time: Date.now() }; }
+    this.save();
+  },
+  save() { Store.write([], [], { legends: this.seen }); if (M) M._wasmLegendsFound(this.mask()); }
 };
 
 /* ---------- What the C side calls ---------- */
@@ -108,7 +137,13 @@ const Host = window.Host = {
   },
   // Something worth reading, that the game does not wait for.
   story(what) {
-    Sound.play('story');
+    Sound.play(what.legend ? 'legend' : 'story');
+    if (what.legend) {
+      const [told, plainly] = what.text.split('\n'), before = Book.before(what.legend);
+      Book.found(what.legend);
+      setTimeout(() => { if (game.inGame && !Page.shown) Page.open({ ...what, facts: [{ cls: 'legendary', text: plainly }], story: [told, before].filter(Boolean).map(t => [{ text: t, color: '' }]), told: true }); }, 380);
+      return;
+    }
     const text = what.text.split(/\n+/).filter(Boolean).map(t => [{ text: t, color: '' }]);
     setTimeout(() => { if (game.inGame && !Page.shown) Page.open({ ...what, facts: [], story: text, told: true }); }, 380);
   },
@@ -188,6 +223,7 @@ async function boot() {
   const stored = await Store.open();
   const [files, meta] = await Promise.all([Store.all('files'), Store.all('meta').then(Object.fromEntries)]);
   Lives.list = meta.lives || Lives.old(files);
+  Book.seen = meta.legends || {};
 
   // Runs saved before v0.7 were kept as an ordinary file.
   if (meta.running) {
@@ -215,6 +251,7 @@ async function boot() {
     print: console.log, printErr: console.warn,
     onAbort: reason => fail(new Error(reason || 'unexpected error.'))
   });
+  M._wasmLegendsFound(Book.mask());
   M.FS.mkdir(DIR); M.FS.chdir(DIR);
   for (const [name, f] of files) {
     M.FS.writeFile(DIR + '/' + name, f.data);

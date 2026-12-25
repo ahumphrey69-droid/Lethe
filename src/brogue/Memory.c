@@ -239,6 +239,7 @@ creature *letheAllyTarget(creature *ally, creature *closest, short *distance) {
 
 short letheAllyLeash(creature *ally, creature *closest, short leash) {
     if (!closest) return leash;
+    if (ally == lg.serpent) return 25;
     if (ally->trait == TRAIT_VENGEFUL && closest->wounds > 0) return max(leash, 20);
     if (ally->trait == TRAIT_GLORY) {
         if (distanceBetween(ally->loc, player.loc) >= leash) letheTraitShown(ally);
@@ -315,6 +316,7 @@ static const char *article(const char *name) { return isupper(name[0]) ? "" : is
 
 void letheKilled(creature *killer, creature *decedent) {        // by a blow
     if (decedent->info.flags & MONST_INANIMATE) return;
+    if (killer == &player) legendKilled(decedent);
     if (killer == &player && rogue.weapon && !rogue.weapon->quiverNumber) {
         rogue.weapon->deeds++;
         snprintf(rogue.weapon->lastDeed, sizeof(rogue.weapon->lastDeed), "%s%s", article(decedent->info.monsterName), decedent->info.monsterName);
@@ -371,6 +373,7 @@ void letheDied(creature *decedent) {
 #define HAS_A_PAST (WEAPON | ARMOR | RING | STAFF | CHARM | WAND)
 
 void letheGot(item *theItem) {
+    if (theItem->legend && !theItem->foundDepth) legendGot(theItem);
     if (!theItem->foundDepth) theItem->foundDepth = rogue.playerTurnNumber || rogue.absoluteTurnNumber ? rogue.depthLevel : -1;
     if (theItem->category & AMULET) remember(10, "took the Amulet of Yendor");
 }
@@ -428,6 +431,7 @@ static boolean couldHoldOne(const creature *monst) {
 void letheLeaving(void) {
     char name[COLS * 3], what[COLS * 3];
     if (rogue.depthLevel >= gameConst->amuletLevel - 1 && !lethe.grudge) return;
+    if (WEARS(L_COAT) && !lethe.grudge) return;                  // Nobody is remembered
     creature *who = NULL;
     short most = 0;
     const boolean pending = lethe.grudge && !lethe.grudgeAway;

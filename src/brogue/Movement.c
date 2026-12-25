@@ -1270,6 +1270,15 @@ boolean playerMoves(short direction) {
                 cancelKeystroke();
                 return false;
             }
+            if (HOLDS(L_GRAVE) && !rogue.automationActive && !committed && !player.status[STATUS_CONFUSED] && !letheCanBump((pos){ newX, newY })
+                && newX > 0 && newY > 0 && newX < DCOLS - 1 && newY < DROWS - 1 && !diagonalBlocked(x, y, newX, newY, false) && tunnelize(newX, newY)) {
+                messageWithColor("Gravemaker comes down, and there is no wall.", &itemMessageColor, 0);
+                uiEvent("smash", player.loc, (pos){ newX, newY }, 0, NULL);
+                updateVision(true);
+                player.ticksUntilTurn += player.attackSpeed;
+                playerTurnEnded();
+                return true;
+            }
             if (!rogue.automationActive && !committed && !player.status[STATUS_CONFUSED] && knockOnWall((pos){ newX, newY })) {
                 return false;
             }

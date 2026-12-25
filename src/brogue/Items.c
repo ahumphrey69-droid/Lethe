@@ -1085,7 +1085,7 @@ char nextAvailableInventoryCharacter(void) {
 void checkForDisenchantment(item *theItem) {
     char buf[COLS], buf2[COLS];
 
-    if ((theItem->flags & ITEM_RUNIC)
+    if ((theItem->flags & ITEM_RUNIC) && !theItem->legend
         && (((theItem->category & WEAPON) && theItem->enchant2 < NUMBER_GOOD_WEAPON_ENCHANT_KINDS) || ((theItem->category & ARMOR) && theItem->enchant2 < NUMBER_GOOD_ARMOR_ENCHANT_KINDS))
         && theItem->enchant1 <= 0) {
 
@@ -1480,6 +1480,11 @@ void itemName(const item *theItem, char *root, boolean includeDetails, boolean i
     grayEscapeSequence[5], purpleEscapeSequence[5], yellowEscapeSequence[5], baseEscapeSequence[5];
     color tempColor;
 
+    if (theItem->legend) {
+        legendName(root, theItem, includeDetails, includeArticle);
+        if (includeDetails && theItem->inscription[0]) sprintf(root + strlen(root), " \"%s\"", theItem->inscription);
+        return;
+    }
     strcpy(pluralization, (theItem->quantity > 1 ? "s" : ""));
 
     grayEscapeSequence[0] = '\0';
@@ -1974,7 +1979,10 @@ void itemDetails(char *buf, const item *theItem) {
     itemName(theItem, theName, false, false, NULL);
 
     // introductory text
-    if (tableForItemCategory(theItem->category)
+    if (theItem->legend) {
+        legendText(buf + strlen(buf), theItem);
+        strcpy(theName, tableForItemCategory(theItem->category)[theItem->kind].name);
+    } else if (tableForItemCategory(theItem->category)
         && (tableForItemCategory(theItem->category)[theItem->kind].identified || rogue.playbackOmniscience)) {
 
         strcat(buf, tableForItemCategory(theItem->category)[theItem->kind].description);
@@ -3270,6 +3278,9 @@ void updateEncumbrance(void) {
         attackSpeed *= 2;
     }
 
+    if (WEARS(L_TOMB)) moveSpeed *= 2;
+    if (WEARS(L_SCALES)) player.info.flags |= MONST_IMMUNE_TO_WATER; else player.info.flags &= ~MONST_IMMUNE_TO_WATER;
+
     player.movementSpeed = moveSpeed;
     player.attackSpeed = attackSpeed;
 
@@ -3302,7 +3313,7 @@ void strengthCheck(const item *theItem, boolean noisy) {
             strengthDeficiency = theItem->strengthRequired - max(0, rogue.strength - player.weaknessAmount);
             strcpy(buf1, "");
             itemName(theItem, buf1, false, false, NULL);
-            sprintf(buf2, "You can barely lift the %s; %i more strength would be ideal.", buf1, strengthDeficiency);
+            sprintf(buf2, "You can barely lift %s%s; %i more strength would be ideal.", theItem->legend && !legends[theItem->legend].the ? "" : "the ", buf1, strengthDeficiency);
             message(buf2, 0);
         }
 
@@ -3720,7 +3731,7 @@ static boolean impermissibleKinkBetween(short x1, short y1, short x2, short y2) 
     return true;
 }
 
-static boolean tunnelize(short x, short y) {
+boolean tunnelize(short x, short y) {
     enum dungeonLayers layer;
     boolean didSomething = false;
     creature *monst;
@@ -4037,7 +4048,8 @@ void haste(creature *monst, short turns) {
 void heal(creature *monst, short percent, boolean panacea) {
     char buf[COLS], monstName[COLS];
     boolean wasAtFullHealth = (monst->currentHP >= monst->info.maxHP);
-    monst->currentHP = min(monst->info.maxHP, monst->currentHP + percent * monst->info.maxHP / 100);
+    const short better = percent * monst->info.maxHP / 100;
+    monst->currentHP = min(monst->info.maxHP, monst->currentHP + (monst == &player ? legendHealed(better) : better));
     if (panacea) {
         if (monst->status[STATUS_HALLUCINATING] > 1) {
             monst->status[STATUS_HALLUCINATING] = 1;
@@ -4175,6 +4187,7 @@ static void negationBlast(const char *emitterName, const short distance) {
             switch (theItem->category) {
                 case WEAPON:
                 case ARMOR:
+                    if (theItem->legend) break;             // older than magic
                     theItem->enchant1 = theItem->enchant2 = theItem->charges = 0;
                     theItem->flags &= ~(ITEM_RUNIC | ITEM_RUNIC_HINTED | ITEM_RUNIC_IDENTIFIED | ITEM_PROTECTED);
                     identify(theItem);
@@ -7945,6 +7958,7 @@ void recalculateEquipmentBonuses(void) {
         if (player.info.damage.upperBound < 1) {
             player.info.damage.upperBound = 1;
         }
+        if (theItem->legend == L_SERPENT) player.info.damage = (randomRange) { 1, 2, 1 };   // it is not in your hands
     }
 
     if (rogue.armor) {
@@ -7979,6 +7993,7 @@ boolean equipItem(item *theItem, boolean force, item *unequipHint) {
         previouslyEquippedItem = unequipHint;
     }
 
+    if (!force && !legendMayTakeUp(theItem)) return false;
     if (previouslyEquippedItem && !unequipItem(previouslyEquippedItem, force)) {
         return false; // already using a cursed item
     }
@@ -8067,6 +8082,7 @@ boolean unequipItem(item *theItem, boolean force) {
         messageWithColor(buf, &itemMessageColor, 0);
         return false;
     }
+    if (!force && theItem->legend && !legendMayLetGo(theItem)) return false;
     theItem->flags &= ~ITEM_EQUIPPED;
     if (theItem->category & WEAPON) {
         player.info.damage.lowerBound = 1;

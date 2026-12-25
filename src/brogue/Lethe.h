@@ -83,6 +83,59 @@ short letheAllyLeash(struct creature *ally, struct creature *closest, short leas
 short letheAllyFlees(struct creature *ally, struct creature *closest);     // 1 yes, 0 no, -1 as usual
 void letheAllyLooks(struct creature *ally);
 
+/* ---------- Legends.c ---------- */
+enum legendKinds {
+    L_NONE = 0,
+    L_COAT, L_SCALES, L_MAIL, L_HARNESS, L_BRIAR, L_TOMB,
+    L_CHIRON, L_OATH, L_GRIEF, L_LEASH, L_VOW, L_PENDULUM, L_BELL, L_GRAVE, L_SERPENT, L_MEMORY, L_HARVEST, L_HEADSMAN,
+    L_COUNT
+};
+typedef struct legendEntry { const char *name; boolean the; unsigned short category; short kind, rune; const char *told, *plain; } legendEntry;
+extern const legendEntry legends[L_COUNT];
+
+#define WEARS(which) (rogue.armor && rogue.armor->legend == (which))
+#define HOLDS(which) (rogue.weapon && rogue.weapon->legend == (which))
+#define MARK_WOUND 1                // poisoned by Chiron's Wound
+#define MARK_SERVANT 2              // held by the Leash
+#define DEBT_TURNS 20
+
+typedef struct legendState {
+    unsigned long found;            // in earlier runs, as the book had it when this one began
+    boolean planned;
+    short plan[50];                 // which one is on each level
+    short due[DEBT_TURNS], now, debt;
+    struct creature *sworn;
+    short steps;                    // of the Pendulum
+    pos last;
+    boolean struck;                 // you hit something this turn
+    short unfed;                    // turns since the Headsman last killed
+    short servants;
+    boolean wounded;                // something Chiron's Wound has poisoned is still alive
+    struct creature *serpent;       // out of its spear
+    short serpentHP;
+    unsigned long serpentSince, asleepUntil;
+    short kills[NUMBER_MONSTER_KINDS];
+} legendState;
+extern legendState lg;
+extern unsigned long legendsFound;
+
+struct item *legendItem(short which);
+void legendsArrive(void);
+void legendsLeave(void);
+boolean legendsTurn(void);                                  // true if it killed you
+void legendName(char *root, const struct item *theItem, boolean details, boolean article);
+void legendText(char *buf, const struct item *theItem);
+void legendGot(struct item *theItem);
+short legendStrike(struct creature *defender, short damage, boolean lunge);
+void legendStruck(struct creature *defender, short damage, boolean unaware);
+void legendKilled(const struct creature *decedent);
+void legendDied(struct creature *decedent, boolean administrative);
+short legendWound(struct creature *attacker, short damage, const color *flashColor, boolean unstoppable);
+short legendRest(void);
+short legendHealed(short amount);
+boolean legendMayLetGo(const struct item *theItem);
+boolean legendMayTakeUp(const struct item *theItem);
+
 extern letheState lethe;
 extern const color tellingColor;
 
@@ -109,9 +162,11 @@ extern char uiChoices[3][40];
 #ifdef BROGUE_WASM
 void uiStory(const char *title, const char *text, pos where);
 void uiStoryOf(const char *title, const char *text, const struct creature *who);
+void uiLegend(const char *title, const char *text, const struct item *theItem);
 #else
 #define uiStory(title, text, where) ((void) 0)
 #define uiStoryOf(title, text, who) ((void) 0)
+#define uiLegend(title, text, theItem) ((void) 0)
 #endif
 
 #endif

@@ -11,7 +11,7 @@ for l in list(D):
 def nrm(N,L,e):
     g=N.new('ShaderNodeNewGeometry'); t=N.new('ShaderNodeVectorTransform'); t.vector_type='NORMAL'; t.convert_from='WORLD'; t.convert_to='CAMERA'; L.new(g.outputs['Normal'],t.inputs[0]); a=N.new('ShaderNodeVectorMath'); a.operation='MULTIPLY_ADD'; a.inputs[1].default_value=(.5,.5,-.5); a.inputs[2].default_value=(.5,.5,.5); L.new(t.outputs[0],a.inputs[0]); L.new(a.outputs[0],e.inputs[0])
 flat=lambda c:(lambda N,L,e: setattr(e.inputs[0],'default_value',(*c,1)))
-isarm=lambda o: k!='-1' and (o.name.split('.')[0] in('jerkin','plate','hipplate','scales') or o.name.startswith(('spaul','wrap','cop','rimw')) or (o.name.split('.')[0] in('tunic','sleeves','wskirt') and any(m and m.name.startswith('mail') for m in o.data.materials)) or (k in'5' and o.name.startswith('boot')) or (k=='0' and o.name.split('.')[0] in('rim','lace')))
+isarm=lambda o: k!='-1' and (o.name.split('.')[0] in('jerkin','plate','hipplate','scales') or o.name.startswith(('spaul','wrap','cop','rimw')) or (o.name.split('.')[0] in('tunic','sleeves','wskirt') and any(m and m.name.startswith('mail') for m in o.data.materials)) or (k in('5','11') and o.name.startswith('boot')) or (k in('0','6') and o.name.split('.')[0] in('rim','lace')))
 mn=em(nrm); ma,mb=em(flat((1,0,0))),em(flat((0,0,0)))
 for o in D:
     if o.type in('MESH','CURVE') and not o.hide_render:

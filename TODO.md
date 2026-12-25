@@ -105,12 +105,31 @@ The map keeps its current look. The detail goes into the sidebar.
 - [x] Scroll of bounty: one to three things to eat, counted in the rationing.
 - [ ] After playing: the list of foods is Claude's, for Arthur to change. Whether picking feels right at 25%.
 
-## Still open
+## Round 12, v0.16 (done, new runs only)
+- [x] The eighteen uniques, one for each type of weapon and armor, with their legends, powers and prices. All of it is in `src/brogue/Legends.c`.
+- [x] Orange on the floor, a full page when first picked up, everything about them known at once. The most dangerous creature on the level carries it.
+- [x] They remember earlier runs: how the last one to carry them ended.
+- [x] The book of legends, in the title screen and the menu, with blanks for those never found.
+- [x] Each has its own look on the figure and its own picture.
+- [x] Their auras are those of their runes; the Serpent and the Long Memory have no rune and gleam white.
+- [ ] After playing: put them back to their real rarity. `EVERY` in `src/brogue/Legends.c` is 2 now (one for every two levels, unseen ones first); 0 is the real thing, about 0.7 in a full run and never more than 2. Empty the book then.
+- [ ] After playing: the numbers. Which of them are too strong, which prices do not hurt.
 
-## Soon: the uniques
-Arthur, 25 December: before the endgame and separate from it. The details are in [IDEAS.md](IDEAS.md).
-- [ ] The uniques: one for each type of armor and weapon, all eighteen approved, announced as legends, remembered between runs, with a book in the menu. New runs only.
-- [ ] While they are being tested they turn up far more often than they should. One number sets it; it goes back to about 0.7 for a full run, never more than 2, once each has been tried at least a little.
+What Claude decided where nothing was settled:
+- They are +3 when found, +4 from level 8 and so on, need at most 15 strength, and cannot be corroded or negated.
+- Nobody's Coat: companions stay where they are and stay friends, and leave with you again once it is off.
+- Chiron's Wound: 5 turns of poison a stab, 5 times the strength from hiding.
+- The Leash: takes hold below a quarter of its health. Not on lifeless or rooted things.
+- Duelist's Vow: the creatures that only lose half are those with 120 health or more.
+- Pendulum: a quarter more for each step, up to three times at eight steps. Stopping costs 1% of your health for each of those steps. Hitting something uses them up instead.
+- The Bell: the stunned lose about a turn and a half. Within two steps.
+- The Serpent: 54 health and 6 to 14 damage at +3. Dead, it sleeps for 150 turns. Two steps count as near enough for the stairs.
+- Long Memory: normal damage from the first kill of a kind, then 20% more for each, up to three times.
+- The Harvest: a fifteenth of your health for each enemy hit.
+- The Headsman: hungry after 250 turns without a kill, takes 1 health every 5 turns from 350 on.
+- Debtor's Harness: only blows are put on credit, not poison or fire. Taking it off settles nothing.
+
+## Still open
 
 ## Last: the endgame
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.

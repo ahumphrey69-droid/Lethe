@@ -8,11 +8,11 @@ By **Arthur Humphrey**, creator of *Virtual Villagers* and *Virtual Families*, w
 
 Lethe is named for the river of forgetting. It is built on [Brogue: Community Edition](https://github.com/tmewett/BrogueCE) 1.16 and still in the making; [TODO.md](TODO.md) and [IDEAS.md](IDEAS.md) show where it is going, spoilers included.
 
-**This is a modified version of Brogue CE, changed from December 2026 onward.** It began as a straight copy and is moving away from it. Different so far: searching and hiding, sneak attacks at range, hidden rooms with stories and choices, chests, enemies that remember you, companions with a character of their own, items that carry their past, and a last page that tells the run. The display, the sound and the saving are new too.
+**This is a modified version of Brogue CE, changed from December 2026 onward.** It began as a straight copy and is moving away from it. Different so far: searching and hiding, sneak attacks at range, hidden rooms with stories and choices, chests, enemies that remember you, companions with a character of their own, items that carry their past, eighteen legends that remember who had them before, and a last page that tells the run. The display, the sound and the saving are new too.
 
 Where the new parts are:
 
-- `src/brogue/Lethe.c`, `src/brogue/Memory.c`: the new rules
+- `src/brogue/Lethe.c`, `src/brogue/Memory.c`, `src/brogue/Legends.c`: the new rules
 - `src/platform/wasm-platform.c`, `src/platform/wasm-tiles.c`: screen, input and autosave for the browser
 - `web/`: the page, the painted figure, its offline support and the build script
 - `art/paperdoll/`: the scripts the figure was made with, in Blender with MPFB and MakeHuman's CC0 body

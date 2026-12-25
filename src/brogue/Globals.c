@@ -1164,6 +1164,8 @@ creatureType monsterCatalog[NUMBER_MONSTER_KINDS] = {
         (MONST_IMMUNE_TO_WEBS | MONST_ALWAYS_USE_ABILITY | MONST_MAINTAINS_DISTANCE | MONST_NO_POLYMORPH | MONST_MALE | MONST_FEMALE), (0)},
     {0, "mimic",        G_CHEST,  &tanColor,      30,     10,     100,    {3, 8, 2},      0,  100,    100,    DF_RED_BLOOD,   0,    true,       0,      0,              {0},
         (MONST_NO_POLYMORPH | MONST_NEVER_SLEEPS), (0)},
+    {0, "serpent of Cadmus", G_EEL, &goblinConjurerColor, 54,  35,     125,    {6, 14, 2},     8,  100,    100,    DF_RED_BLOOD,   0,    false,      0,      0,              {0},
+        (MONST_NO_POLYMORPH | MONST_NEVER_SLEEPS | MONST_IMMUNE_TO_WATER), (0)},
 };
 
 const monsterWords monsterText[NUMBER_MONSTER_KINDS] = {
@@ -1391,6 +1393,9 @@ const monsterWords monsterText[NUMBER_MONSTER_KINDS] = {
     {"What looked like a chest is mostly mouth. The mimic waits for years at a time, with something bright on its tongue, for anyone who likes to open things.",
         "chewing on", "Chewing",
         {"nips", "bites", "slams shut on", "chews", {0}}},
+    {"It has the color of bronze and the patience of a spear on a wall. Now and then it looks back, to see whether you are still a person.",
+        "swallowing", "Swallowing",
+        {"strikes at", "bites", "coils around", "crushes", {0}}},
 };
 
 const mutation mutationCatalog[NUMBER_MUTATORS] = {

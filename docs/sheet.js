@@ -43,6 +43,7 @@ const Sheet = {
   back() {
     if (this.open === 'grave') return this.leave();
     if (this.open === 'ask') { this.hide(); Input.key(ESC, UI.DIALOG); return; }
+    if (this.open === 'legend') return this.book();
     if (this.open === 'item' && this.from) return this.pack(this.from === true ? null : this.from);
     this.hide();
   },
@@ -62,7 +63,7 @@ const Sheet = {
       this.asked = key;
       if (ask) this.ask(ask); else if (this.open === 'ask') this.hide();
     }
-    if (this.open && this.open !== 'ask' && this.open !== 'lives' && this.open !== 'confirm' && this.open !== 'passed' && (View.page || game.context === UI.ACK || game.context === UI.TARGET)) this.hide();
+    if (this.open && this.open !== 'ask' && !['lives', 'book', 'legend'].includes(this.open) && this.open !== 'confirm' && this.open !== 'passed' && (View.page || game.context === UI.ACK || game.context === UI.TARGET)) this.hide();
   },
 
   ask(q) {
@@ -128,7 +129,8 @@ const Sheet = {
     const art = el('div', 'arch art');
     const picture = i.slot && Avatar.piece(i);
     if (picture) art.innerHTML = picture; else art.append(Sprite.draw(i.glyph, i.color, 96));
-    const body = el('div', 'detail', art, el('div', 'text', ...text.map(p => paint('p', p))));
+    const before = i.legend ? Book.before(i.legend) : '';
+    const body = el('div', 'detail', art, el('div', 'text', ...text.map(p => paint('p', p)), before ? el('p', 'dim', before) : null));
     const foot = el('footer', '');
     const ways = [...(i.use ? [i.worn ? 'remove' : i.use] : []), 'throw', 'drop', ...(i.call ? ['call'] : [])];
     ways.forEach((w, n) => { const b = el('button', n ? '' : 'gold', w === 'remove' && i.slot === 'weapon' ? 'Put away' : WAYS[w][0]); b.onclick = () => this.act(w, letter); foot.append(b); });
@@ -165,6 +167,27 @@ const Sheet = {
   },
   leave() { this.hide(); this.leaving = performance.now(); document.body.classList.add('leaving'); this.update(); },
 
+  // The eighteen, with blanks for those nobody has found.
+  book() {
+    const box = el('div', 'items book'), all = Array.from({ length: Book.COUNT }, (_, i) => Book.about(i + 1)), have = all.filter(b => Book.seen[b.legend]).length;
+    for (const [title, slot] of [['Armor', 'armor'], ['Weapons', 'weapon']]) {
+      box.append(el('h3', '', title));
+      for (const it of all.filter(b => b.slot === slot)) {
+        const known = Book.seen[it.legend], t = el('span', 'tile');
+        if (known) t.innerHTML = Avatar.piece(it); else t.textContent = '?';
+        const b = el(known ? 'button' : 'div', 'item' + (known ? '' : ' blank'), t, el('span', '', known ? it.name : 'Never found', el('small', '', it.what)));
+        if (known) b.onclick = () => this.legend(it);
+        box.append(b);
+      }
+    }
+    this.show('book', 'The book of legends', box, el('footer', 'note', el('span', 'dim', `${have} of ${Book.COUNT} found`)), 'tall');
+  },
+  legend(it) {
+    const art = el('div', 'arch art'), known = Book.seen[it.legend], before = Book.before(it.legend);
+    art.innerHTML = Avatar.piece(it);
+    this.show('legend', it.name, el('div', 'detail', art, el('div', 'text', el('p', '', it.told), el('p', 'legendary', it.plain), before ? el('p', 'dim', before) : null, el('p', 'dim', `You have found it ${known.times === 1 ? 'once' : known.times + ' times'}${known.depth ? `, last on depth ${known.depth}` : ''}.`))), null, 'tall');
+  },
+
   lives() {
     const box = el('div', 'lives');
     if (!Lives.list.length) box.append(el('p', 'dim', 'No one has died here yet.'));
@@ -185,6 +208,7 @@ const Sheet = {
     add('Rest until better', 'Until you are healed or something comes', key('Z'));
     add('Throw again', 'The same thing at the same enemy', key('T'));
     add('Discoveries', 'Every kind of item, and what you know of it', key('D'));
+    add('Book of legends', 'The famous things, and which of them you have held', () => this.book());
     add('Past messages', 'Everything that has happened', key('M'));
     add('Feats', 'What this run could be remembered for', key('F'));
     add('Stealth range', 'Show how close is too close', key(']'));

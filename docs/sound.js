@@ -125,6 +125,8 @@ const Sound = {
     smash() { this.noise(700, 160, 0.3, 0.8, { q: 0.7 }); this.tone(120, 48, 0.28, 0.5); for (let i = 0; i < 5; i++) this.noise(1500 + i * 400, 700, 0.05, 0.3, { at: 0.06 + i * 0.05, wet: 1.2 }); },
     pick(n) { this.noise(3600 + (n % 3) * 500, 2600, 0.025, 0.28, { q: 4 }); this.tone(1700 + (n % 4) * 140, 1600, 0.03, 0.05, { type: 'triangle', at: 0.05 }); },
     toll() { this.tone(98, 96, 2.4, 0.3, { wet: 1.5 }); this.tone(233, 230, 1.8, 0.1, { type: 'triangle', at: 0.02, wet: 1.5 }); },
+    bell() { for (const [f, l, g] of [[131, 5, .34], [262, 3.8, .22], [311, 3, .16], [393, 2.6, .13], [524, 2.2, .12], [786, 1.2, .07], [1310, .5, .05]]) this.tone(f, f * .995, l, g, { wet: 1.6 }); this.noise(2400, 700, 0.06, 0.6, { q: 1 }); },
+    legend() { [147, 220, 294, 370, 440].forEach((f, i) => this.tone(f, f, 2.6, 0.075, { type: 'triangle', at: i * 0.22, attack: 0.08, wet: 1.6 })); this.tone(73, 73, 3.4, 0.2, { attack: 0.3, wet: 1.2 }); },
     story() { [220, 262, 330].forEach((f, i) => this.tone(f, f, 1.6, 0.06, { type: 'triangle', at: i * 0.16, attack: 0.12, wet: 1.6 })); },
     grow() { [294, 370, 440, 587].forEach((f, i) => this.tone(f, f, 0.5, 0.08, { type: 'triangle', at: i * 0.09, wet: 1.2 })); },
     grudge() { this.tone(98, 92, 1.2, 0.2, { type: 'sawtooth', attack: 0.05, wet: 1.2 }); this.tone(139, 130, 1.2, 0.14, { type: 'sawtooth', attack: 0.05, at: 0.18, wet: 1.2 }); },

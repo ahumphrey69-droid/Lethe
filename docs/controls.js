@@ -169,6 +169,7 @@ const actions = {
   begin: () => { if (unplayed) Sheet.confirm('Start again?', 'You have a run that could not be opened. It will be set aside, not deleted.', () => Input.key(110)); else Input.key(110); },
   resume: () => { sessionStorage.setItem('lethe-continue', '1'); location.reload(); },
   lives: () => Sheet.lives(),
+  book: () => Sheet.book(),
   tune: () => Music.toggle(),
   seed: () => Input.key(115),
   history: () => Side.look ? Page.open() : Input.tap([MAP.x + 1, 0]),      // the game's own list of past messages

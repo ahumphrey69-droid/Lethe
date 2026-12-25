@@ -1095,6 +1095,7 @@ enum monsterTypes {
     MK_PHOENIX_EGG,
     MK_ANCIENT_SPIRIT,
     MK_MIMIC,
+    MK_SERPENT,
 
     NUMBER_MONSTER_KINDS
 };
@@ -1502,6 +1503,7 @@ typedef struct item {
     unsigned char enchantedOn[16];      // the depths where you read a scroll over it, in order
     char lastDeed[40];
     char past[120];                     // the one thing worth telling about it
+    short legend;                       // one of the eighteen in Legends.c, or 0
 } item;
 
 typedef struct itemTable {
@@ -2387,6 +2389,7 @@ typedef struct creature {
     short trait;                        // for companions: one of letheTraits
     boolean traitSeen;
     short pastLine;
+    short mark;                         // left on it by a legend
     short deeds, growth;
     long joinedTurn;
     short wounds, hurt;                 // damage done to you, and by you
@@ -3173,6 +3176,7 @@ extern "C" {
     void applyInstantTileEffectsToCreature(creature *monst);
     void vomit(const creature *monst);
     void becomeAllyWith(creature *monst);
+    boolean tunnelize(short x, short y);
     void freeCaptive(creature *monst);
     boolean freeCaptivesEmbeddedAt(short x, short y);
     boolean handleWhipAttacks(creature *attacker, enum directions dir, boolean *aborted);

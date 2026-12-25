@@ -449,6 +449,10 @@ void initializeRogue(uint64_t seed) {
     theItem = addItemToPack(theItem);
     equipItem(theItem, false, NULL);
     player.status[STATUS_DONNING] = 0;
+#ifdef LETHE_TEST
+    extern short lethe_force;
+    if (lethe_force > 70 && lethe_force < 90) { rogue.depthLevel = 1; theItem = addItemToPack(legendItem(lethe_force - 70)); equipItem(theItem, false, NULL); }
+#endif
 
     recalculateEquipmentBonuses();
 
@@ -609,6 +613,7 @@ void startLevel(short oldLevelNumber, short stairDirection) {
                                           || cellHasTerrainFlag((pos){ x, y }, T_PATHING_BLOCKER)
                                           || cellHasTerrainFlag((pos){ px, py }, T_AUTO_DESCENT)))
                     && !(monst->bookkeepingFlags & MB_CAPTIVE)
+                    && monst != lg.serpent && !(monst->creatureState == MONSTER_ALLY && WEARS(L_COAT))
                     && !(monst->info.flags & (MONST_WILL_NOT_USE_STAIRS | MONST_RESTRICTED_TO_LIQUID))
                     && !(cellHasTerrainFlag((pos){ x, y }, T_OBSTRUCTS_PASSABILITY))
                     && !monst->status[STATUS_ENTRANCED]
@@ -645,6 +650,7 @@ void startLevel(short oldLevelNumber, short stairDirection) {
     if (oldLevelNumber != rogue.depthLevel && levels[oldLevelNumber-1].visited) {
         const short to = rogue.depthLevel;
         rogue.depthLevel = oldLevelNumber;
+        legendsLeave();
         letheLeaving();
         rogue.depthLevel = to;
     }

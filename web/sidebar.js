@@ -133,8 +133,10 @@ const Side = {
   vitals(d) {
     const bar = (cls, part, text) => { const i = el('i'); i.style.width = clamp(part, 0, 1) * 100 + '%'; return el('div', 'bar ' + cls, i, el('span', '', text)); };
     const hp = game.maxHp ? game.hp / game.maxHp : 0;
+    // What the Debtor's Harness is still going to take: the dark end of what you have.
+    const owed = b => { if (d.you.debt) { const o = el('i', 'owed'), part = Math.min(1, d.you.debt / Math.max(1, game.hp)); o.style.left = hp * (1 - part) * 100 + '%'; o.style.width = hp * part * 100 + '%'; b.insertBefore(o, b.lastChild); } return b; };
     return el('section', 'vitals',
-      bar('hp' + (hp <= 0.34 ? ' low' : ''), hp, `Health ${Math.max(0, game.hp)} / ${game.maxHp}`),
+      owed(bar('hp' + (hp <= 0.34 ? ' low' : ''), hp, `Health ${Math.max(0, game.hp)} / ${game.maxHp}${d.you.debt ? `, owing ${d.you.debt}` : ''}`)),
       bar('food' + (d.you.hunger ? ' low' : ''), game.food / game.maxFood, d.you.hunger || 'Food ' + Math.round(100 * game.food / game.maxFood) + '%'));
   },
 
@@ -260,11 +262,15 @@ const Words = {
 
 const Page = {
   shown: false,
+  picture(what, size) {
+    if (!what.legend) return Sprite.draw(what.glyph, what.color, size);
+    const box = el('span', 'legendArt'); box.innerHTML = Avatar.piece(what); return box;
+  },
 
   // `what` is { name, glyph, color, facts: [{ cls, text }], story: [paragraphs] }. Anything worth reading can use it.
   open(what = Side.look) {
     if (!what || this.shown) return;
-    const c = what.creature, head = el('header', '', el('div', 'arch small', Sprite.draw(what.glyph, what.color, 92)), el('div', '', el('h1', '', what.name)));
+    const c = what.creature, head = el('header', '', el('div', 'arch small' + (what.legend ? ' art' : ''), Page.picture(what, 92)), el('div', '', el('h1', '', what.name)));
     if (c) head.lastChild.append(el('p', 'dim', [c.mood, c.trait, c.mutation, ...c.states.map(s => s.name.toLowerCase()), c.maxHp ? `health ${c.hp} of ${c.maxHp}` : ''].filter(Boolean).join(', ')));
     const body = el('article', '', head, ...what.story.slice(0, 1).map(p => paint('p', p)));
     if (what.facts.length) body.append(el('div', 'facts', ...what.facts.map(f => { const p = f.full ? paint('p', f.full) : el('p', '', f.text); p.className = f.cls; return p; })));

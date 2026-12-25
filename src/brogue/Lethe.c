@@ -30,6 +30,7 @@ static uint64_t hash(short depth, short salt) {     // the same answer every tim
 #define PICK(list, salt) (list[hash(rogue.depthLevel, salt) % (sizeof(list) / sizeof(*(list)))])
 
 void letheNewGame(void) {
+    memset(&lg, 0, sizeof(lg));
     extern short letheHold;
     letheHold = 0; memset(&lethe, 0, sizeof(lethe)); }
 
@@ -236,7 +237,7 @@ void letheAddRooms(void) {
     // One of ours on a bit more than a third of the levels: a story twice as often as a treasure, and now and then a voice.
     boolean any = rand_percent(rogue.depthLevel == 1 ? 25 : 42);
 #ifdef LETHE_TEST
-    if (lethe_force && (lethe_force < 20 || lethe_force == 50 || lethe_force >= 100)) any = true;
+    if (lethe_force && (lethe_force < 20 || lethe_force == 50 || lethe_force >= 100 || lethe_force > 70)) any = true;
 #endif
     if (!any) return;
     const short first = gameConst->numberBlueprints - (LR_COUNT - 1);
@@ -522,6 +523,7 @@ void letheLevelReady(void) {
     fillCells();
     dryUnderRope();
     letheArrived();
+    legendsArrive();
 #ifdef LETHE_TEST
     if (lethe_force == 60) {            // a level that is all known, with a prisoner by the stairs
         for (short i = 0; i < DCOLS; i++) for (short j = 0; j < DROWS; j++) if (!cellHasTerrainFlag((pos){ i, j }, T_OBSTRUCTS_PASSABILITY) || cellHasTMFlag((pos){ i, j }, TM_CONNECTS_LEVEL)) pmap[i][j].flags |= MAGIC_MAPPED;
@@ -1020,7 +1022,7 @@ boolean letheDescribe(char *buf, pos loc) {
 void letheTurn(void) {
 #ifdef LETHE_TEST
     { extern boolean lethe_trace; if (lethe_trace) { long sum = 0; for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *m = nextCreature(&it); sum = sum * 31 + m->loc.x * 100 + m->loc.y + m->currentHP * 7; } printf("T %lu d%i %i,%i hp%i gold%li mon%li picked%i\n", rogue.absoluteTurnNumber, rogue.depthLevel, player.loc.x, player.loc.y, player.currentHP, rogue.gold, sum, HERE->picked); } }
-    if (lethe_force == 50 || lethe_force == 60) { player.info.maxHP = max(player.info.maxHP, 300); player.currentHP = player.info.maxHP; player.status[STATUS_NUTRITION] = STOMACH_SIZE; }      // a tester who does not die
+    if (lethe_force == 50 || lethe_force == 60 || (lethe_force > 70 && lethe_force < 90)) { player.info.maxHP = max(player.info.maxHP, 300); player.currentHP = player.info.maxHP; player.status[STATUS_NUTRITION] = STOMACH_SIZE; }      // a tester who does not die
 #endif
     letheLevel *here = HERE;
     if (here->sanctuary && !cellHasTerrainFlag(player.loc, T_SACRED)) letheDesecrate();

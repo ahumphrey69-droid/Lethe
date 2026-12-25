@@ -7,7 +7,7 @@ small=lambda i,s=S: cv2.resize(i,s,interpolation=cv2.INTER_AREA)
 ex=lambda p: os.path.exists(F+p)
 Z=np.zeros((1040,720),np.float32)
 if ex('wall.png'): save(small(paint(grade(cv2.imread(F+'wall.png'),1.05,1.0,Z,.62))),'wall')
-for k in range(-1,6):
+for k in range(-1,12):
     if ex(f'm{k}.png'):
         m=cv2.imread(F+f'm{k}.png',-1); al=m[...,3].astype(np.float32)/255; arm=(m[...,2].astype(np.float32)/255); arm=(arm>.5).astype(np.float32)*al
         d=np.zeros((1040,720,3),np.float32); d[...,2]=al*255; d[...,1]=cv2.GaussianBlur(arm,(0,0),.8)*255; save(small(d.astype(np.uint8)),f'm{k}',90)
@@ -19,11 +19,11 @@ def bleed(i):
     c=i[...,:3].astype(np.float32); a=i[...,3].astype(np.float32)/255; w=(a>.6).astype(np.float32); c=c*w[...,None]
     for s in(1.5,3,6,12): b=cv2.GaussianBlur(c,(0,0),s); bw=cv2.GaussianBlur(w,(0,0),s); f=(w<.5)&(bw>.004); c[f]=(b/np.maximum(bw,1e-4)[...,None])[f]; w[f]=1
     return c.astype(np.uint8),a
-for k in range(14):
+for k in range(26):
     if ex(f'w{k}.png'):
         c,a=bleed(cv2.imread(F+f'w{k}.png',-1)); p=paint(grade(c,1.12,.8,np.ones_like(a))); save(small(np.dstack([p,(a*255).astype(np.uint8)])),f'w{k}',88)
     if ex(f'iw{k}.png'):
         c,a=bleed(cv2.imread(F+f'iw{k}.png',-1)); p=paint(np.clip(c.astype(np.float32)*1.05,0,255).astype(np.uint8)); im=Image.fromarray(np.dstack([p[...,::-1],(a*255).astype(np.uint8)]),'RGBA'); im=im.crop(im.getchannel('A').point(lambda v:255 if v>60 else 0).getbbox())
-        if k!=3: im=im.rotate(-38 if k in(8,9,13) else 142,expand=True,resample=Image.BICUBIC)
+        if k not in(3,17): im=im.rotate(-38 if k in(8,9,13,23) else 0 if k==22 else 142,expand=True,resample=Image.BICUBIC)
         im=im.crop(im.getchannel('A').point(lambda v:255 if v>60 else 0).getbbox()); im.thumbnail((300,300),Image.LANCZOS); im.save(O+f'iw{k}.webp',quality=86,method=6)
 print(sum(os.path.getsize(O+f) for f in os.listdir(O))//1024,'KB',len(os.listdir(O)))

@@ -24,6 +24,7 @@
 #include <math.h>
 #include <limits.h>
 #include "Rogue.h"
+#include "Lethe.h"
 #include "GlobalsBase.h"
 #include "Globals.h"
 
@@ -204,6 +205,7 @@ static void writeHeaderInfo(char *path) {
     for (i = 0; rogue.versionString[i] != '\0'; i++) {
         c[i] = rogue.versionString[i];
     }
+    for (i = 0; i < 3; i++) c[12 + i] = lg.found >> (8 * i) & 255;     // the version is never that long
     c[15] = rogue.mode;
     i = 16;
     numberToString(rogue.seed, 8, &c[i]);
@@ -517,6 +519,7 @@ void initRecording(void) {
     rogue.locationInAnnotationFile  = 0;
     rogue.patchVersion          = 0;
 
+    if (!rogue.playbackMode) lg.found = legendsFound;
     if (rogue.playbackMode) {
         saveFileLength              = 100000; // so recall functions don't freak out
         rogue.playbackDelayThisTurn = rogue.playbackDelayPerTurn;
@@ -526,6 +529,10 @@ void initRecording(void) {
 
         for (i=0; i<15; i++) {
             versionString[i] = recallChar();
+        }
+        for (i=0, lg.found=0; i<3; i++) {
+            lg.found |= (unsigned long) (unsigned char) versionString[12 + i] << (8 * i);
+            versionString[12 + i] = '\0';
         }
         rogue.mode = recallChar();
 

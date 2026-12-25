@@ -71,7 +71,7 @@ void updateFlavorText(void) {
 
 void updatePlayerUnderwaterness(void) {
     if (rogue.inWater) {
-        if (!cellHasTerrainFlag(player.loc, T_IS_DEEP_WATER) || player.status[STATUS_LEVITATING]
+        if (!cellHasTerrainFlag(player.loc, T_IS_DEEP_WATER) || player.status[STATUS_LEVITATING] || WEARS(L_SCALES)
             || cellHasTerrainFlag(player.loc, (T_ENTANGLES | T_OBSTRUCTS_PASSABILITY))) {
 
             rogue.inWater = false;
@@ -80,7 +80,7 @@ void updatePlayerUnderwaterness(void) {
             displayLevel();
         }
     } else {
-        if (cellHasTerrainFlag(player.loc, T_IS_DEEP_WATER) && !player.status[STATUS_LEVITATING]
+        if (cellHasTerrainFlag(player.loc, T_IS_DEEP_WATER) && !player.status[STATUS_LEVITATING] && !WEARS(L_SCALES)
             && !cellHasTerrainFlag(player.loc, (T_ENTANGLES | T_OBSTRUCTS_PASSABILITY))) {
 
             rogue.inWater = true;
@@ -566,7 +566,7 @@ static void applyGradualTileEffectsToCreature(creature *monst, short ticks) {
         damage = (monst->info.maxHP / 15) * ticks / 100;
         damage = max(1, damage);
         if (monst->currentHP < monst->info.maxHP) {
-            monst->currentHP = min(monst->currentHP + damage, monst->info.maxHP);
+            monst->currentHP = min(monst->currentHP + (monst == &player ? legendHealed(damage) : damage), monst->info.maxHP);
             if (monst == &player) {
                 messageWithColor("you feel much better.", &goodMessageColor, 0);
             }
@@ -2034,6 +2034,7 @@ static void decrementPlayerStatus(void) {
         if (!(numberOfMatchingPackItems(AMULET, 0, 0, false) || player.status[STATUS_PARALYZED]) 
             || rand_percent(20)) {
             player.status[STATUS_NUTRITION]--;
+            if (HOLDS(L_GRAVE) && player.status[STATUS_NUTRITION] % 2 && player.status[STATUS_NUTRITION] > 1) player.status[STATUS_NUTRITION]--;
             printNutritionMessages();
             // Handle starvation grinding.
             if (player.status[STATUS_NUTRITION] <= 0) {
@@ -2381,8 +2382,8 @@ void playerTurnEnded(void) {
                 return;
             }
         } else if (player.currentHP < player.info.maxHP
-                   && !player.status[STATUS_POISONED]) {
-            if ((player.turnsUntilRegen -= 1000) <= 0) {
+                   && !player.status[STATUS_POISONED] && legendRest()) {
+            if ((player.turnsUntilRegen -= legendRest()) <= 0) {
                 player.currentHP++;
                 if (player.previousHealthPoints < player.currentHP) {
                     player.previousHealthPoints++; // Regeneration doesn't display on the status bar.
@@ -2390,7 +2391,7 @@ void playerTurnEnded(void) {
                 player.turnsUntilRegen += player.info.turnsBetweenRegen;
             }
             if (player.regenPerTurn) {
-                player.currentHP += player.regenPerTurn;
+                player.currentHP += legendHealed(player.regenPerTurn);
                 if (player.previousHealthPoints < player.currentHP) {
                     player.previousHealthPoints = min(player.currentHP, player.previousHealthPoints + player.regenPerTurn);
                 }
@@ -2449,6 +2450,8 @@ void playerTurnEnded(void) {
                 player.poisonAmount = 0;
             }
         }
+
+        if (rogue.gameHasEnded || legendsTurn()) return;
 
         if (player.ticksUntilTurn == 0) { // attacking adds ticks elsewhere
             player.ticksUntilTurn += player.movementSpeed;

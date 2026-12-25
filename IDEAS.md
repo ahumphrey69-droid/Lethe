@@ -62,7 +62,7 @@ Nothing here is promised or scheduled. An idea moves to TODO.md only when Arthur
 - Visible clues near secrets: a crack, a cobweb stirring, a leaning flame.
 - Bigger levels, about one and a half times the area.
 
-## Uniques, for Arthur to choose from
+## Uniques (made in v0.16; this is how they were talked through)
 Arthur, 25 December: one unique for each type of weapon and armor and no more (one unique leather armor, and so on). Settled together with the endgame. The six armors are liked, Nobody's Coat most of all. The twelve weapons are still Claude's suggestions, being reviewed. Runes in brackets.
 
 Presentation (Arthur's leaning): not unidentified like other items, but announced with a pop-up, history and description, as famous legendary things known through myth.
