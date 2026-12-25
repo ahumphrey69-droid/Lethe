@@ -93,6 +93,9 @@ The map keeps its current look. The detail goes into the sidebar.
   - Any fire will do: potion, bolt, incendiary dart, an explosion, a monster's own.
   - No fire is provided (Arthur: we are not hand-holding). If you have no way to start one, you do not get the key. This goes for our key rooms in general.
   - Suggested, not yet agreed: the rope is tied off high on the wall, out of reach of a blade; the clue is only in the description of the rope.
+- [ ] A new key room (Arthur): the cells. The key in a cage, five monsters in cells, all in plain sight, and one lever that opens everything at once. A lot, but not instant death. New runs only.
+  - Five single monsters typical of the level: none from deeper down, and five in all, so a pack does not count as one.
+  - Suggested, not yet agreed: now and then one of the five is a captive who would join you; kinds that hate each other may be neighbors.
 
 ## Soon: the uniques
 Arthur, 25 December: before the endgame and separate from it. The details are in [IDEAS.md](IDEAS.md).
