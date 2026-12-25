@@ -71,6 +71,11 @@ The map keeps its current look. The detail goes into the sidebar.
   - Stealth fade: only when hidden or invisible, a third transparent at most.
   - Includes the tappable figure and the enchantment glow, both above.
 - [ ] More kinds of food, each filling you by a different amount. Thematic: things that could plausibly be found in a dungeon (an old piece of bread, not a burger). No more frequent than now, and the same nourishment overall. Brogue places food by nourishment owed, not by count, so small items would turn up more often unless large ones balance them. List of foods to be agreed with Arthur. New runs only.
-- [ ] The first few legendaries (from round 4). On hold: Arthur leads the design.
+
+## After the paper doll
+Arthur, 25 December: these count as todo, but only after "Cooking the whole batch" is done. The details are in [IDEAS.md](IDEAS.md).
+- [ ] The endgame: the crossing on level 25 and the ferryman's price; the far side, 26 to 30; its monsters; the Amulet on 30, three bosses, the stolen food and the climb out. Released together. New runs only.
+- [ ] Hunger and items: varied food, scroll of bounty, more cursed and more powerful gear beyond the river. Hunger stays tight.
+- [ ] The uniques: one for each type of armor and weapon, announced as legends, remembered between runs, with a book in the menu. The six armors are settled; the weapons are under review by Arthur.
 
 Ideas that are not decided yet live in [IDEAS.md](IDEAS.md). They move here only when Arthur says so.
