@@ -91,7 +91,8 @@ The map keeps its current look. The detail goes into the sidebar.
 - [ ] More kinds of food, each filling you by a different amount. Thematic: things that could plausibly be found in a dungeon (an old piece of bread, not a burger). No more frequent than now, and the same nourishment overall. Brogue places food by nourishment owed, not by count, so small items would turn up more often unless large ones balance them. List of foods to be agreed with Arthur. New runs only.
 - [ ] A new key room (Arthur): the counterweight. The key sits under a cage in a patch of dry grass. The cage hangs from a pulley, balanced by a weight that a hemp rope holds up. Set the grass alight, the rope burns through, the weight drops and the cage goes up. New runs only.
   - Any fire will do: potion, bolt, incendiary dart, an explosion, a monster's own.
-  - Suggested, not yet agreed: the rope is tied off high on the wall, out of reach of a blade; if the level has no other fire to offer, a source is placed somewhere on it, as Brogue does for its other key rooms; the clue is only in the description of the rope.
+  - No fire is provided (Arthur: we are not hand-holding). If you have no way to start one, you do not get the key. This goes for our key rooms in general.
+  - Suggested, not yet agreed: the rope is tied off high on the wall, out of reach of a blade; the clue is only in the description of the rope.
 
 ## Soon: the uniques
 Arthur, 25 December: before the endgame and separate from it. The details are in [IDEAS.md](IDEAS.md).
