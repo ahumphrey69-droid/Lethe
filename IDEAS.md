@@ -86,3 +86,14 @@ Claude's suggestions for that: orange on the floor at first sight; a full page w
 - War pike, the Long Memory [slaying]: each kill makes it stronger against that kind, for good. Price: half damage to anything it has never met. Look: a notch and a tag for every kill.
 - Axe, the Harvest [multiplicity]: heals you for every enemy it hits. Price: nothing else does. Look: a reaping blade, wheat turned black.
 - War axe, the Headsman [quietus]: finishes anything below a third of its health. Price: it must be fed; if too long passes without a kill, it takes from you. Look: a hooded blade.
+
+### How the legends are told
+Arthur, 25 December: loves the legends, the memory between runs and the book. Every text opens with some variation on "this appears to be the famous / legendary / rumored...", "nobody knows if it ever really existed", "according to legend it works like this".
+The power and the price follow in the legend's own voice, then once more in one plain line. Drafts by Claude for the six armors:
+
+- Nobody's Coat: This can only be the coat of Nobody, which most scholars agree was never real. A king told a giant that Nobody was his name, and lived. They say that whoever wears it is forgotten the moment he is out of sight, by his enemies and by his friends alike. Only the king's dog is said to have known him.
+- The Drowned Man's Scales: This appears to be the mail that sailors swear by and no one has ever seen. According to legend its owner went down with his ship and walked home along the bottom of the sea. The water never troubled him again. Fire did.
+- The Captive's Mail: If the stories are true, and few believe them, this was made from the chains of a hundred prisoners who escaped together. Whatever struck one of them hurt them all a little, so none of them fell. When at last one did, the rest were never quite whole again.
+- The Debtor's Harness: You have heard of this in taverns, always from someone who owed money. It is said to forgive half of every wound, and to collect the other half slowly. It is also said that the debt dies with the one you owe it to.
+- The Briar: This looks very much like the Briar, which was supposed to be a warning told to children. A knight prayed that nobody should ever strike him without regret. His prayer was granted. The songs do not agree on whether he was ever cut out of it.
+- The Tomb: It cannot be the Tomb, because the Tomb is a legend. The legend says a king who feared death had himself buried early, armor and all, and got up again. Nothing could kill him quickly. He was never seen to hurry.
