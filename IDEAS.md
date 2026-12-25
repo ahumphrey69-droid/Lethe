@@ -38,6 +38,7 @@ Nothing here is promised or scheduled. An idea moves to TODO.md only when Arthur
 
 ## Creatures and items
 - Monsters that breed and pass on traits. Can of worms: needs real balancing.
+- Unique armors (Arthur): each has a one-of-a-kind design on the paper doll, its powerful trade-off, and one or more runes as well, so that they are really special. (Brogue allows one rune to an item, so more than one is extra work.)
 - Unique armor enchantment: thorns (Arthur). Brogue already has a mild cousin, reprisal: an attacker who wounds you takes 5% of that damage per plus, at least 1. Thorns needs to be its own thing.
 - More ring types. Brogue has eight: clairvoyance, stealth, regeneration, transference, light, awareness, wisdom, reaping.
 - Generative items. Can of worms.
