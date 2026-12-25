@@ -3622,6 +3622,19 @@ void monstersTurn(creature *monst) {
                 monsterMillAbout(monst, 30); // Other followers mill about like your allies do.
             }
         } else {
+            // A door opened somewhere near: go and look at it, once.
+            if (monst->curious > 0) {
+                monst->curious--;
+                if (distanceBetween(monst->loc, monst->heardAt) <= 1) monst->curious = 0;
+                else {
+                    short **grid = allocGrid();
+                    fillGrid(grid, 0);
+                    calculateDistances(grid, monst->heardAt.x, monst->heardAt.y, forbiddenFlagsForMonster(&(monst->info)), monst, true, true);
+                    dir = nextStep(grid, monst->loc, monst, true);
+                    freeGrid(grid);
+                    if (dir != NO_DIRECTION && moveMonsterPassivelyTowards(monst, (pos){ x + nbDirs[dir][0], y + nbDirs[dir][1] }, true)) return;
+                }
+            }
             // Step toward the chosen waypoint.
             dir = NO_DIRECTION;
             if (isValidWanderDestination(monst, monst->targetWaypointIndex)) {

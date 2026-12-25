@@ -2462,6 +2462,14 @@ void itemDetails(char *buf, const item *theItem) {
                             case A_DAMPENING:
                                 strcpy(buf2, "When worn, it will safely absorb the concussive impact of any explosions (though you may still be burned). ");
                                 break;
+                            case A_SILENCE:
+                                if (theItem->flags & ITEM_IDENTIFIED) {
+                                    sprintf(buf2, "When worn, it swallows the sounds you make, and %s your stealth range by %i. (If the %s is enchanted, the difference grows by one.) ",
+                                            enchant < 0 ? "poorly: it raises" : "lowers", (int) abs((int) (enchant / FP_FACTOR)), theName);
+                                } else {
+                                    strcpy(buf2, "When worn, it swallows the sounds you make, and lowers your stealth range by as much as it is enchanted. ");
+                                }
+                                break;
                             case A_BURDEN:
                                 strcpy(buf2, "10% of the time it absorbs a blow, its strength requirement will permanently increase. ");
                                 break;
@@ -3717,6 +3725,7 @@ static boolean tunnelize(short x, short y) {
     if (pmap[x][y].flags & IMPREGNABLE) {
         return false;
     }
+    if (letheForceChest((pos){ x, y })) return true;     // the lock goes, and what it kept does not
     freeCaptivesEmbeddedAt(x, y);
     if (x == 0 || x == DCOLS - 1 || y == 0 || y == DROWS - 1) {
         pmap[x][y].layers[DUNGEON] = CRYSTAL_WALL; // don't dissolve the boundary walls
@@ -4220,6 +4229,7 @@ static void crystalize(short radius) {
             if (withinBlastRadius(player.loc, (pos){ i, j }, radius)
                 && !(pmap[i][j].flags & IMPREGNABLE)) {
 
+                if (letheForceChest((pos){ i, j })) continue;
                 if (tileCatalog[pmap[i][j].layers[DUNGEON]].flags & (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_VISION)) {
 
                     pmap[i][j].layers[DUNGEON] = FORCEFIELD;
@@ -5702,7 +5712,7 @@ boolean chooseTarget(pos *returnLoc,
     short numCells, i, distance;
     pos coordinates[DCOLS];
     creature *monst;
-    boolean canceled, targetConfirmed, tabKey, cursorInTrajectory, focusedOnSomething = false;
+    boolean canceled, targetConfirmed, tabKey, cursorInTrajectory, focusedOnSomething = false, touchedSelf = false;
     rogueEvent event = {0};
     short oldRNG;
     boolean stopAtTarget = (targetMode == AUTOTARGET_MODE_THROW);
@@ -5825,6 +5835,8 @@ boolean chooseTarget(pos *returnLoc,
 
         oldTargetLoc = targetLoc;
         moveCursor(&targetConfirmed, &canceled, &tabKey, &targetLoc, &event, NULL, false, true, false);
+        if (!posEq(targetLoc, originLoc)) touchedSelf = false;
+        else if (event.eventType == MOUSE_UP) touchedSelf = true;      // you pointed at yourself, and meant it
         if (event.eventType == RIGHT_MOUSE_UP) { // Right mouse cancels.
             canceled = true;
         }
@@ -5835,7 +5847,7 @@ boolean chooseTarget(pos *returnLoc,
     hiliteTrajectory(coordinates, numCells, true, &theBolt, &trajColor);
     refreshDungeonCell(oldTargetLoc);
 
-    if (posEq(originLoc, targetLoc)) {
+    if (posEq(originLoc, targetLoc) && !(touchedSelf && theItem && theItem->category == WAND && targetMode == AUTOTARGET_MODE_USE_STAFF_OR_WAND)) {
         confirmMessages();
         restoreRNG;
         rogue.cursorLoc = INVALID_POS;
@@ -6659,6 +6671,63 @@ static void recordApplyItemCommand(item *theItem) {
     recordKeystrokeSequence(command);
 }
 
+// A wand turned around. It always tells you what it is.
+static void zapYourself(item *theItem, const bolt *theBolt, const char *name) {
+    char buf[COLS * 3], buf2[COLS * 3];
+    const boolean known = wandTable[theItem->kind].identified;
+    sprintf(buf, "you point your %s at yourself.", name);
+    message(buf, 0);
+    if (theBolt->backColor) flashMonster(&player, theBolt->backColor, 100);
+    if (!known) {
+        identifyItemKind(theItem);
+        itemName(theItem, buf2, false, true, NULL);
+        sprintf(buf, "(Your %s must be %s.)", name, buf2);
+        messageWithColor(buf, &itemMessageColor, 0);
+    }
+    switch (theBolt->boltEffect) {
+        case BE_TELEPORT:
+            teleport(&player, INVALID_POS, false);
+            message("and you are somewhere else.", 0);
+            break;
+        case BE_SLOW:
+            slow(&player, theBolt->magnitude * 5);
+            break;
+        case BE_INVISIBILITY:
+            imbueInvisibility(&player, 30);
+            message("you look down, and there is nobody there.", 0);
+            break;
+        case BE_NEGATION:
+            message(negate(&player) ? "the magic runs out of you like water." : "there was no magic on you to lose.", 0);
+            break;
+        case BE_EMPOWERMENT:
+            rogue.strength++;
+            updateEncumbrance();
+            messageWithColor("newfound strength surges through your body.", &advancementMessageColor, 0);
+            createFlare(player.loc.x, player.loc.y, EMPOWERMENT_LIGHT);
+            break;
+        case BE_BECKONING:
+            message("You are already here.", 0);
+            break;
+        case BE_DOMINATION:
+            message("You do as you say, for once.", 0);
+            break;
+        case BE_PLENTY:
+            message("for a moment there are two of you. Then you agree on one.", 0);
+            break;
+        case BE_POLYMORPH: {
+            short kind;
+            do kind = rand_range(1, NUMBER_MONSTER_KINDS - 1);
+            while (monsterCatalog[kind].flags & (MONST_INANIMATE | MONST_INVULNERABLE));
+            const char *what = monsterCatalog[kind].monsterName;
+            sprintf(buf, "Became %s %s", isVowelish((char *) what) ? "an" : "a", what);
+            gameOver(buf, true);
+            break;
+        }
+        default:
+            break;
+    }
+}
+
 static boolean useStaffOrWand(item *theItem) {
     char buf[COLS], buf2[COLS], buf3[COLS];
     short maxDistance;
@@ -6701,6 +6770,9 @@ static boolean useStaffOrWand(item *theItem) {
         confirmedTarget = false;
     }
 
+    const boolean atYourself = confirmedTarget && posEq(zapTarget, originLoc);
+    if (atYourself && !confirm("Point it at yourself?", false)) confirmedTarget = false;
+
     if (confirmedTarget) {
 
         recordApplyItemCommand(theItem);
@@ -6709,7 +6781,8 @@ static boolean useStaffOrWand(item *theItem) {
 
         rogue.featRecord[FEAT_PURE_WARRIOR] = false;
 
-        if (theItem->charges > 0) {
+        if (theItem->charges > 0 && atYourself) zapYourself(theItem, &theBolt, buf2);
+        else if (theItem->charges > 0) {
 
             creature *monst = monsterAtLoc(zapTarget);
             if (monst) {
@@ -7915,6 +7988,8 @@ boolean equipItem(item *theItem, boolean force, item *unequipHint) {
             }
             messageWithColor(buf1, &itemMessageColor, 0);
         }
+        // The first step in it gives it away.
+        if ((theItem->category & ARMOR) && (theItem->flags & ITEM_RUNIC) && theItem->enchant2 == A_SILENCE && !(theItem->flags & ITEM_RUNIC_IDENTIFIED)) autoIdentify(theItem);
     }
 
     return true;

@@ -1117,7 +1117,7 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
         if (!D_IMMORTAL && !nonInteractivePlayback) {
             rogue.playbackMode = false;
         }
-        strcpy(buf, "You die...");
+        strcpy(buf, useCustomPhrasing && !strncmp(killedBy, "Became", 6) ? "You are not yourself..." : "You die...");
         if (KEYBOARD_LABELS) {
             encodeMessageColor(buf, strlen(buf), &gray);
             strcat(buf, " (press 'i' to view your inventory)");

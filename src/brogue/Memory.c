@@ -69,6 +69,16 @@ short letheChronicle(char lines[8][300], const char *how) {
         plainName(text, rogue.weapon);
         sprintf(lines[count++], "Your %s had killed %i.", text, rogue.weapon->deeds);
     }
+    const item *most = NULL;
+    short scrolls = 0;
+    for (const item *theItem = packItems->nextItem; theItem; theItem = theItem->nextItem) {
+        scrolls += theItem->timesEnchanted;
+        if (!most || theItem->timesEnchanted > most->timesEnchanted) most = theItem;
+    }
+    if (most && most->timesEnchanted >= 3 && most->timesEnchanted * 2 > scrolls && count < 8) {
+        plainName(text, most);
+        sprintf(lines[count++], "%s %i of your scrolls of enchanting into your %s.", most->timesEnchanted == scrolls ? "You put all" : "You put", most->timesEnchanted, text);
+    }
     for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it) && count < 8;) {
         creature *monst = nextCreature(&it);
         if (monst->creatureState == MONSTER_ALLY && monst->given[0]) {
@@ -490,6 +500,7 @@ void letheLeaving(void) {
 }
 
 void letheArrived(void) {
+    for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) nextCreature(&it)->curious = 0;      // whatever they heard, it was elsewhere
     creature *who = lethe.grudge;
     if (!who || !lethe.grudgeAway || rogue.depthLevel < lethe.grudgeDue) return;
     pos where;

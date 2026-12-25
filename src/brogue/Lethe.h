@@ -88,6 +88,8 @@ void letheGone(const struct creature *monst);
 void letheTurn(void);                                       // at the end of each turn
 boolean letheBump(pos loc, boolean *acted);                 // walking into one of our things; true if that was the whole move
 boolean letheCanBump(pos loc);
+boolean letheForceChest(pos loc);                           // magic takes the lock apart; true if there was a chest
+void letheDoor(pos door, const struct creature *opener);    // it opens, and is heard
 boolean letheMayTake(pos loc);                              // stepping onto something with a price
 void lethePickedUp(pos loc, struct item *theItem);
 void letheSearched(short strength);

@@ -140,7 +140,7 @@ const Side = {
 
   stats(d) {
     const y = d.you, one = (name, value, cls) => { const e = el('div', cls || '', el('b', '', String(value)), el('span', '', name)); e.insertAdjacentHTML('afterbegin', icon(name.toLowerCase())); return e; };
-    return el('section', 'stats', one('Strength', y.strength, y.weak ? 'bad' : ''), one('Armor', y.armor + (y.armorKnown ? '' : '?')), one('Stealth', y.stealth, y.stealth <= 7 ? 'good' : y.stealth > 15 ? 'bad' : ''));
+    return el('section', 'stats', one('Strength', y.strength, y.weak ? 'bad' : ''), one('Armor', y.armor + (y.armorKnown ? '' : '?')), one('Stealth', y.stealth, y.stealth <= 8 ? 'good' : y.stealth > 15 ? 'bad' : ''));
   },
 
   states(list) {

@@ -19,7 +19,8 @@ const Avatar = (() => {
     if (g.cursed) return { color: CURSED, level: 5, bad: true };
     if (!plus && g.runic < 0) return null;
     // White means well made, and only gleams. A color means magic, and burns.
-    return { color: g.runic >= 0 ? runes[g.runic] || PLAIN : PLAIN, plain: g.runic < 0, level: Math.min(9, Math.max(plus, g.runic >= 0 ? 2 : 0)) };
+    const rune = runes === A_RUNE && g.runic > 7 && playing < 5 ? g.runic + 1 : g.runic;    // before the rune of silence, the bad ones came one sooner
+    return { color: g.runic >= 0 ? runes[rune] || PLAIN : PLAIN, plain: g.runic < 0, level: Math.min(9, Math.max(plus, g.runic >= 0 ? 2 : 0)) };
   }
 
   const VERTEX = `#version 300 es

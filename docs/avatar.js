@@ -19,7 +19,8 @@ const Avatar = (() => {
     if (g.cursed) return { color: CURSED, level: 5, bad: true };
     if (!plus && g.runic < 0) return null;
     // White means well made, and only gleams. A color means magic, and burns.
-    return { color: g.runic >= 0 ? runes[g.runic] || PLAIN : PLAIN, plain: g.runic < 0, level: Math.min(9, Math.max(plus, g.runic >= 0 ? 2 : 0)) };
+    const rune = runes === A_RUNE && g.runic > 7 && playing < 5 ? g.runic + 1 : g.runic;    // before the rune of silence, the bad ones came one sooner
+    return { color: g.runic >= 0 ? runes[rune] || PLAIN : PLAIN, plain: g.runic < 0, level: Math.min(9, Math.max(plus, g.runic >= 0 ? 2 : 0)) };
   }
 
   const VERTEX = `#version 300 es
@@ -135,7 +136,7 @@ const Avatar = (() => {
     result = vec4(clamp(c, 0., 1.) + (hash(gl_FragCoord.xy + 7.) - .5) / 255., 1.);
   }`;
 
-  const url = name => `doll/${name}.webp?v=a210b5d3ad`;
+  const url = name => `doll/${name}.webp?v=dc5be6419f`;
   const canvas = document.createElement('canvas'), still = matchMedia('(prefers-reduced-motion: reduce)');
   canvas.className = 'avatar';
   let gl = null, at = null, look = null, ready = {}, wanted = {}, touched = { piece: -1, from: 0 }, frame = 0, last = 0, begun = performance.now(), outline = {};

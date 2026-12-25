@@ -151,12 +151,13 @@ const Sheet = {
 
   // The end of a run: how it went, before anything else can be tapped.
   grave(life) {
-    const [line, ...rest] = life.story && life.story.length ? life.story : [life.how + (life.depth ? ` on depth ${life.depth}` : '') + '.'];
+    const now = /^Became (.*)/.exec(life.how), tale = life.story && life.story.length ? life.story : [];
+    const [line, ...rest] = now ? [`You live out your new life as ${now[1]}.`, ...(tale.length > 1 || !/^You became/.test(tale[0]) ? tale : [])] : life.story && life.story.length ? life.story : [life.how + (life.depth ? ` on depth ${life.depth}` : '') + '.'];
     const bits = [`Depth ${life.depth}`, `${life.turns.toLocaleString()} turns`, life.gold ? `${life.gold.toLocaleString()} gold` : ''].filter(Boolean).join(' · ');
     const body = el('div', 'grave', el('p', 'line', line), rest.length ? el('ul', '', ...rest.map(t => el('li', '', t))) : null, el('p', 'dim', bits));
     if (life.gear.length) body.append(el('p', 'dim', 'Carrying ' + life.gear.map(g => bare(g).replace(/\s*[<[][^>\]]*[>\]]\??/g, '')).join(', ')));
     const go = el('button', 'gold', 'Forget, and begin again'); go.onclick = () => this.leave();
-    this.show('grave', life.won ? 'You came back up' : life.quit ? 'You gave up' : 'You died', body, el('footer', '', go));
+    this.show('grave', life.won ? 'You came back up' : life.quit ? 'You gave up' : now ? 'A new life' : 'You died', body, el('footer', '', go));
   },
   leave() { this.hide(); this.leaving = performance.now(); document.body.classList.add('leaving'); this.update(); },
 

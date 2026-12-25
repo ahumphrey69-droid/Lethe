@@ -779,6 +779,9 @@ EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
         case 5: rogue.depthLevel = a; return a;
         case 6: { item *it = generateItem(a, b); identify(it); addItemToPack(it); return it->inventoryLetter; }
         case 7: player.currentHP = a; return a;
+        case 17: { pos p = { player.loc.x + a, player.loc.y }; pmapAt(p)->layers[DUNGEON] = b; pmapAt(p)->flags |= DISCOVERED; if (b == CHEST_CLOSED) { lethe.levels[rogue.depthLevel].chest = p; for (int i = 0; i < 2; i++) if (!lethe.levels[rogue.depthLevel].inside[i]) lethe.levels[rogue.depthLevel].inside[i] = generateItem(POTION, i); } return 1; }
+        case 18: { item *it = generateItem(ARMOR, LEATHER_ARMOR); it->enchant1 = b; it->flags = ITEM_RUNIC; it->enchant2 = a; addItemToPack(it); return it->inventoryLetter; }
+        case 19: { const int dx[] = { 1, -1 }; for (int k = 0; k < 2; k++) for (int n = 1; n < 12; n++) { pos p = { player.loc.x + dx[k] * n, player.loc.y }; if (!isPosInMap(p) || cellHasTerrainFlag(p, T_PATHING_BLOCKER)) { if (n > a) return dx[k] * (n - 1); break; } } return 0; }
         case 8: return rogue.stealthRange * 100 + rogue.hidden * 10;
     }
     return 0;

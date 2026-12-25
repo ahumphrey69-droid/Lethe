@@ -396,7 +396,9 @@ static void sendHunters(void) {     // something that was not here hears of you
     }
 }
 
-static void openChest(boolean smashed) {
+enum { BY_LOCK = 0, BY_FORCE, BY_MAGIC };
+static void openChest(short how) {
+    const boolean smashed = how == BY_FORCE;
     letheLevel *here = HERE;
 #ifdef LETHE_TEST
     extern boolean lethe_trace;
@@ -430,8 +432,8 @@ static void openChest(boolean smashed) {
 
     pmapAt(chest)->layers[DUNGEON] = CHEST_OPENED;
     refreshDungeonCell(chest);
-    uiEvent(smashed ? "smash" : "unlock", player.loc, chest, 0, NULL);
-    messageWithColor(smashed ? "the chest breaks open, loudly." : "the lock gives, and the lid comes up.", &itemMessageColor, 0);
+    uiEvent(how != BY_LOCK ? "smash" : "unlock", player.loc, chest, 0, NULL);
+    messageWithColor(smashed ? "the chest breaks open, loudly." : how == BY_MAGIC ? "the lock of the chest falls to dust, and the lid comes up." : "the lock gives, and the lid comes up.", &itemMessageColor, 0);
     for (short i = 0; i < CHEST_MAX_ITEMS; i++) {
         item *theItem = here->inside[i];
         if (!theItem) continue;
@@ -450,6 +452,7 @@ static void openChest(boolean smashed) {
         if (here->secret != CHEST_PLAIN) uiEvent("trap", player.loc, chest, 0, NULL);
         switch (here->secret) {
             case CHEST_NEEDLE:
+                if (how == BY_MAGIC) { messageWithColor("a poisoned needle drops out of the lock.", &itemMessageColor, 0); break; }
                 messageWithColor("a needle in the lock pricks your hand. It is poisoned!", &badMessageColor, 0);
                 addPoison(&player, 5 + rogue.depthLevel, 1);
                 break;
@@ -538,7 +541,9 @@ static void bumpChest(boolean *acted) {
         uiEvent("pick", player.loc, here->chest, here->picked, NULL);
         playerTurnEnded();
         if (rogue.gameHasEnded || player.currentHP <= 0) return;
-        if (rogue.disturbed && here->picked < CHEST_PICK_TURNS) {
+        // What makes you look up is not always the same in a replay, so a replay goes by what is written.
+        extern boolean letheTurnFollows(void);
+        if ((rogue.playbackMode ? !letheTurnFollows() : rogue.disturbed) && here->picked < CHEST_PICK_TURNS) {
             message("you look up from the lock.", 0);
             return;
         }
@@ -579,6 +584,63 @@ static void bumpVoice(pos door, boolean *acted) {
 }
 
 boolean letheCanBump(pos loc) { return cellHasTerrainType(loc, CHEST_CLOSED) || cellHasTerrainType(loc, VOICE_DOOR); }
+
+boolean letheForceChest(pos loc) {
+    if (pmapAt(loc)->layers[DUNGEON] != CHEST_CLOSED || !posEq(HERE->chest, loc)) return false;
+    openChest(BY_MAGIC);
+    return true;
+}
+
+/* ---------- Doors ---------- */
+
+static const char *whichWay(pos from, pos to) {
+    const short x = to.x - from.x, y = to.y - from.y;
+    static const char *const names[3][3] = { { "northwest", "north", "northeast" }, { "west", "nearby", "east" }, { "southwest", "south", "southeast" } };
+    return names[abs(y) * 2 < abs(x) ? 1 : y < 0 ? 0 : 2][abs(x) * 2 < abs(y) ? 1 : x < 0 ? 0 : 2];
+}
+
+// A door carries a third as far as whoever opens it would be noticed, through walls and all. What is awake comes to look at the door;
+// what sleeps wakes one time in three. Neither knows about you yet.
+void letheDoor(pos door, const creature *opener) {
+    if (opener != &player && opener->creatureState != MONSTER_ALLY) {
+        if (distanceBetween(door, player.loc) <= 5 && !playerCanSee(door.x, door.y) && !canSeeMonster(opener) && !(opener->bookkeepingFlags & MB_CAPTIVE)) {
+            char buf[COLS];
+            sprintf(buf, "a door creaks, somewhere %s.", whichWay(player.loc, door));
+            message(buf, 0);
+            uiEvent("creak", door, door, 0, NULL);
+        }
+        return;
+    }
+    const short reach = (opener == &player ? currentStealthRange() : 15) / 3;
+    const creature *asked[60];
+    short count = 0;
+    for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {
+        creature *monst = nextCreature(&it);
+        if (distanceBetween(monst->loc, door) > reach) continue;
+        creature *head = (monst->bookkeepingFlags & MB_FOLLOWER) && monst->leader && monst->leader != &player ? monst->leader : monst;
+        if (head->creatureMode != MODE_NORMAL || (head->creatureState != MONSTER_SLEEPING && head->creatureState != MONSTER_WANDERING)
+            || (head->bookkeepingFlags & MB_CAPTIVE) || head->status[STATUS_PARALYZED] || head->status[STATUS_ENTRANCED]
+            || (head->info.flags & (MONST_ALWAYS_HUNTING | MONST_IMMOBILE | MONST_INANIMATE | MONST_INVULNERABLE | MONST_GETS_TURN_ON_ACTIVATION | MONST_RESTRICTED_TO_LIQUID))) continue;
+        boolean again = false;                      // a pack listens as one
+        for (short i = 0; i < count; i++) again |= asked[i] == head;
+        if (again || count >= 60) continue;
+        asked[count++] = head;
+        if (head->creatureState == MONSTER_SLEEPING) {
+            if (!rand_percent(33)) continue;
+            for (creatureIterator it2 = iterateCreatures(monsters); hasNextCreature(it2);) {
+                creature *other = nextCreature(&it2);
+                if ((other != head && !((other->bookkeepingFlags & MB_FOLLOWER) && other->leader == head)) || other->creatureState != MONSTER_SLEEPING) continue;
+                other->creatureState = MONSTER_WANDERING;
+                other->ticksUntilTurn = max(100, other->ticksUntilTurn);
+            }
+        }
+        head->heardAt = door;
+        head->curious = 20;
+#ifdef LETHE_TEST
+        if (lethe_trace) printf("T door (%i,%i) reach %i heard by %s at (%i,%i)\n", door.x, door.y, reach, head->info.monsterName, head->loc.x, head->loc.y);
+#endif
+    }
+}
 
 boolean letheBump(pos loc, boolean *acted) {
     *acted = false;

@@ -886,6 +886,7 @@ enum armorEnchants {
     A_REFLECTION,
     A_RESPIRATION,
     A_DAMPENING,
+    A_SILENCE,
     A_BURDEN,
     NUMBER_GOOD_ARMOR_ENCHANT_KINDS = A_BURDEN,
     A_VULNERABILITY,
@@ -2371,6 +2372,8 @@ typedef struct creature {
     short deeds, growth;
     long joinedTurn;
     short wounds, hurt;                 // damage done to you, and by you
+    pos heardAt;                        // a door it heard and has not looked at yet
+    short curious;                      // for how many more turns it cares
 } creature;
 
 typedef struct creatureListNode {

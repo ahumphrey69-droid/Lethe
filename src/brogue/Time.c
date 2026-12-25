@@ -264,6 +264,7 @@ void applyInstantTileEffectsToCreature(creature *monst) {
         // but not for others, e.g. magical glyphs activating.
         for (layer = 0; layer < NUMBER_TERRAIN_LAYERS; layer++) {
             if (tileCatalog[pmap[*x][*y].layers[layer]].mechFlags & TM_PROMOTES_ON_CREATURE) {
+                if (pmap[*x][*y].layers[layer] == DOOR) letheDoor((pos){ *x, *y }, monst);
                 promoteTile(*x, *y, layer, false);
             }
         }
@@ -698,7 +699,7 @@ short armorStealthAdjustment(const item *theArmor) {
 }
 
 short currentStealthRange(void) {
-    // Default value of 14 in the light.
+    // Default value of 14 in the light, and one more at the end.
     short stealthRange = 14;
 
     if (player.status[STATUS_INVISIBLE]) {
@@ -733,6 +734,14 @@ short currentStealthRange(void) {
         // Subtract your bonuses from rings of stealth.
         // (Cursed rings of stealth will end up adding here.)
         stealthRange -= rogue.stealthBonus;
+
+        // The rune of silence swallows as much as the armor is good, or gives as much away as it is bad.
+        if (rogue.armor && (rogue.armor->flags & ITEM_RUNIC) && rogue.armor->enchant2 == A_SILENCE) {
+            stealthRange -= netEnchant(rogue.armor) / FP_FACTOR;
+        }
+
+        // Whatever you do, you make a little noise.
+        stealthRange++;
 
         // Can't go below 2 unless you just rested.
         if (stealthRange < 2 && !rogue.justRested && !rogue.hidden) {

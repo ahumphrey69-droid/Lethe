@@ -1624,6 +1624,7 @@ const char armorRunicNames[NUMBER_ARMOR_ENCHANT_KINDS][30] = {
     "reflection",
     "respiration",
     "dampening",
+    "silence",
     "burden",
     "vulnerability",
     "immolation",

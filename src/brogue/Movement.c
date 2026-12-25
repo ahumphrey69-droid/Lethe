@@ -1265,6 +1265,11 @@ boolean playerMoves(short direction) {
                 refreshDungeonCell((pos){ newX, newY });
             }
 
+            if (rogue.automationActive && !committed && !rogue.playbackMode) {
+                // Walking by itself, you do not knock. A replay would, so there must be nothing to replay.
+                cancelKeystroke();
+                return false;
+            }
             if (!rogue.automationActive && !committed && !player.status[STATUS_CONFUSED] && knockOnWall((pos){ newX, newY })) {
                 return false;
             }

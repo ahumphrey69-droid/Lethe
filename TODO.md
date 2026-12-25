@@ -73,21 +73,23 @@ The map keeps its current look. The detail goes into the sidebar.
 - [x] The figure fades with the stealth number: solid at 7 and up, a third gone at 1.
 - [x] Enchanting is remembered: when and how often in the item's history, a small white mark for each scroll in the pack and the boxes.
 - [x] "Forget, and begin again".
-- [ ] The last page mentions it when most of a run's scrolls went into one thing.
+
+## Round 9, v0.13 (done, new runs only)
+- [x] Wands can be used on yourself: tap yourself, and it asks once. Always identifies the wand. Polymorph ends the run: "You live out your new life as a ..."
+- [x] You always make a little noise: walking 15, resting or dark 8, very dark 4.
+- [x] Rune of silence for armor: lowers the stealth range by the armor's plus. Known as soon as you wear it. Deep blue aura.
+- [x] Doors are heard: a third of the opener's stealth number, through walls. What is awake comes to look, sleepers wake one time in three; a monster's door near you creaks.
+- [x] Shattering and tunneling open a chest instead of destroying it.
+- [x] The last page mentions it when most of a run's scrolls of enchanting went into one thing.
+- [x] Bug: automatic walking into something solid was replayed as a knock on the wall, which could break a save. Fixed for runs already begun too.
+- [x] Bug: being interrupted while picking a lock was replayed as one turn too many, which could also break a save. Fixed for runs already begun too.
 
 ## Still open
-- [ ] Bug: shattering (scroll or charm) and tunneling treat an unopened chest as a wall and destroy it, contents and all. They should open it instead. Changes the rules, so it only helps new runs.
-- [ ] You always make a little noise: +1 to the stealth range, added after everything else (halving, armor, resting, hiding). Walking 15, resting or dark 8, very dark 4. Floors stay: 2 walking, 1 resting; invisible stays 1. The sidebar should call 8 good, as it does 7 now. New runs only.
-- [ ] Rune of silence: a ninth good rune for armor. Lowers the stealth range by the armor's plus, one for one, like the ring of stealth, down to the same floors. It needs a color of its own for the aura. New runs only.
-- [ ] Wands can be used on yourself (Arthur: the old rule makes no sense and limits creativity). Aim as usual and tap yourself; pressing Go alone never counts, and it asks once: "Point it at yourself?" Doing so always identifies the wand. Teleportation: elsewhere on the level. Invisibility: 30 turns. Slowness: you are slow. Negation: strips the magic on you. Empowerment: +1 strength for good. Beckoning and domination: nothing, with a line of text. Plenty: nothing for now; a second you, once the eidolon exists.
-  - Polymorph ends the run (Arthur): "You live out your new life as a <creature>." and the button "Forget, and begin again". Shown on the last page, above the story of the run. A random creature, any of them. Past lives says what you became, and where.
-  - Staffs later: healing, haste and protection recharge, so on yourself they need a price.
-  - New runs only.
-- [ ] Doors make a noise when opened. It carries a third of the opener's stealth number, through walls and doors: 5 squares at the normal 15, 2 or 3 in the dark, less with a ring of stealth or the rune of silence, more in heavy armor. Whatever is awake in range comes to look at the door, curious and still unaware of you; sleepers wake one time in three and do the same. It works both ways: a monster opening a door near you, out of sight, is heard and told in text ("a door creaks, somewhere east"). Doors already open are silent. New runs only.
+- [ ] Staffs on yourself: healing, haste and protection recharge, so they need a price.
 - [ ] More kinds of food, each filling you by a different amount. Thematic: things that could plausibly be found in a dungeon (an old piece of bread, not a burger). No more frequent than now, and the same nourishment overall. Brogue places food by nourishment owed, not by count, so small items would turn up more often unless large ones balance them. List of foods to be agreed with Arthur. New runs only.
 
 ## After the paper doll
-Arthur, 25 December: these count as todo, but only after "Cooking the whole batch" is done. The details are in [IDEAS.md](IDEAS.md).
+Arthur, 25 December: these count as todo. No rush on the endgame: save it for later. The details are in [IDEAS.md](IDEAS.md).
 - [ ] The endgame: the crossing on level 25 and the ferryman's price; the far side, 26 to 30; its monsters; the Amulet on 30, three bosses, the stolen food and the climb out. Released together. New runs only.
 - [ ] Hunger and items: varied food, scroll of bounty, more cursed and more powerful gear beyond the river. Hunger stays tight.
 - [ ] The uniques: one for each type of armor and weapon, announced as legends, remembered between runs, with a book in the menu. The six armors are settled; the weapons are under review by Arthur.

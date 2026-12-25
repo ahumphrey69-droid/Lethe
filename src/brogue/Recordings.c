@@ -303,6 +303,11 @@ static long uncompressKeystroke(unsigned char c) {
     return (long)c;
 }
 
+// In a replay: was there another turn after this one, without another key?
+boolean letheTurnFollows(void) {
+    return recordingLocation < saveFileLength && recordingBufferIdx < recordingBufferLength && recordingBuffer[recordingBufferIdx] == RNG_CHECK;
+}
+
 static uint64_t recallNumber(short numberOfBytes) {
     short i;
     uint64_t n;
