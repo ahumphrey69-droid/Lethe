@@ -1,10 +1,14 @@
 # Lethe
 
-A roguelike in the making, named for the river of forgetting. For now it is a version of [Brogue: Community Edition](https://github.com/tmewett/BrogueCE) 1.16 that runs in a web page and installs on a phone like an app. It is the starting point for a new roguelike.
+**A roguelike made for the iPhone Duo.** There are still very few good games built for this phone and its two screens, so this one is: folded in one hand or opened wide, played with a thumb. It runs on other phones and on a computer as well.
 
-**This is a modified version of Brogue CE, changed from December 2026 onward.** It began as a straight copy and is moving away from it. Different so far: searching and hiding, sneak attacks at range, hidden rooms with stories and choices, chests, enemies that remember you, companions with a character of their own, items that carry their past, and a last page that tells the run. The display, the sound and the saving are new too, and it is made to be played on a phone, the folding iPhone Duo above all.
+**[Play it here](https://ahumphrey69-droid.github.io/Lethe/docs/)**, free, in the browser. Add it to the Home Screen from the Share menu and it runs full screen and without a connection.
 
-By Arthur, creator of Virtual Villagers and Virtual Families, with Claude.
+By **Arthur Humphrey**, creator of *Virtual Villagers* and *Virtual Families*, with Claude.
+
+Lethe is named for the river of forgetting. It is built on [Brogue: Community Edition](https://github.com/tmewett/BrogueCE) 1.16 and still in the making; [TODO.md](TODO.md) and [IDEAS.md](IDEAS.md) show where it is going, spoilers included.
+
+**This is a modified version of Brogue CE, changed from December 2026 onward.** It began as a straight copy and is moving away from it. Different so far: searching and hiding, sneak attacks at range, hidden rooms with stories and choices, chests, enemies that remember you, companions with a character of their own, items that carry their past, and a last page that tells the run. The display, the sound and the saving are new too.
 
 Where the new parts are:
 
