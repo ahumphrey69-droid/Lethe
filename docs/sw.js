@@ -1,5 +1,5 @@
 // Keeps a complete copy of the game on the device so it opens without a connection.
-const VERSION = 'dc5be6419f', CACHE = 'lethe-' + VERSION, ENGINES = 'lethe-engines';    // older engines stay, for runs begun with them
+const VERSION = '18f452e677', CACHE = 'lethe-' + VERSION;
 const FILES = ['./', 'brogue.js?v=' + VERSION, 'game.js?v=' + VERSION, 'view.js?v=' + VERSION, ...['sidebar', 'sheet', 'avatar', 'fx', 'sound', 'music'].map(n => n + '.js?v=' + VERSION), 'controls.js?v=' + VERSION, 'brogue.wasm?v=' + VERSION, 'tiles.png?v=' + VERSION,
   ...['wall', ...[-1, 0, 1, 2, 3, 4, 5].flatMap(k => ['a' + k, 'n' + k, 'm' + k]), ...[0, 1, 2, 3, 4, 5].map(k => 'ia' + k), ...Array.from({ length: 14 }, (_, k) => ['w' + k, 'iw' + k]).flat()].map(n => 'doll/' + n + '.webp?v=' + VERSION),
   'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
@@ -11,7 +11,7 @@ addEventListener('install', e => e.waitUntil((async () => {
 })()));
 
 addEventListener('activate', e => e.waitUntil((async () => {
-  for (const name of await caches.keys()) if (name.startsWith('lethe-') && name !== CACHE && name !== ENGINES) await caches.delete(name);
+  for (const name of await caches.keys()) if (name.startsWith('lethe-') && name !== CACHE) await caches.delete(name);
   await clients.claim();
 })()));
 
@@ -33,6 +33,5 @@ async function stored(request) {
   const have = await caches.match(request);
   if (have) return have;
   const got = await fetch(request);
-  if (got.ok && request.url.includes('/engines/')) (await caches.open(ENGINES)).put(request, got.clone());
   return got;
 }

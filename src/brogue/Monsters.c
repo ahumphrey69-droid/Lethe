@@ -4742,7 +4742,7 @@ void monsterDetails(char buf[], const creature *monst) {
         i = strlen(buf);
         i = encodeMessageColor(buf, i, &goodMessageColor);
 
-        sprintf(newText, "%s is being held captive.", capMonstName);
+        sprintf(newText, letheCaged(monst) ? "%s is behind bars, for now, and is watching you." : "%s is being held captive.", capMonstName);
     } else {
         i = strlen(buf);
         i = encodeMessageColor(buf, i, &goodMessageColor);

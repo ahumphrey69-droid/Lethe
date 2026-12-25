@@ -63,6 +63,8 @@ static int fontIndex(enum displayGlyph glyph) {
     if (glyph == G_LEFT_TRIANGLE) return 0x8e;
     if (glyph == G_CHEST) return 0x9c;             // drawn by wasm-tiles.c
     if (glyph == G_CHEST_OPEN) return 0x9d;
+    if (glyph == G_ROPE) return 0x9e;
+    if (glyph == G_COUNTERWEIGHT) return 0x9f;
 
     if (glyph < 128) {
         // ASCII characters map directly
@@ -204,7 +206,28 @@ void uiEvent(const char *what, pos from, pos to, int amount, const item *theItem
               channel(c->red) << 16 | channel(c->green) << 8 | channel(c->blue));
 }
 
+// Whoever is on your side carries a small heart, for as long as that is true: 128 for a friend, 64 for something conjured.
+static void markFriends(void) {
+    static unsigned char marked[ROWS][COLS];
+    unsigned char now[ROWS][COLS];
+    memset(now, 0, sizeof(now));
+    if (rogue.gameInProgress || rogue.playbackMode) {
+        for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {
+            creature *monst = nextCreature(&it);
+            const enum tileType floorHere = pmapAt(monst->loc)->layers[DUNGEON];       // somebody behind bars: 32
+            if ((floorHere == CELL_CLOSED || floorHere == MONSTER_CAGE_CLOSED) && canSeeMonster(monst)) { now[mapToWindowY(monst->loc.y)][mapToWindowX(monst->loc.x)] = 32; continue; }
+            if (monst->creatureState != MONSTER_ALLY || (monst->bookkeepingFlags & (MB_CAPTIVE | MB_IS_DYING | MB_SUBMERGED)) || monstersAreEnemies(&player, monst) || !canSeeMonster(monst)) continue;
+            now[mapToWindowY(monst->loc.y)][mapToWindowX(monst->loc.x)] = (monst->info.flags & MONST_NOT_LISTED_IN_SIDEBAR) || monst->status[STATUS_LIFESPAN_REMAINING] ? 64 : 128;
+        }
+    }
+    for (int y = 0; y < ROWS; y++) for (int x = 0; x < COLS; x++) {
+        const unsigned char high = (cells[y][x].glyphHigh & 31) | now[y][x];
+        if (cells[y][x].glyphHigh != high) { cells[y][x].glyphHigh = high; screenChanged = true; }
+    }
+}
+
 static void updateScreen(enum uiContexts context) {
+    markFriends();
     for (int y = 0; y < ROWS; y++) {
         for (int x = 0; x < COLS; x++) {
             if (layers[y][x] != displayBuffer.cells[x][y].layer) {
@@ -277,6 +300,7 @@ static void putStatuses(const creature *monst) {
 }
 
 static const char *mood(const creature *monst) {
+    if (letheCaged(monst)) return "caged";
     if (monst->bookkeepingFlags & MB_CAPTIVE) return "captive";
     if (monst->info.flags & MONST_INANIMATE) return "";
     if ((monst->info.flags & MONST_RESTRICTED_TO_LIQUID) && !cellHasTMFlag(monst->loc, TM_ALLOWS_SUBMERGING)) return "helpless";
@@ -315,7 +339,7 @@ static void putCreatures(void) {
         putSprite(glyph, &fore);
         put(",\"hp\":%i,\"maxHp\":%i,\"mood\":\"%s\",\"enemy\":%s,", monst->currentHP,
             (monst->info.flags & MONST_INVULNERABLE) ? 0 : monst->info.maxHP, fooled ? "dancing" : mood(monst),
-            monstersAreEnemies(&player, monst) && !(monst->bookkeepingFlags & MB_CAPTIVE) ? "true" : "false");
+            letheCaged(monst) || (monstersAreEnemies(&player, monst) && !(monst->bookkeepingFlags & MB_CAPTIVE)) ? "true" : "false");
         if (minor) put("\"minor\":true,");
         if (monst->mutationIndex >= 0 && !fooled) {
             put("\"mutation\":");
@@ -780,6 +804,10 @@ EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
         case 6: { item *it = generateItem(a, b); identify(it); addItemToPack(it); return it->inventoryLetter; }
         case 7: player.currentHP = a; return a;
         case 17: { pos p = { player.loc.x + a, player.loc.y }; pmapAt(p)->layers[DUNGEON] = b; pmapAt(p)->flags |= DISCOVERED; if (b == CHEST_CLOSED) { lethe.levels[rogue.depthLevel].chest = p; for (int i = 0; i < 2; i++) if (!lethe.levels[rogue.depthLevel].inside[i]) lethe.levels[rogue.depthLevel].inside[i] = generateItem(POTION, i); } return 1; }
+        case 23: { for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *m = nextCreature(&it); if (!(m->bookkeepingFlags & MB_CAPTIVE)) killCreature(m, true); } pos p; getQualifyingLocNear(&p, rogue.downLoc, true, 0, T_PATHING_BLOCKER, HAS_PLAYER | HAS_MONSTER | HAS_STAIRS, false, true); pmapAt(player.loc)->flags &= ~HAS_PLAYER; player.loc = p; pmapAt(p)->flags |= HAS_PLAYER; updateVision(true); return 1; }
+        case 21: { const short level = rogue.depthLevel; rogue.depthLevel = a; startLevel(level, 1); return rogue.depthLevel; }
+        case 22: { for (short x = 0; x < DCOLS; x++) for (short y = 0; y < DROWS; y++) if (pmap[x][y].layers[DUNGEON] == a) { pos p; getQualifyingLocNear(&p, (pos){ x, y }, true, 0, T_PATHING_BLOCKER, HAS_PLAYER | HAS_MONSTER | HAS_ITEM, false, true); pmapAt(player.loc)->flags &= ~HAS_PLAYER; player.loc = p; pmapAt(p)->flags |= HAS_PLAYER; updateVision(true); return x * 100 + y; } return -1; }
+        case 20: { creature *m = generateMonster(a, false, false); pos p; getQualifyingLocNear(&p, player.loc, true, 0, T_PATHING_BLOCKER, HAS_PLAYER | HAS_MONSTER, false, false); m->loc = p; pmapAt(p)->flags |= HAS_MONSTER; becomeAllyWith(m); if (b) m->status[STATUS_DISCORDANT] = m->maxStatus[STATUS_DISCORDANT] = b; return p.x * 100 + p.y; }
         case 18: { item *it = generateItem(ARMOR, LEATHER_ARMOR); it->enchant1 = b; it->flags = ITEM_RUNIC; it->enchant2 = a; addItemToPack(it); return it->inventoryLetter; }
         case 19: { const int dx[] = { 1, -1 }; for (int k = 0; k < 2; k++) for (int n = 1; n < 12; n++) { pos p = { player.loc.x + dx[k] * n, player.loc.y }; if (!isPosInMap(p) || cellHasTerrainFlag(p, T_PATHING_BLOCKER)) { if (n > a) return dx[k] * (n - 1); break; } } return 0; }
         case 8: return rogue.stealthRange * 100 + rogue.hidden * 10;

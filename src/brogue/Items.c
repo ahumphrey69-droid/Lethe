@@ -4453,7 +4453,7 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
     // Handle collisions with monsters.
 
     monst = monsterAtLoc((pos){ x, y });
-    if (monst && !(monst->bookkeepingFlags & MB_SUBMERGED)) {
+    if (monst && !(monst->bookkeepingFlags & MB_SUBMERGED) && !letheCaged(monst)) {
         monsterName(monstName, monst, true);
 
         switch(theBolt->boltEffect) {
@@ -6491,6 +6491,7 @@ void throwCommand(item *theItem, boolean autoThrow) {
 
     itemName(thrownItem, theName, false, false, NULL); // update name of the thrown item
 
+    letheDesecrate();
     throwItem(thrownItem, &player, zapTarget, maxDistance);
 
     // Update inventory
@@ -6780,6 +6781,7 @@ static boolean useStaffOrWand(item *theItem) {
         confirmMessages();
 
         rogue.featRecord[FEAT_PURE_WARRIOR] = false;
+        if (!atYourself) letheDesecrate();
 
         if (theItem->charges > 0 && atYourself) zapYourself(theItem, &theBolt, buf2);
         else if (theItem->charges > 0) {
@@ -7329,7 +7331,7 @@ boolean readScroll(item *theItem) {
             createFlare(player.loc.x, player.loc.y, SCROLL_PROTECTION_LIGHT);
             break;
         case SCROLL_SANCTUARY:
-            spawnDungeonFeature(player.loc.x, player.loc.y, &dungeonFeatureCatalog[DF_SACRED_GLYPHS], true, false);
+            letheSanctify();
             messageWithColor("sprays of color arc to the ground, forming glyphs where they alight.", &itemMessageColor, 0);
             break;
         case SCROLL_MAGIC_MAPPING:

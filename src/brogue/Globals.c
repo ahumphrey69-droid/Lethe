@@ -439,8 +439,8 @@ const floorTileType tileCatalog[NUMBER_TILETYPES] = {
  /*HOLE_EDGE*/                  {G_FLOOR,   &white,                 &chasmEdgeBackColor,50, 0,  DF_PLAIN_FIRE,0,0,                       -500,  NO_LIGHT,       (0), (TM_VANISHES_UPON_PROMOTION),                                                                  "translucent ground",   "chilly gusts of air blow upward through the translucent floor."},
  /*FLOOD_WATER_DEEP*/           {G_LIQUID,  &deepWaterForeColor,    &deepWaterBackColor,41, 100,DF_STEAM_ACCUMULATION,0,DF_FLOOD_DRAIN,  -200,  NO_LIGHT,       (T_IS_FLAMMABLE | T_IS_DEEP_WATER), (TM_STAND_IN_TILE | TM_VANISHES_UPON_PROMOTION | TM_EXTINGUISHES_FIRE | TM_ALLOWS_SUBMERGING), "sloshing water", "roiling water floods the room."},
  /*FLOOD_WATER_SHALLOW*/        {0,     &shallowWaterForeColor, &shallowWaterBackColor, 50, 0,  DF_STEAM_ACCUMULATION,0,DF_PUDDLE,       -100,  NO_LIGHT,       (0), (TM_STAND_IN_TILE | TM_VANISHES_UPON_PROMOTION | TM_EXTINGUISHES_FIRE | TM_ALLOWS_SUBMERGING), "shallow water",        "knee-deep water drains slowly into holes in the floor."},
- /*GRASS*/                      {G_GRASS,   &grassColor,            0,                  60, 15, DF_PLAIN_FIRE,0,0,                          0,  NO_LIGHT,       (T_IS_FLAMMABLE), (TM_STAND_IN_TILE | TM_VANISHES_UPON_PROMOTION),                                  "grass-like fungus",    "grass-like fungus crunches underfoot."},
- /*DEAD_GRASS*/                 {G_GRASS,   &deadGrassColor,        0,                  60, 40, DF_PLAIN_FIRE,0,0,                          0,  NO_LIGHT,       (T_IS_FLAMMABLE), (TM_STAND_IN_TILE | TM_VANISHES_UPON_PROMOTION),                                  "withered fungus",      "dead fungus covers the ground."},
+ /*GRASS*/                      {G_GRASS,   &grassColor,            0,                  60, 15, DF_PLAIN_FIRE,0,0,                          0,  NO_LIGHT,       (T_IS_FLAMMABLE), (TM_STAND_IN_TILE | TM_VANISHES_UPON_PROMOTION),                                  "grass",                "the grass rustles underfoot."},
+ /*DEAD_GRASS*/                 {G_GRASS,   &deadGrassColor,        0,                  60, 40, DF_PLAIN_FIRE,0,0,                          0,  NO_LIGHT,       (T_IS_FLAMMABLE), (TM_STAND_IN_TILE | TM_VANISHES_UPON_PROMOTION),                                  "dry grass",            "dry grass crackles underfoot."},
  /*GRAY_FUNGUS*/                {G_GRASS,   &grayFungusColor,       0,                  51, 10, DF_PLAIN_FIRE,0,0,                          0,  NO_LIGHT,       (T_IS_FLAMMABLE), (TM_STAND_IN_TILE | TM_VANISHES_UPON_PROMOTION),                                  "withered fungus",      "groping tendrils of pale fungus rise from the muck."},
  /*LUMINESCENT_FUNGUS*/         {G_GRASS,   &fungusColor,           0,                  60, 10, DF_PLAIN_FIRE,0,0,                          0,  FUNGUS_LIGHT,   (T_IS_FLAMMABLE), (TM_STAND_IN_TILE | TM_VANISHES_UPON_PROMOTION),                                  "luminescent fungus",   "luminescent fungus casts a pale, eerie glow."},
  /*LICHEN*/                     {G_LICHEN,  &lichenColor,           0,                  60, 50, DF_PLAIN_FIRE,0,DF_LICHEN_GROW,         10000,  NO_LIGHT,       (T_CAUSES_POISON | T_IS_FLAMMABLE), (TM_STAND_IN_TILE | TM_VANISHES_UPON_PROMOTION),                "deadly lichen",        "venomous barbs cover the quivering tendrils of this fast-growing lichen."},
@@ -583,6 +583,10 @@ const floorTileType tileCatalog[NUMBER_TILETYPES] = {
  /*SCALE_EMPTY*/  {G_ORB_ALTAR,   &altarForeColor, &altarBackColor,    17, 0,  0,0,0, 0, CANDLE_LIGHT, (T_OBSTRUCTS_SURFACE_EFFECTS), (TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT), "the empty pan of the scales", "the pan hangs level with the other one, though there is nothing in it."},
  /*SCALE_DONE*/   {G_ORB_ALTAR,   &black,          &altarBackColor,    17, 0,  0,0,0, 0, NO_LIGHT,     (T_OBSTRUCTS_SURFACE_EFFECTS), 0, "a pan of the scales", "the scales have settled, and do not move again."},
  /*PRICE_ALTAR*/  {G_SAC_ALTAR,   &altarForeColor, &greenAltarBackColor,17,0,  0,0,0, 0, CANDLE_LIGHT, (T_OBSTRUCTS_SURFACE_EFFECTS), (TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT), "the boatman's altar", "the boatman is paid in advance."},
+ /*HEMP_ROPE*/    {G_ROPE,        &tanColor,       &wallBackColor,     0,  100,0,0,DF_ROPE_BURNS, 0, NO_LIGHT, (T_OBSTRUCTS_EVERYTHING | T_IS_FLAMMABLE), (TM_STAND_IN_TILE | TM_VANISHES_UPON_PROMOTION | TM_IS_WIRED | TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT), "a taut hemp rope", "the knot is far above your head, and will not be shaken loose."},
+ /*ROPE_BURNT*/   {G_COUNTERWEIGHT,&wallForeColor, &wallBackColor,     0,  0,  0,0,0, 0, NO_LIGHT,     (T_OBSTRUCTS_EVERYTHING), (TM_STAND_IN_TILE), "a fallen counterweight", "the stone has done its work, and is not going back up."},
+ /*CELL_LEVER*/   {G_LEVER,       &wallForeColor,  &wallBackColor,     0,  0,  0,0,DF_PULL_LEVER, 0, NO_LIGHT, (T_OBSTRUCTS_EVERYTHING), (TM_STAND_IN_TILE | TM_VANISHES_UPON_PROMOTION | TM_IS_WIRED | TM_PROMOTES_ON_PLAYER_ENTRY | TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT | TM_INVERT_WHEN_HIGHLIGHTED), "a heavy lever", "the lever comes down, and every bar in the room goes up."},
+ /*CELL_CLOSED*/  {G_CLOSED_CAGE, &gray,           &darkGray,          17, 0,  0,0,DF_MONSTER_CAGE_OPENS, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_SURFACE_EFFECTS | T_OBSTRUCTS_GAS | T_OBSTRUCTS_ITEMS), (TM_STAND_IN_TILE | TM_VANISHES_UPON_PROMOTION | TM_IS_WIRED | TM_VISUALLY_DISTINCT), "a barred cell", "the bars do not give, and there is no lock to pick."},
 };
 
 unsigned long terrainFlags(pos p) {
@@ -922,6 +926,9 @@ dungeonFeature dungeonFeatureCatalog[NUMBER_DUNGEON_FEATURES] = {
     // goblin warren:
     {STENCH_SMOKE_GAS,          GAS,        50,     0,      0, "", 0, 0, 0, 0, DF_PLAIN_FIRE},
     {STENCH_SMOKE_GAS,          GAS,        50,     0,      0, "", 0, 0, 0, 0, DF_EMBERS},
+
+    // Lethe's own
+    {ROPE_BURNT,                DUNGEON,    0,      0,      0, "the rope burns through, and something heavy comes down inside the wall!", GENERIC_FLASH_LIGHT},
 };
 
 const dungeonProfile dungeonProfileCatalog[NUMBER_DUNGEON_PROFILES] = {

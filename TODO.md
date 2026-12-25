@@ -84,25 +84,21 @@ The map keeps its current look. The detail goes into the sidebar.
 - [x] Bug: automatic walking into something solid was replayed as a knock on the wall, which could break a save. Fixed for runs already begun too.
 - [x] Bug: being interrupted while picking a lock was replayed as one turn too many, which could also break a save. Fixed for runs already begun too.
 
+## Round 10, v0.14 (done)
+- [x] Every known rune has an aura you can plainly see, whatever its plus; +8 still stands well above it.
+- [x] A small pink heart on every ally's tile and beside their name, only while they are a friend. Fainter on conjured helpers.
+- [x] Scroll of sanctuary: the full 3 by 3, whatever stands there is put outside, and it all goes out when you attack from inside or step off.
+- [x] Key room: an old rope holds a weight that holds a cage down. Nothing names it or explains it.
+- [x] Key room: one lever, the key beside it, and five cells with somebody in each.
+- [x] Three times in four, a scroll in the writing room and a mango in the garden. The mango comes on top of the rationing.
+- [x] Grass and dry grass are called that.
+- [x] Old engines are gone: a change of rules ends an old run, and the page says so once.
+- [x] "Forget, and begin again..."
+- [ ] After playing: whether the five in the cells are a lot, or too much. How often both rooms turn up (now about one dungeon in two has each).
+
 ## Still open
-- [ ] Any armor or weapon with a known rune has an aura you can plainly see, whatever its plus and even while the plus is unknown (Arthur, wearing scale mail of silence and seeing nothing). The measure, from his own Duo: silence on scale mail is first distinct at what is now drawn for +5. So that is about where every rune starts, and it grows with the plus from there, with the top turned up enough that +8 still stands well above it. The colors stay; check each one at the minimum on its darkest and its shiniest piece, silence on scale and plate first. Screen only.
-- [ ] The button on the last page gets three dots: "Forget, and begin again..." (Arthur). Screen only.
-- [ ] A small heart in the top right corner of every ally's tile, with a dark outline so it reads on any ground, and beside their name in the sidebar. Not red, which would look like health. It shows only while they are a friend: discord, or anything else that turns them for a while or for good, and it is gone, and it comes back if they do. Fainter on conjured helpers. Screen only.
-- [ ] Stop keeping old engines (Arthur): a change of rules ends old runs. Remove docs/engines and say so once, plainly, when an old run is found. Past lives stay.
 - [ ] Staffs on yourself: healing, haste and protection recharge, so they need a price.
 - [ ] More kinds of food, each filling you by a different amount. Thematic: things that could plausibly be found in a dungeon (an old piece of bread, not a burger). No more frequent than now, and the same nourishment overall. Brogue places food by nourishment owed, not by count, so small items would turn up more often unless large ones balance them. List of foods to be agreed with Arthur. New runs only.
-- [ ] Scroll of sanctity (Arthur): it covers the full 3 by 3 instead of a plus, so the diagonals are closed too. In return it is fragile: all the glyphs go out at once when you attack from inside in any way (blow, throw, staff, wand), or when you step out. Drinking, reading, changing gear and resting are fine. New runs only.
-  - Suggested, not yet agreed: whatever is already next to you when you read it is pushed out.
-- [ ] A new key room (Arthur): the counterweight. The key sits under a cage in a patch of dry grass. The cage hangs from a pulley, balanced by a weight that a hemp rope holds up. Set the grass alight, the rope burns through, the weight drops and the cage goes up. New runs only.
-  - Any fire will do: potion, bolt, incendiary dart, an explosion, a monster's own.
-  - No fire is provided (Arthur: we are not hand-holding). If you have no way to start one, you do not get the key. This goes for our key rooms in general.
-  - Suggested, not yet agreed: the rope is tied off high on the wall, out of reach of a blade; the clue is only in the description of the rope.
-- [ ] A new key room (Arthur): the cells. The key in a cage, five monsters in cells, all in plain sight, and one lever that opens everything at once. A lot, but not instant death. New runs only.
-  - Five cages along the walls, one monster in each, typical of the level and none from deeper down. They are set when the room is made, so there are no packs.
-  - You can see them and they can see you, but they can do nothing until the lever goes. The bars stop arrows and bolts.
-  - Bones under the lever: whoever pulled it last did not get far.
-  - The lever is on the wall farthest from the door, with the key's cage beside it. All five end up between you and the way out.
-  - Suggested, not yet agreed: now and then one of the five is a captive who would join you; kinds that hate each other may be neighbors.
 
 ## Soon: the uniques
 Arthur, 25 December: before the endgame and separate from it. The details are in [IDEAS.md](IDEAS.md).

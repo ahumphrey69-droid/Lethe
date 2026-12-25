@@ -171,7 +171,7 @@ const Side = {
       const i = el('i'), b = el('button', 'foe' + (m.enemy ? '' : ' friend') + (m.grudge ? ' grudge' : '') + (m.x === game.cursorX && m.y === game.cursorY ? ' chosen' : ''));
       i.style.width = m.maxHp ? clamp(m.hp / m.maxHp, 0, 1) * 100 + '%' : '100%';
       const moods = [m.grudge ? 'after you' : m.mood, m.trait, m.mutation, ...m.states.map(s => s.name.toLowerCase())].filter(Boolean).join(', ');
-      b.append(Sprite.draw(m.glyph, m.color, 34), el('span', 'who', el('span', 'name', m.name), el('span', 'mood', moods)), el('span', 'life', i));
+      b.append(Sprite.draw(m.glyph, m.color, 34), el('span', 'who', el('span', 'name', m.name, !m.enemy && m.mood !== 'captive' ? el('i', 'heart', '♥') : null), el('span', 'mood', moods)), el('span', 'life', i));
       b.onclick = () => this.lookAt(m);
       foes.append(b);
     }
@@ -235,7 +235,7 @@ const Words = {
     if (look) {
       const c = look.creature, who = el('p', 'seen');
       who.append(el('b', '', look.name), c ? [c.mood, c.trait, c.mutation, ...c.states.map(s => s.name.toLowerCase())].filter(Boolean).map(s => ', ' + s).join('') : '');
-      if (look.sneak) who.append(el('em', 'sneak', ` Unaware: strike first for ${look.sneak}× damage${look.fatal ? ', enough to kill' : ''}${look.sneak > 3 && playing !== '1' ? ', or throw for 3×' : ''}`));
+      if (look.sneak) who.append(el('em', 'sneak', ` Unaware: strike first for ${look.sneak}× damage${look.fatal ? ', enough to kill' : ''}${look.sneak > 3 ? ', or throw for 3×' : ''}`));
       box.push(who, ...look.facts.slice(0, 2).map(f => el('p', f.cls, f.text)));
       if (!c) { const p = this.read(ROWS - 2, MAP.x, COLS); if (p.length) box.splice(0, 1, paint('p', p)); }
       if (!View.wide) { const b = el('button', 'more', 'More'); b.dataset.do = 'read'; box.push(b); }

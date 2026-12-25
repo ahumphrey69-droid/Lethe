@@ -351,7 +351,9 @@ enum displayGlyph {
     G_ORB_ALTAR,
     G_LEFT_TRIANGLE,
     G_CHEST,
-    G_CHEST_OPEN
+    G_CHEST_OPEN,
+    G_ROPE,
+    G_COUNTERWEIGHT
 };
 
 enum graphicsModes {
@@ -693,6 +695,10 @@ enum tileType {
     SCALE_EMPTY,
     SCALE_DONE,
     PRICE_ALTAR,
+    HEMP_ROPE,
+    ROPE_BURNT,
+    CELL_LEVER,
+    CELL_CLOSED,
 
     NUMBER_TILETYPES,
 };
@@ -1832,6 +1838,9 @@ enum dungeonFeatureTypes {
     // goblin warren:
     DF_STENCH_BURN,
     DF_STENCH_SMOLDER,
+
+    // Lethe's own
+    DF_ROPE_BURNS,
 
     NUMBER_DUNGEON_FEATURES,
 };

@@ -332,12 +332,182 @@ void letheGone(const creature *monst) {
     if (lethe.grudge == monst) lethe.grudge = NULL;
 }
 
+/* ---------- The cells ---------- */
+
+boolean letheCaged(const creature *monst) { return (monst->bookkeepingFlags & MB_CAPTIVE) && isPosInMap(monst->loc) && pmapAt(monst->loc)->layers[DUNGEON] == CELL_CLOSED; }
+
+// A kind of monster that belongs on this level, can stand in a cell, and is worth being afraid of.
+static short whoIsInThere(const short *already, short count) {
+    long total = 0;
+    for (short pass = 0; pass < 2; pass++) {
+        long roll = pass ? rand_range(1, total) : 0;
+        for (short i = 0; i < gameConst->numberHordes; i++) {
+            const hordeType *h = &hordeCatalog[i];
+            const creatureType *who = &monsterCatalog[h->leaderType];
+            if (h->flags || h->spawnsIn || h->machine || h->frequency <= 0 || h->minLevel > rogue.depthLevel || h->maxLevel < rogue.depthLevel) continue;
+            if ((who->flags & (MONST_RESTRICTED_TO_LIQUID | MONST_SUBMERGES | MONST_IMMOBILE | MONST_INANIMATE | MONST_INVISIBLE | MONST_INVULNERABLE | MONST_ATTACKABLE_THRU_WALLS)) || !who->damage.upperBound || (who->abilityFlags & MA_KAMIKAZE)) continue;
+            short same = 0;
+            for (short k = 0; k < count; k++) same += already[k] == h->leaderType;
+            if (same > 1) continue;                 // never more than two of a kind
+            if (!pass) total += h->frequency;
+            else if ((roll -= h->frequency) <= 0) return h->leaderType;
+        }
+        if (!total) return MK_GOBLIN;
+    }
+    return MK_GOBLIN;
+}
+
+// Three times in four there is a page that can still be read on the desk of the writing room, and fruit in the garden.
+// The fruit comes on top of what the dungeon owes you: you had to find the garden first.
+static void leaveSomething(void) {
+    if ((HERE->room != LR_SCRIBE && HERE->room != LR_GARDENER) || !rand_percent(75)) return;
+    pos mark = INVALID_POS, spots[DCOLS * DROWS];
+    short count = 0;
+    for (short i = 0; i < DCOLS; i++) for (short j = 0; j < DROWS; j++) if (pmap[i][j].layers[SURFACE] == THE_REMAINS) mark = (pos){ i, j };
+    if (!isPosInMap(mark)) return;
+    for (short i = 0; i < DCOLS; i++) for (short j = 0; j < DROWS; j++) {
+        const pos p = { i, j };
+        if (pmapAt(p)->machineNumber != pmapAt(mark)->machineNumber || (pmapAt(p)->flags & (HAS_ITEM | HAS_STAIRS)) || posEq(p, mark)) continue;
+        if (HERE->room == LR_SCRIBE ? pmapAt(p)->layers[DUNGEON] == SHOP_COUNTER
+            : !cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_PATHING_BLOCKER) && pmapAt(p)->layers[DUNGEON] != DOOR && passableArcCount(i, j) < 2) spots[count++] = p;
+    }
+    if (!count) return;
+    item *gift = NULL;
+    do {
+        if (gift) deleteItem(gift);
+        gift = HERE->room == LR_SCRIBE ? generateItem(SCROLL, -1) : generateItem(FOOD, FRUIT);
+    } while (gift->category == SCROLL && gift->kind == SCROLL_ENCHANTING);          // those are counted out elsewhere
+    gift->originDepth = rogue.depthLevel;
+    placeItemAt(gift, spots[rand_range(0, count - 1)]);
+}
+
+// The floor under the rope has to be able to carry the fire to it.
+static void dryUnderRope(void) {
+    for (short i = 1; i < DCOLS - 1; i++) for (short j = 1; j < DROWS - 1; j++) if (pmap[i][j].layers[DUNGEON] == HEMP_ROPE) for (short dir = 0; dir < 4; dir++) {
+        const pos p = posNeighborInDirection((pos){ i, j }, dir);
+        if (!cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_SURFACE_EFFECTS | T_IS_FLAMMABLE)) pmapAt(p)->layers[SURFACE] = DEAD_GRASS;
+    }
+}
+
+// The room was built with a lever, the key and some old bones. Now five cells are cut into its walls, and somebody is put in each.
+static void fillCells(void) {
+    pos lever = INVALID_POS;
+    for (short i = 0; i < DCOLS; i++) for (short j = 0; j < DROWS; j++) if (pmap[i][j].layers[DUNGEON] == CELL_LEVER) lever = (pos){ i, j };
+    if (!isPosInMap(lever)) return;
+    const short room = pmapAt(lever)->machineNumber;
+    short who[5], made = 0;
+    pos cells[5];
+    for (short dir = 0; dir < 4; dir++) {           // whoever pulled it last
+        const pos p = posNeighborInDirection(lever, dir);
+        if (isPosInMap(p) && pmapAt(p)->machineNumber == room && !cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_SURFACE_EFFECTS)) pmapAt(p)->layers[SURFACE] = BONES;
+    }
+    // The small cage stands beside the lever.
+    pos cage = INVALID_POS, beside = INVALID_POS;
+    for (short i = 0; i < DCOLS; i++) for (short j = 0; j < DROWS; j++) if (pmap[i][j].machineNumber == room && pmap[i][j].layers[DUNGEON] == ALTAR_CAGE_RETRACTABLE) cage = (pos){ i, j };
+    for (short far = 1; far <= 2 && !isPosInMap(beside); far++) for (short i = -far; i <= far; i++) for (short j = -far; j <= far; j++) {
+        const pos p = { lever.x + i, lever.y + j };
+        if (!isPosInMap(p) || pmapAt(p)->machineNumber != room || (abs(i) + abs(j)) < 2 || cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY | T_PATHING_BLOCKER) || (pmapAt(p)->flags & (HAS_ITEM | HAS_MONSTER | HAS_STAIRS))
+            || passableArcCount(p.x, p.y) > 1 || pmapAt(p)->layers[DUNGEON] == DOOR || !openPathBetween(p, lever) || (HERE->chest.x && distanceBetween(p, HERE->chest) < 3)) continue;
+        beside = p;
+    }
+    if (isPosInMap(cage) && isPosInMap(beside) && distanceBetween(cage, lever) > distanceBetween(beside, lever)) {
+        item *key = itemAtLoc(cage);
+        pmapAt(beside)->layers[DUNGEON] = ALTAR_CAGE_RETRACTABLE;
+        pmapAt(beside)->layers[SURFACE] = NOTHING;
+        pmapAt(beside)->flags |= IMPREGNABLE;
+        pmapAt(cage)->layers[DUNGEON] = FLOOR;
+        if (key) { pmapAt(cage)->flags &= ~HAS_ITEM; key->loc = beside; pmapAt(beside)->flags |= HAS_ITEM; }
+    }
+    for (short strict = 2; strict >= 0 && made < 5; strict--) {
+        pos spots[DCOLS * 4];
+        short count = 0;
+        for (short i = 1; i < DCOLS - 1; i++) for (short j = 1; j < DROWS - 1; j++) {
+            const pos p = { i, j };
+            if (!cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY) || (pmapAt(p)->layers[DUNGEON] != WALL && pmapAt(p)->layers[DUNGEON] != GRANITE && pmapAt(p)->layers[DUNGEON] != TORCH_WALL)
+                || (pmapAt(p)->machineNumber && pmapAt(p)->machineNumber != room) || distanceBetween(p, lever) < 1 + strict) continue;
+            short inside = 0, outside = 0;
+            for (short dir = 0; dir < 8; dir++) {
+                const pos n = posNeighborInDirection(p, dir);
+                const boolean solid = cellHasTerrainFlag(n, T_OBSTRUCTS_PASSABILITY) && !cellHasTMFlag(n, TM_IS_SECRET | TM_PROMOTES_WITH_KEY | TM_CONNECTS_LEVEL);
+                const boolean ours = pmapAt(n)->machineNumber == room && (pmapAt(n)->flags & IS_IN_MACHINE);
+                if (solid) continue;
+                if (!ours || pmapAt(n)->layers[DUNGEON] == DOOR || pmapAt(n)->layers[DUNGEON] == LOCKED_DOOR) outside++;
+                else if (dir < 4) inside++;
+            }
+            if (inside != 1 || outside) continue;
+            boolean crowded = false;
+            for (short k = 0; k < made; k++) crowded |= distanceBetween(p, cells[k]) <= strict;
+            if (!crowded && count < DCOLS * 4) spots[count++] = p;
+        }
+        while (count && made < 5) {
+            const short pick = rand_range(0, count - 1);
+            const pos p = spots[pick];
+            cells[made++] = p;
+            short left = 0;
+            for (short k = 0; k < count; k++) if (distanceBetween(spots[k], p) > strict) spots[left++] = spots[k];
+            count = left;
+        }
+    }
+    // A crooked room can run out of wall. The rest stand on the floor, against a wall, where they are in nobody's way.
+    while (made < 5) {
+        pos spots[DCOLS * DROWS];
+        short count = 0;
+        for (short i = 1; i < DCOLS - 1; i++) for (short j = 1; j < DROWS - 1; j++) {
+            const pos p = { i, j };
+            if (pmapAt(p)->machineNumber != room || cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY | T_PATHING_BLOCKER) || (pmapAt(p)->flags & (HAS_ITEM | HAS_MONSTER | HAS_PLAYER | HAS_STAIRS))
+                || pmapAt(p)->layers[DUNGEON] == DOOR || distanceBetween(p, lever) < 3 || (HERE->chest.x && distanceBetween(p, HERE->chest) < 3) || passableArcCount(i, j) > 1) continue;
+            boolean nearDoor = false;
+            for (short dir = 0; dir < 8; dir++) { const pos n = posNeighborInDirection(p, dir); nearDoor |= pmapAt(n)->layers[DUNGEON] == DOOR || (pmapAt(n)->machineNumber != room && !cellHasTerrainFlag(n, T_OBSTRUCTS_PASSABILITY)); }
+            if (!nearDoor) spots[count++] = p;
+        }
+        if (!count) break;
+        cells[made] = spots[rand_range(0, count - 1)];
+        pmapAt(cells[made++])->layers[DUNGEON] = CELL_CLOSED;
+    }
+    for (short k = 0; k < made; k++) {
+        const pos p = cells[k];
+        for (enum dungeonLayers layer = 0; layer < NUMBER_TERRAIN_LAYERS; layer++) pmapAt(p)->layers[layer] = layer == DUNGEON ? CELL_CLOSED : NOTHING;
+        pmapAt(p)->machineNumber = room;
+        pmapAt(p)->flags |= IS_IN_MACHINE | IMPREGNABLE | HAS_MONSTER;
+        who[k] = whoIsInThere(who, k);
+        creature *monst = generateMonster(who[k], false, false);
+        monst->loc = p;
+        monst->bookkeepingFlags |= MB_CAPTIVE;
+        monst->creatureState = MONSTER_WANDERING;
+        monst->machineHome = room;
+        monst->spawnDepth = rogue.depthLevel;
+    }
+#ifdef LETHE_TEST
+    if (lethe_trace) { printf("T cells depth %i made %i:", rogue.depthLevel, made); for (short k = 0; k < made; k++) printf(" %s", monsterCatalog[who[k]].monsterName); printf("\n"); }
+#endif
+}
+
+void letheUncage(short machineNumber) {
+    short count = 0;
+    for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {
+        creature *monst = nextCreature(&it);
+        if (!(monst->bookkeepingFlags & MB_CAPTIVE) || monst->machineHome != machineNumber || monst->spawnDepth != rogue.depthLevel || pmapAt(monst->loc)->machineNumber != machineNumber
+            || pmapAt(monst->loc)->layers[DUNGEON] != MONSTER_CAGE_OPEN) continue;
+        monst->bookkeepingFlags &= ~MB_CAPTIVE;
+        monst->creatureState = MONSTER_TRACKING_SCENT;
+        monst->lastSeenPlayerAt = player.loc;
+        monst->ticksUntilTurn = 100 + 20 * count++;
+        refreshDungeonCell(monst->loc);
+    }
+    if (!count) return;
+    remember(6, "pulled a lever on depth %i, and let everything out", rogue.depthLevel);
+    rogue.disturbed = true;
+}
+
 void letheLevelReady(void) {
     letheLevel *here = HERE;
     for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {
         creature *monst = nextCreature(&it);
         if (monst->bookkeepingFlags & MB_CAPTIVE) letheChristen(monst);
     }
+    leaveSomething();
+    fillCells();
+    dryUnderRope();
     letheArrived();
 #ifdef LETHE_TEST
     if (lethe_force == 60) {            // a level that is all known, with a prisoner by the stairs
@@ -591,6 +761,51 @@ boolean letheForceChest(pos loc) {
     return true;
 }
 
+/* ---------- Sanctuary ---------- */
+
+void letheSanctify(void) {
+    letheDesecrate();                               // one at a time
+    HERE->sanctuary = true;
+    for (short i = -1; i <= 1; i++) for (short j = -1; j <= 1; j++) {
+        const pos p = { player.loc.x + i, player.loc.y + j };
+        if (!isPosInMap(p) || cellHasTerrainFlag(p, T_OBSTRUCTS_SURFACE_EFFECTS)) continue;
+        pmapAt(p)->layers[SURFACE] = SACRED_GLYPH;
+        refreshDungeonCell(p);
+    }
+    createFlare(player.loc.x, player.loc.y, EMPOWERMENT_LIGHT);
+    // Whatever was already beside you is put outside.
+    for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {
+        creature *monst = nextCreature(&it);
+        if (!cellHasTerrainFlag(monst->loc, T_SACRED) || distanceBetween(monst->loc, player.loc) > 1 || monst->creatureState == MONSTER_ALLY
+            || (monst->bookkeepingFlags & MB_CAPTIVE) || (monst->info.flags & (MONST_IMMOBILE | MONST_INVULNERABLE | MONST_RESTRICTED_TO_LIQUID | MONST_ATTACKABLE_THRU_WALLS))) continue;
+        const pos to = getQualifyingPathLocNear(monst->loc, true, T_DIVIDES_LEVEL, 0, avoidedFlagsForMonster(&(monst->info)) | T_SACRED, HAS_MONSTER | HAS_PLAYER | HAS_STAIRS, true);
+        if (!isPosInMap(to)) continue;
+        const pos from = monst->loc;
+        pmapAt(from)->flags &= ~HAS_MONSTER;
+        monst->loc = to;
+        pmapAt(to)->flags |= HAS_MONSTER;
+        monst->bookkeepingFlags &= ~MB_SEIZING;
+        monst->ticksUntilTurn = max(monst->ticksUntilTurn, 100);
+        refreshDungeonCell(from);
+        refreshDungeonCell(to);
+        applyInstantTileEffectsToCreature(monst);
+    }
+    player.bookkeepingFlags &= ~MB_SEIZED;
+    updateVision(true);
+}
+
+void letheDesecrate(void) {
+    if (!HERE->sanctuary) return;
+    HERE->sanctuary = false;
+    for (short i = 0; i < DCOLS; i++) for (short j = 0; j < DROWS; j++) if (pmap[i][j].layers[SURFACE] == SACRED_GLYPH) {
+        pmap[i][j].layers[SURFACE] = NOTHING;
+        refreshDungeonCell((pos){ i, j });
+    }
+    updateVision(true);
+    message("the glyphs around you go out.", 0);
+    uiEvent("snuff", player.loc, player.loc, 0, NULL);
+}
+
 /* ---------- Doors ---------- */
 
 static const char *whichWay(pos from, pos to) {
@@ -739,6 +954,9 @@ boolean letheDescribe(char *buf, pos loc) {
     if (cellHasTerrainType(loc, CHEST_CLOSED)) describeChest(buf);
     else if (cellHasTerrainType(loc, THE_REMAINS) && pmapAt(loc)->flags & IS_IN_MACHINE && HERE->room) tellRoom(title, buf, rogue.depthLevel);
     else if (cellHasTerrainType(loc, VOICE_DOOR)) strcpy(buf, "A heavy door with a bar across it, on this side. Whoever barred it wanted something to stay in.");
+    else if (cellHasTerrainType(loc, HEMP_ROPE)) strcpy(buf, "An old hemp rope runs down out of a slot in the wall and is made fast to a ring, well above your reach. It is stretched as tight as a bowstring. With your hand on the stones beside it, you can feel something shift behind them.");
+    else if (cellHasTerrainType(loc, ROPE_BURNT)) strcpy(buf, "What is left of a rope, and the great stone that used to hang from it.");
+    else if (cellHasTerrainType(loc, CELL_LEVER)) strcpy(buf, "One lever. The chains that run from it go to every cage in the room, the small one and the big ones. The bones under it do not look as if they got very far.");
     else if (cellHasTerrainType(loc, GREEDY_ALTAR)) strcpy(buf, itemAtLoc(loc) ? "An altar, with nothing at all to stop you." : "An altar.");
     else if (cellHasTerrainType(loc, SCALE_EMPTY) || cellHasTerrainType(loc, SCALE_LADEN)) strcpy(buf, notices[LR_SCALES].text);
     else if (cellHasTerrainType(loc, PRICE_ALTAR)) strcpy(buf, notices[LR_PRICE].text);
@@ -753,6 +971,7 @@ void letheTurn(void) {
     if (lethe_force == 50 || lethe_force == 60) { player.info.maxHP = max(player.info.maxHP, 300); player.currentHP = player.info.maxHP; player.status[STATUS_NUTRITION] = STOMACH_SIZE; }      // a tester who does not die
 #endif
     letheLevel *here = HERE;
+    if (here->sanctuary && !cellHasTerrainFlag(player.loc, T_SACRED)) letheDesecrate();
     letheRemembers();
     if (rogue.gameHasEnded || !here->room || here->met) return;
     for (short i = max(0, player.loc.x - 9); i <= min(DCOLS - 1, player.loc.x + 9); i++) {
@@ -804,8 +1023,35 @@ static short flood(boolean seen[DCOLS][DROWS], pos from, boolean ourDoorOpen, bo
     return tail;
 }
 
+static void auditKeyRooms(void) {
+    pos mark = INVALID_POS;
+    for (short i = 0; i < DCOLS; i++) for (short j = 0; j < DROWS; j++) if (pmap[i][j].layers[DUNGEON] == HEMP_ROPE || pmap[i][j].layers[DUNGEON] == CELL_LEVER) mark = (pos){ i, j };
+    if (!isPosInMap(mark)) return;
+    const boolean rope = pmapAt(mark)->layers[DUNGEON] == HEMP_ROPE;
+    const short room = pmapAt(mark)->machineNumber;
+    short cages = 0, cells = 0, keys = 0, people = 0, fuel = 0, floorN = 0;
+    char problems[200] = "", names[300] = "";
+    for (short i = 0; i < DCOLS; i++) for (short j = 0; j < DROWS; j++) if (pmap[i][j].machineNumber == room) {
+        const pos p = { i, j };
+        if (pmap[i][j].layers[DUNGEON] == ALTAR_CAGE_RETRACTABLE) { cages++; item *k = itemAtLoc(p); if (k) keys++; }
+        if (!cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY)) floorN++;
+        if (pmap[i][j].layers[DUNGEON] == CELL_CLOSED) { cells++; creature *m = monsterAtLoc(p); if (m) { people++; strcat(names, " "); strcat(names, m->info.monsterName); if (!letheCaged(m)) strcat(problems, " loose"); } }
+    }
+    for (short dir = 0; dir < 4; dir++) { const pos p = posNeighborInDirection(mark, dir); if (isPosInMap(p) && pmapAt(p)->machineNumber == room && cellHasTerrainFlag(p, T_IS_FLAMMABLE)) fuel++; }
+    if (cages != 1 || keys != 1) sprintf(problems + strlen(problems), " no-key-in-cage(%i cages %i keys)", cages, keys);
+    if (rope && !fuel) strcat(problems, " rope-out-of-reach-of-grass");
+    if (!rope && (cells != 5 || people != 5)) strcat(problems, " not-five");
+    printf("KEYROOM %s seed %llu depth %i floor %i cells %i%s%s%s\n", rope ? "rope" : "cells", (unsigned long long) rogue.seed, rogue.depthLevel, floorN, cells, names, problems[0] ? " PROBLEM" : "", problems);
+    if (lethe_force == 99) for (short j = 0; j < DROWS; j++) {
+        char row[DCOLS + 2]; short n = 0;
+        for (short i = 0; i < DCOLS; i++) { const enum tileType t = pmap[i][j].layers[DUNGEON]; row[n++] = pmap[i][j].machineNumber != room && !cellHasTerrainFlag((pos){ i, j }, T_OBSTRUCTS_PASSABILITY) ? ',' : t == HEMP_ROPE ? 'R' : t == CELL_LEVER ? 'L' : t == CELL_CLOSED ? 'C' : t == ALTAR_CAGE_RETRACTABLE ? 'K' : t == DOOR || t == LOCKED_DOOR || t == SECRET_DOOR ? '+' : cellHasTerrainFlag((pos){ i, j }, T_OBSTRUCTS_PASSABILITY) ? ' ' : pmap[i][j].layers[SURFACE] == BONES ? '%' : '.'; }
+        row[n] = 0; printf("KEYMAP %s\n", row);
+    }
+}
+
 // Prints one line for the level just made, and one for everything that is wrong with it.
 void letheAudit(void) {
+    auditKeyRooms();
     static boolean shut[DCOLS][DROWS], open[DCOLS][DROWS], boxed[DCOLS][DROWS];
     const letheLevel *here = HERE;
     short machine = 0, inside = 0, doors = 0, count[NUMBER_TILETYPES] = {0}, items = 0, keys = 0, living = 0;
@@ -840,7 +1086,7 @@ void letheAudit(void) {
         if (here->room == LR_SCALES && (count[SCALE_LADEN] != 1 || count[SCALE_EMPTY] != 1 || items != 1)) BAD("scales %i %i, %i items", count[SCALE_LADEN], count[SCALE_EMPTY], items);
         if (here->room == LR_PRICE && (count[PRICE_ALTAR] != 1 || items != 1)) BAD("price altars %i, %i items", count[PRICE_ALTAR], items);
         if (here->room == LR_CACHE && items < 3) BAD("%i items in the cache", items);
-        if (here->room <= LR_STORIES && items) BAD("%i items where there should be nothing", items);
+        if (here->room <= LR_STORIES && items > (here->room == LR_SCRIBE || here->room == LR_GARDENER)) BAD("%i items where there should be nothing", items);
         if (here->room == LR_VOICE && !living) BAD("nobody behind the voice");
         if (here->room != LR_VOICE && living) BAD("%i creatures inside", living);
         if (keys) BAD("a key inside");

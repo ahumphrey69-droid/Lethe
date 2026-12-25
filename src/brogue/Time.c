@@ -1100,6 +1100,8 @@ void activateMachine(short machineNumber) {
         }
     }
 
+    letheUncage(machineNumber);
+
     monsterCount = maxMonsters = 0;
     creature **activatedMonsterList = NULL;
     for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {
@@ -1260,7 +1262,8 @@ boolean exposeTileToFire(short x, short y, boolean alwaysIgnite) {
                 if (layer == GAS) {
                     pmap[x][y].volume = 0; // Flammable gas burns its volume away.
                 }
-                promoteTile(x, y, layer, !explosivePromotion);
+                // A burning rope lets go of what it holds, so it counts as thrown rather than burned.
+                promoteTile(x, y, layer, !explosivePromotion && pmap[x][y].layers[layer] != HEMP_ROPE);
             }
         }
         refreshDungeonCell((pos){ x, y });

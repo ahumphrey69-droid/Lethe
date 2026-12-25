@@ -62,7 +62,7 @@ const Sheet = {
       this.asked = key;
       if (ask) this.ask(ask); else if (this.open === 'ask') this.hide();
     }
-    if (this.open && this.open !== 'ask' && this.open !== 'lives' && this.open !== 'confirm' && (View.page || game.context === UI.ACK || game.context === UI.TARGET)) this.hide();
+    if (this.open && this.open !== 'ask' && this.open !== 'lives' && this.open !== 'confirm' && this.open !== 'passed' && (View.page || game.context === UI.ACK || game.context === UI.TARGET)) this.hide();
   },
 
   ask(q) {
@@ -156,8 +156,12 @@ const Sheet = {
     const bits = [`Depth ${life.depth}`, `${life.turns.toLocaleString()} turns`, life.gold ? `${life.gold.toLocaleString()} gold` : ''].filter(Boolean).join(' · ');
     const body = el('div', 'grave', el('p', 'line', line), rest.length ? el('ul', '', ...rest.map(t => el('li', '', t))) : null, el('p', 'dim', bits));
     if (life.gear.length) body.append(el('p', 'dim', 'Carrying ' + life.gear.map(g => bare(g).replace(/\s*[<[][^>\]]*[>\]]\??/g, '')).join(', ')));
-    const go = el('button', 'gold', 'Forget, and begin again'); go.onclick = () => this.leave();
+    const go = el('button', 'gold', 'Forget, and begin again...'); go.onclick = () => this.leave();
     this.show('grave', life.won ? 'You came back up' : life.quit ? 'You gave up' : now ? 'A new life' : 'You died', body, el('footer', '', go));
+  },
+  passed(run) {
+    const ok = el('button', 'gold', 'Forget, and begin again...'); ok.onclick = () => this.hide();
+    this.show('passed', 'The dungeon has changed', el('div', 'question', el('p', '', `The run you had in progress${run.depth ? `, on depth ${run.depth},` : ''} belongs to an earlier version and cannot go on. Your past lives are all still here.`)), el('footer', '', ok), 'small');
   },
   leave() { this.hide(); this.leaving = performance.now(); document.body.classList.add('leaving'); this.update(); },
 
@@ -208,7 +212,7 @@ const Shot = {
     return ready || all.find(s => s.weapon) || all.find(s => s.way === 'zap') || null;
   },
   update() {
-    const b = $('shoot'), l = Side.look, s = l && l.creature && l.creature.enemy ? this.best() : null;
+    const b = $('shoot'), l = Side.look, s = l && l.creature && l.creature.enemy && l.creature.mood !== 'caged' ? this.best() : null;
     b.hidden = !s;
     if (!s) return;
     const why = l.shot === 'far' ? 'too far to throw' : l.shot === 'blocked' ? 'something in the way' : '';

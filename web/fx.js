@@ -113,6 +113,7 @@ const Fx = {
       case 'toll': this.word(x1, y1, `−${amount} for good`, '#7fd6a0', 0.6, 1600); this.ring(x1, y1, '#7fd6a0', 1.6, 0.1, 900, 4); break;
       case 'grow': this.ring(x1, y1, '#7fd08a', 0.2, 1.4, 700, 4); this.sparks(x1, y1, '#a9f0b2', 14, 1.1, 700); break;
       case 'grudge': this.ring(x1, y1, '#ff5a3c', 2.4, 0.4, 800, 5); break;
+      case 'snuff': this.ring(x1, y1, '#ffe2a0', 1.5, 0.2, 420, 3); break;
       case 'hide': this.ring(x1, y1, '#8f7ad0', 1.4, 0.2, 480, 3); break;
     }
   },

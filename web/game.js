@@ -64,7 +64,7 @@ const Run = {
   save(name, data) {
     if (this.over && !game.inGame) return;                // the dead stay dead
     if (!this.id || this.over) {
-      this.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7); this.n = 0; this.rules = playing; this.over = false;
+      this.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7); this.n = 0; this.rules = RULES; this.over = false;
       if (unplayed) { Store.write([], [], { ['aside-' + unplayed.id]: unplayed }); unplayed = null; }      // never overwrite a run that is not over
     }
     this.name = name; this.n++;
@@ -78,7 +78,6 @@ const Run = {
     Store.write([], [], { ended: this.id, lives: Lives.list.slice(0, 200) });
   }
 };
-let playing = RULES;      // the rules of the engine that is loaded
 let unplayed = null;      // a run that is not over but could not be opened
 
 const Lives = {
@@ -100,7 +99,7 @@ zero.port1.onmessage = () => { const f = zeroDone; zeroDone = null; if (f) f(); 
 
 const Host = window.Host = {
   present(cells, layers, state) {
-    View.update(M.HEAPU8.slice(cells, cells + COLS * ROWS * 8), M.HEAPU8.slice(layers, layers + COLS * ROWS), M.HEAP32.subarray(state >> 2, (state >> 2) + (playing === '1' ? 14 : FIELDS.length)));
+    View.update(M.HEAPU8.slice(cells, cells + COLS * ROWS * 8), M.HEAPU8.slice(layers, layers + COLS * ROWS), M.HEAP32.subarray(state >> 2, (state >> 2) + FIELDS.length));
   },
   report(json) { Side.report(JSON.parse(json)); },
   event(what, x0, y0, x1, y1, amount, glyph, rgb) {
@@ -147,8 +146,6 @@ const Host = window.Host = {
     const gone = [...known.keys()].filter(name => !now.has(name));
     if (puts.length || gone.length) Store.write(puts, gone, {});
     known = now;
-    // Back at the title with an older run finished: the next one plays by today's rules.
-    if (!game.inGame && View.page && playing !== RULES && Run.over && !this.leaving) { this.leaving = true; location.reload(); }
   }
 };
 
@@ -176,13 +173,12 @@ function fail(error) {
 }
 $('reload').onclick = () => location.reload();
 
-// The engine that plays by the given rules. Older ones are kept so that a run finishes as it began.
-function engine(rules) {
-  const at = rules === RULES ? '' : 'engines/' + rules + '/', tag = rules === RULES ? '?v=' + VERSION : '';
+function engine() {
+  const tag = '?v=' + VERSION;
   return new Promise((done, failed) => {
     const s = document.createElement('script');
-    s.src = at + 'brogue.js' + tag;
-    s.onload = () => done(name => at + name + tag);
+    s.src = 'brogue.js' + tag;
+    s.onload = () => done(name => name + tag);
     s.onerror = () => failed(new Error('The game could not be loaded. Check your connection and try again.'));
     document.head.append(s);
   });
@@ -204,14 +200,16 @@ async function boot() {
   for (let i = files.length - 1; i >= 0; i--) if (/\.broguesave$/.test(files[i][0])) files.splice(i, 1);
 
   // The newest copy first. If the game never got going with it last time, the one before; if neither, the title offers it again.
-  const choices = Run.choices(meta), tried = meta.trying || [];
+  // A run only ever plays by the rules it began with. When those have changed, it ends here, and the page says so once.
+  const every = Run.choices(meta), choices = every.filter(c => c.rules === RULES), tried = meta.trying || [];
   const again = sessionStorage.getItem('lethe-continue');
   sessionStorage.removeItem('lethe-continue');
   const copy = choices.find(c => !tried.includes(c.id + c.n)) || (again && choices[0]) || null;
   if (choices.length && !copy) unplayed = choices[0];
-  playing = copy ? copy.rules : RULES;
+  const old = !choices.length && every[0];
+  if (old) Store.write([], [], { ended: old.id });
 
-  const locate = await engine(playing);
+  const locate = await engine();
   M = await createBrogue({
     locateFile: locate,
     print: console.log, printErr: console.warn,
@@ -241,6 +239,7 @@ async function boot() {
     Store.write([], [], { trying: [...tried, copy.id + copy.n].slice(-4) });      // the first save after this clears it
     args.push('-o', name);
   }
+  if (old) setTimeout(() => Sheet.passed(old), 600);
   M.callMain(args);
 }
 // On its own site the game installs like an app and works offline. Inside claude.ai this quietly does nothing.

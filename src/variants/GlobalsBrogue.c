@@ -617,6 +617,21 @@ const blueprint blueprintCatalog_Brogue[] = {
         {0,         STATUE_INERT,DUNGEON,       {3, 3},     3,          0,          -1,         MK_SENTINEL,    2,              0,          0,          (MF_NOT_IN_HALLWAY | MF_TREAT_AS_BLOCKING | MF_IN_VIEW_OF_ORIGIN)},
         {DF_ASH,    0,          0,              {2, 3},     0,          0,          -1,         0,              0,              0,          0,          0}}},
 
+    // Key rooms of our own. These are drawn at random, like Brogue's.
+    {"The counterweight -- key in a cage in dry grass; burn the rope on the wall to drop the weight that lifts the cage",
+    {2, 14}, {35, 90}, 14, 5, 0, (BP_ROOM | BP_PURGE_INTERIOR | BP_SURROUND_WITH_WALLS | BP_ADOPT_ITEM | BP_OPEN_INTERIOR), {
+        {0, ALTAR_CAGE_RETRACTABLE, DUNGEON, {1,1}, 1, 0, -1, 0, 2, 0, 0, (MF_ADOPT_ITEM | MF_IMPREGNABLE | MF_TREAT_AS_BLOCKING | MF_NOT_IN_HALLWAY | MF_FAR_FROM_ORIGIN)},
+        {0, HEMP_ROPE, DUNGEON, {1,1}, 1, 0, -1, 0, 1, 0, 0, (MF_BUILD_IN_WALLS | MF_IMPREGNABLE | MF_NOT_ON_LEVEL_PERIMETER)},
+        {0, GRASS, SURFACE, {3,8}, 0, 0, -1, 0, 1, 0, 0, 0},
+        {DF_DEAD_FOLIAGE, 0, SURFACE, {0,2}, 0, 0, -1, 0, 1, 0, 0, 0},
+        {0, DEAD_GRASS, SURFACE, {0,0}, 0, 0, -1, 0, 0, 0, 0, (MF_EVERYWHERE)}}},
+    {"The cells -- key in a cage beside a lever; the lever opens that cage and five others",
+    {2, AMULET_LEVEL}, {45, 110}, 14, 4, 0, (BP_ROOM | BP_PURGE_INTERIOR | BP_SURROUND_WITH_WALLS | BP_ADOPT_ITEM | BP_OPEN_INTERIOR | BP_IMPREGNABLE), {
+        {0, CELL_LEVER, DUNGEON, {1,1}, 1, 0, -1, 0, 1, 0, 0, (MF_BUILD_IN_WALLS | MF_IMPREGNABLE | MF_FAR_FROM_ORIGIN | MF_NOT_ON_LEVEL_PERIMETER)},
+        {0, ALTAR_CAGE_RETRACTABLE, DUNGEON, {1,1}, 1, 0, -1, 0, 1, 0, 0, (MF_ADOPT_ITEM | MF_IMPREGNABLE | MF_TREAT_AS_BLOCKING | MF_NOT_IN_HALLWAY | MF_FAR_FROM_ORIGIN)},
+        {DF_BONES, 0, 0, {1,2}, 0, 0, -1, 0, 1, 0, 0, (MF_NEAR_ORIGIN)},
+        {DF_AMBIENT_BLOOD, 0, 0, {1,2}, 0, 0, -1, 0, 1, 0, 0, 0}}},
+
     // Lethe's own, in the order of enum letheRooms. They are asked for by name and never drawn at random, so their frequency is 0.
     {"The shop",
     {1, DEEPEST_LEVEL}, {12, 70}, 0, 4, 0, (BP_ROOM | BP_PURGE_INTERIOR | BP_SURROUND_WITH_WALLS), {
@@ -772,7 +787,7 @@ itemTable scrollTable_Brogue[] = {
     {"recharging",          itemTitles[4], "",  12, 375,    0, 0, {0,0,0}, false, false, 1,  false, "The power bound up in this parchment will instantly recharge all of your staffs and charms."},
     {"protect armor",       itemTitles[5], "",  10, 400,    0, 0, {0,0,0}, false, false, 1,  false, "This ceremonial shielding magic will permanently proof your equipped armor against degradation by acid and remove any curses on it."},
     {"protect weapon",      itemTitles[6], "",  10, 400,    0, 0, {0,0,0}, false, false, 1,  false, "This ceremonial shielding magic will permanently proof your equipped weapon against degradation by acid and remove any curses on it."},
-    {"sanctuary",           itemTitles[7], "",  10, 500,    0, 0, {0,0,0}, false, false, 1,  false, "This protection rite will imbue the area with powerful warding glyphs, when released over plain ground. Monsters will not willingly set foot on the affected area."},
+    {"sanctuary",           itemTitles[7], "",  10, 500,    0, 0, {0,0,0}, false, false, 1,  false, "This rite draws a square of warding glyphs around you and drives out whatever is standing in it. No enemy will set foot there, though it can still shoot, spit and cast. The peace is a fragile one: the glyphs go out the moment you strike, throw or cast from among them, or step off them."},
     {"magic mapping",       itemTitles[8], "",  12, 500,    0, 0, {0,0,0}, false, false, 1,  false, "This powerful scouting magic will etch a purple-hued image of crystal clarity into your memory, alerting you to the precise layout of the level and revealing all traps, secret doors and hidden levers."},
     {"negation",            itemTitles[9], "",  8,  400,    0, 0, {0,0,0}, false, false, 1,  false, "When this powerful anti-magic is released, all creatures (including yourself) and all items lying on the ground within your field of view will be exposed to its blast and stripped of magic. Creatures animated purely by magic will die. Potions, scrolls, items being held by other creatures and items in your inventory will not be affected."},
     {"shattering",          itemTitles[10],"",  8,  500,    0, 0, {0,0,0}, false, false, 1,  false, "This strange incantation will alter the physical structure of nearby stone, causing it to evaporate into the air over the ensuing minutes."},

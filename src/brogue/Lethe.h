@@ -30,6 +30,7 @@ typedef struct letheLevel {
     boolean secretKnown;                // found by searching, and made safe
     short picked;                       // turns spent on the lock
     struct item *inside[CHEST_MAX_ITEMS];
+    boolean sanctuary;                  // the glyphs of the scroll are here, and you are on them
     struct creature *owner;             // only ever compared, never followed, unless found among the living
     char ownerName[40];
 } letheLevel;
@@ -85,6 +86,10 @@ void letheAddRooms(void);                                   // while a level is 
 void letheStashChest(void);                                 // after its items are placed
 void letheLevelReady(void);                                 // after its monsters are placed
 void letheGone(const struct creature *monst);
+boolean letheCaged(const struct creature *monst);           // behind the bars of a cell
+void letheUncage(short machineNumber);                      // the lever has been pulled
+void letheSanctify(void);                                   // the scroll of sanctuary
+void letheDesecrate(void);                                  // you struck from inside, or left
 void letheTurn(void);                                       // at the end of each turn
 boolean letheBump(pos loc, boolean *acted);                 // walking into one of our things; true if that was the whole move
 boolean letheCanBump(pos loc);

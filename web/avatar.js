@@ -10,6 +10,7 @@ const Avatar = (() => {
   const W_RUNE = ['#ffcf1a', '#8a2bff', '#ff8fc4', '#d070ff', '#b8641e', '#ff36e6', '#ff7414', '#ff1c24', CURSED, CURSED];
   // multiplicity, mutuality, absorption, reprisal, immunity, reflection, respiration, dampening, silence, burden, vulnerability, immolation
   const A_RUNE = ['#d070ff', '#ffab8f', '#16dcc4', '#ff2370', '#fff0a0', '#6fd0ff', '#35f09a', '#a8708e', '#3f63ff', CURSED, CURSED, CURSED];
+  const FAINT = { 1: 1.6, 7: 2.4 };          // colors that would sink into the leather start a little stronger
   const GEM = [[1, .25, .22], [.3, .75, 1]];
   const HAND = { right: [.243, .512], left: [.716, .507] };
 
@@ -19,8 +20,9 @@ const Avatar = (() => {
     if (g.cursed) return { color: CURSED, level: 5, bad: true };
     if (!plus && g.runic < 0) return null;
     // White means well made, and only gleams. A color means magic, and burns.
-    const rune = runes === A_RUNE && g.runic > 7 && playing < 5 ? g.runic + 1 : g.runic;    // before the rune of silence, the bad ones came one sooner
-    return { color: g.runic >= 0 ? runes[rune] || PLAIN : PLAIN, plain: g.runic < 0, level: Math.min(9, Math.max(plus, g.runic >= 0 ? 2 : 0)) };
+    // A rune shows from the moment it is known, whatever the plus, and grows from there.
+    if (g.runic >= 0) return { color: runes[g.runic] || PLAIN, plain: false, level: 5 + (runes === A_RUNE && FAINT[g.runic] || 0) + .6 * Math.min(8, plus) };
+    return { color: PLAIN, plain: true, level: Math.min(9, plus) };
   }
 
   const VERTEX = `#version 300 es
@@ -92,7 +94,7 @@ const Avatar = (() => {
     for (int k = 0; k < 3; k++) {
       vec4 on = k == 0 ? onWeapon : k == 1 ? onArmor : vec4(1., .52, .12, burn);
       if (on.a <= 0.) continue;
-      float l = min(on.a, 1.1), sick = k == 0 ? bad.x : k == 1 ? bad.y : 0., b = bright * pulse * mix(1., seen, .8) * (sick > 0. ? .62 : 1.);
+      float l = min(on.a, 1.32), sick = k == 0 ? bad.x : k == 1 ? bad.y : 0., b = bright * pulse * mix(1., seen, .8) * (sick > 0. ? .62 : 1.);
       vec3 col = on.rgb * on.rgb, hot = col * .55 + .45;
       if (k < 2 && plain[k] > 0.) {            // a gleam on the piece itself: no flames, nothing rising
         float own = k == 0 ? w.a : m.g * (1. - w.a);

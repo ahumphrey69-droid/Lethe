@@ -31,7 +31,7 @@
 static const char TileProcessing[TILE_ROWS][TILE_COLS+1] = {
     "ffffffffffffffff", "ssssssssssssssss", "#t##########t#t#", "tttttttttttt###t",
     "#ttttttttttttttt", "ttttttttttt#####", "#ttttttttttttttt", "ttttttttttt#####",
-    "################", "############ff##", "################", "################",
+    "################", "############ffff", "################", "################",
     "tttttttttttttttt", "ttttttt#tttttttt", "tttttttttttttttt", "ttttttt#tttttttt",
     "ffsfsfsffsssssss", "ssfsfsffffffffff", "fffffffffffffsff", "ffffffffffffffff",
     "fsssfffffffffffs", "fsffffffffffffff", "ffffssssffssffff", "ffffsfffffssssff"
@@ -343,8 +343,29 @@ static void drawChests(void) {
     }
 }
 
+// A rope over a pulley, holding; and after it has burned, the stone that it held.
+static void drawRopes(void) {
+    for (int c = 14; c <= 15; c++) {
+        for (int y = -30; y <= 30; y++) for (int x = -30; x <= 30; x++) {               // the wheel
+            const double r = sqrt(x * x + y * y);
+            if (r <= 30 && r > 20 || r < 7 || (r <= 20 && (abs(x) < 3 || abs(y) < 3))) fillBox(c, 9, 64 + x, 42 + y, 65 + x, 43 + y, 200);
+        }
+        for (int side = 0; side < 2; side++) {
+            const int x = side ? 88 : 30, end = c == 14 ? 208 : side ? 128 : 78;
+            for (int y = 42; y < end; y++) {                                            // strands
+                const int turn = (y + side * 5) % 14;
+                fillBox(c, 9, x, y, x + 10, y + 1, 235);
+                fillBox(c, 9, x + turn * 10 / 14, y, x + turn * 10 / 14 + 2, y + 1, 90);
+            }
+        }
+        if (c == 14) { fillBox(c, 9, 22, 150, 48, 170, 255); fillBox(c, 9, 18, 170, 52, 178, 160); }     // the knot
+        else { fillBox(c, 9, 68, 128, 118, 200, 235); fillBox(c, 9, 76, 136, 110, 192, 130); fillBox(c, 9, 26, 78, 32, 88, 150); fillBox(c, 9, 36, 78, 40, 84, 110); }
+    }
+}
+
 EMSCRIPTEN_KEEPALIVE void wasmTilesReady(void) {
     drawChests();
+    drawRopes();
     for (int row = 0; row < TILE_ROWS; row++) {
         for (int column = 0; column < TILE_COLS; column++) {
             tileEmpty[row][column] = isTileEmpty(row, column);

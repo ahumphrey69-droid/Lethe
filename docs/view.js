@@ -56,8 +56,21 @@ const View = {
         ivec2 inside = min(ivec2(fract(p) * vec2(glyph)), glyph - 1);
         vec4 fore = texelFetch(cells, ivec2(cell.x * 2, cell.y), 0);
         vec4 back = texelFetch(cells, ivec2(cell.x * 2 + 1, cell.y), 0);
-        int g = int(fore.a * 255. + .5) + 256 * int(back.a * 255. + .5);
+        int high = int(back.a * 255. + .5), g = int(fore.a * 255. + .5) + 256 * (high & 31);
         color = vec4(mix(back.rgb, fore.rgb, texelFetch(atlas, ivec2(g % 16, g / 16) * glyph + inside, 0).r), 1.);
+        if ((high & 32) != 0) {  // bars
+          vec2 b = fract(p); float across = abs(fract(b.x * 3. + .5) - .5) * 2., rail = min(abs(b.y - .06), abs(b.y - .94)) * size.y / size.x * 6.;
+          float near = min(1. - across, rail) * size.x / 6., half_ = max(1., size.x * .021);
+          color.rgb = mix(color.rgb, vec3(.03, .03, .05), smoothstep(half_ * 1.9, half_ * 1.2, near) * .8);
+          vec3 lit = max(fore.rgb, back.rgb); color.rgb = mix(color.rgb, vec3(.60, .62, .68) * clamp(max(lit.r, max(lit.g, lit.b)) * 1.5 + .18, 0., 1.), smoothstep(half_ * 1.25, half_ * .75, near));
+        }
+        if (high > 63) {         // a friend: a small heart in the corner
+          float z = max(.30 * size.x, 7.), px = 1. / z, much = (high & 128) != 0 ? 1. : .55;
+          vec2 h = (vec2(size.x - z * .72, z * .62) - fract(p) * size) / z + vec2(0., .56); h.x = abs(h.x);
+          float d = h.x + h.y > 1. ? length(h - vec2(.25, .75)) - .3536 : sqrt(min(dot(h - vec2(0., 1.), h - vec2(0., 1.)), dot(h - .5 * max(h.x + h.y, 0.), h - .5 * max(h.x + h.y, 0.)))) * sign(h.x - h.y);
+          color.rgb = mix(color.rgb, vec3(.05, .02, .06), much * smoothstep(px, -px, d - .16));
+          color.rgb = mix(color.rgb, vec3(1., .58, .78), much * smoothstep(px, -px, d));
+        }
       }`));
     gl.linkProgram(p); gl.useProgram(p);
     this.u = {};
