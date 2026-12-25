@@ -1,6 +1,6 @@
 # Lethe
 
-**A roguelike made for the iPhone Duo.** There are still very few good games built for this phone and its two screens, so this one is: folded in one hand or opened wide, played with a thumb. It runs on other phones and on a computer as well.
+**A roguelike made for the iPhone Duo.** There are still very few good games built for this phone and its two screens, so this one is, for its big inner screen above all. Best opened wide; it works folded too. It also runs on other phones and on a computer.
 
 **[Play it here](https://ahumphrey69-droid.github.io/Lethe/docs/)**, free, in the browser. Add it to the Home Screen from the Share menu and it runs full screen and without a connection.
 
