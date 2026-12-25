@@ -94,7 +94,7 @@ The map keeps its current look. The detail goes into the sidebar.
 - [x] Grass and dry grass are called that.
 - [x] Old engines are gone: a change of rules ends an old run, and the page says so once.
 - [x] "Forget, and begin again..."
-- [ ] After playing: whether the five in the cells are a lot, or too much. How often both rooms turn up (now about one dungeon in two has each).
+- [ ] After playing: whether the five in the cells are a lot, or too much. How often both rooms turn up (now about one full dungeon in four has each, so they are rare to test).
 
 ## Still open
 - [ ] Staffs on yourself: healing, haste and protection recharge, so they need a price.
