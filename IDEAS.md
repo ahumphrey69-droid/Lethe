@@ -102,4 +102,3 @@ The power and the price follow in the legend's own voice, then once more in one 
 - Hide is too generous: three walls count as cover, so a dead end in the open will do. Claude's suggestions: real cover only (darkness, tall grass, a doorway, something to crouch behind), about three quiet turns before it works, and a kill spoils the spot for a while. Arthur wants to come back to it later.
 - Noticing is a flat 25% a turn inside the range, even right next to you. It could rise as they get closer (25% at three squares, 40% at two, 70% beside you). See how the +1 plays first.
 - Clamor, a bad rune for armor that doubles the range (Claude).
-- Zapping yourself with a wand, for teleportation and a shorter invisibility (Claude).

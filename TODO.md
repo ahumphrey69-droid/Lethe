@@ -73,6 +73,10 @@ The map keeps its current look. The detail goes into the sidebar.
 - [ ] Rune of silence: a ninth good rune for armor. Lowers the stealth range by the armor's plus, one for one, like the ring of stealth, down to the same floors. It needs a color of its own for the aura. New runs only.
 - [ ] The button on the last page, "Back to the river", becomes "Forget, and begin again" (Arthur: it reinforces the theme). One button only, and it goes to the main menu as now. Must fit on one line on the folded screen. Screen only.
 - [ ] The figure fades with the stealth number itself, not only while hidden or invisible: solid at 7 and up, about 15% at 4, 20% at 3, 28% at 2, a third at 1. Eases in and out over about half a second. Screen only, so it works in a run already begun.
+- [ ] Wands can be used on yourself (Arthur: the old rule makes no sense and limits creativity). Aim as usual and tap yourself; pressing Go alone never counts, and it asks once: "Point it at yourself?" Doing so always identifies the wand. Teleportation: elsewhere on the level. Invisibility: 30 turns. Slowness: you are slow. Negation: strips the magic on you. Empowerment: +1 strength for good. Beckoning and domination: nothing, with a line of text. Plenty: nothing for now; a second you, once the eidolon exists.
+  - Polymorph ends the run (Arthur): "You live out your new life as a <creature>." and the button "Forget, and begin again". Shown on the last page, above the story of the run. A random creature, any of them. Past lives says what you became, and where.
+  - Staffs later: healing, haste and protection recharge, so on yourself they need a price.
+  - New runs only.
 - [ ] More kinds of food, each filling you by a different amount. Thematic: things that could plausibly be found in a dungeon (an old piece of bread, not a burger). No more frequent than now, and the same nourishment overall. Brogue places food by nourishment owed, not by count, so small items would turn up more often unless large ones balance them. List of foods to be agreed with Arthur. New runs only.
 
 ## After the paper doll
