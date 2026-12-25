@@ -89,6 +89,8 @@ The map keeps its current look. The detail goes into the sidebar.
 - [ ] Stop keeping old engines (Arthur): a change of rules ends old runs. Remove docs/engines and say so once, plainly, when an old run is found. Past lives stay.
 - [ ] Staffs on yourself: healing, haste and protection recharge, so they need a price.
 - [ ] More kinds of food, each filling you by a different amount. Thematic: things that could plausibly be found in a dungeon (an old piece of bread, not a burger). No more frequent than now, and the same nourishment overall. Brogue places food by nourishment owed, not by count, so small items would turn up more often unless large ones balance them. List of foods to be agreed with Arthur. New runs only.
+- [ ] Scroll of sanctity (Arthur): it covers the full 3 by 3 instead of a plus, so the diagonals are closed too. In return it is fragile: all the glyphs go out at once when you attack from inside in any way (blow, throw, staff, wand), or when you step out. Drinking, reading, changing gear and resting are fine. New runs only.
+  - Suggested, not yet agreed: whatever is already next to you when you read it is pushed out.
 - [ ] A new key room (Arthur): the counterweight. The key sits under a cage in a patch of dry grass. The cage hangs from a pulley, balanced by a weight that a hemp rope holds up. Set the grass alight, the rope burns through, the weight drops and the cage goes up. New runs only.
   - Any fire will do: potion, bolt, incendiary dart, an explosion, a monster's own.
   - No fire is provided (Arthur: we are not hand-holding). If you have no way to start one, you do not get the key. This goes for our key rooms in general.
