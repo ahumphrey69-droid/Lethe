@@ -68,7 +68,7 @@ Arthur, 25 December: one unique for each type of weapon and armor and no more (o
 - Leather, Nobody's Coat [dampening]: enemies forget you as soon as you leave their sight. Price: no companion will follow you. Look: a colorless coat, the hood empty.
 - Scale, the Drowned Man's Scales [respiration]: deep water is as good as floor and takes nothing from your pack. Price: fire hurts double. Look: green bronze, weed, always dripping.
 - Chain, the Captive's Mail [mutuality]: every wound is shared evenly with your companions. Price: each one who dies takes 10 health from you for good. Look: broken manacles at the wrists.
-- Banded, the Debtor's Harness [absorption]: only half of each wound now. Price: the rest falls due when you take the stairs. Look: bands of hammered coins.
+- Banded, the Debtor's Harness [absorption]: only half of each wound now. Arthur: the rest comes as damage over time, not all at once on the stairs. Claude's proposal for it: the rest is owed with interest (a blow of 20 is 10 now and 15 more, 1 a turn, no natural healing meanwhile), shown as a dark stretch on the health bar; kill whoever dealt it and that debt is gone. Look: bands of hammered coins.
 - Splint, the Briar [reprisal, thorns]: whoever strikes you bleeds for as much. Price: it takes root; it never comes off, and you heal half as fast. Look: black thorns through the plates.
 - Plate, the Tomb [reflection]: no single blow takes more than a tenth of your health. Price: you walk at half speed. Look: carved stone, no eye slit.
 - Dagger, the Last Word [quietus]: kills from hiding are silent and leave you hidden. Price: 1 damage to anything that has seen you. Look: a sliver of black glass.
