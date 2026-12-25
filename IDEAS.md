@@ -38,6 +38,7 @@ Nothing here is promised or scheduled. An idea moves to TODO.md only when Arthur
 
 ## Creatures and items
 - Monsters that breed and pass on traits. Can of worms: needs real balancing.
+- Unique armor enchantment: thorns (Arthur). Brogue already has a mild cousin, reprisal: an attacker who wounds you takes 5% of that damage per plus, at least 1. Thorns needs to be its own thing.
 - More ring types. Brogue has eight: clairvoyance, stealth, regeneration, transference, light, awareness, wisdom, reaping.
 - Generative items. Can of worms.
 - Growing-mushroom rooms where you fight for the doorway.
