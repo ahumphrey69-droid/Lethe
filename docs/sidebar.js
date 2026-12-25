@@ -105,8 +105,20 @@ const Side = {
     slot('Worn', d.gear.find(g => g.slot === 'armor'), 'No armor');
     for (const g of d.gear.filter(g => g.slot === 'ring')) slot('Ring', g);
     const arch = el('div', 'arch figure');
-    arch.innerHTML = Avatar.draw(d.you, d.gear, game.maxHp ? game.hp / game.maxHp : 1);
+    arch.append(Avatar.draw(d.you, d.gear, game.maxHp ? game.hp / game.maxHp : 1));
+    arch.setAttribute('role', 'button'); arch.setAttribute('aria-label', 'You: tap what you wear or hold');
+    arch.onclick = e => this.touch(e, d);
     return el('section', 'top', arch, gear);
+  },
+
+  // Tapping the figure: a piece opens that piece, an empty place what could go there, anywhere else the whole pack.
+  touch(e, d) {
+    if (game.context !== UI.PLAY || View.page) return;
+    const box = e.currentTarget.getBoundingClientRect(), k = Math.max(box.width / 500, box.height / 722);
+    const what = Avatar.hit(((e.clientX - box.left - box.width / 2) / k + 250) / 500, 1 - (box.bottom - e.clientY) / k / 722);
+    const mine = d.gear.filter(g => g.slot === what);
+    if (what) Avatar.press(what);
+    setTimeout(() => { if (game.context === UI.PLAY && !View.page) mine.length === 1 ? Sheet.item(mine[0].letter) : Sheet.pack(what); }, what ? 130 : 0);
   },
 
   stub(look) {

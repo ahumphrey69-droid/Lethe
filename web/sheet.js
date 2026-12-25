@@ -41,7 +41,7 @@ const Sheet = {
   back() {
     if (this.open === 'grave') return this.leave();
     if (this.open === 'ask') { this.hide(); Input.key(ESC, UI.DIALOG); return; }
-    if (this.open === 'item' && this.from) return this.pack();
+    if (this.open === 'item' && this.from) return this.pack(this.from === true ? null : this.from);
     this.hide();
   },
 
@@ -104,9 +104,16 @@ const Sheet = {
     return box;
   },
 
-  pack() {
+  // All of it, or only what fits one place on the body.
+  pack(only = null) {
     const d = Side.data;
     if (!d || View.page) return;
+    if (only) {
+      const some = d.pack.filter(i => only === 'ring' ? /^rings?$/i.test(i.group) : i.slot === only), all = el('button', '', 'Whole pack'); all.onclick = () => this.pack();
+      const none = { weapon: 'You carry no weapon.', armor: 'You carry no armor.', ring: 'You carry no rings.' }[only];
+      this.show('pack', { weapon: 'Your weapons', armor: 'Your armor', ring: 'Your rings' }[only], some.length ? this.list(some, i => this.item(i.letter, only)) : el('div', 'items', el('p', 'dim', none)), el('footer', '', all), 'tall');
+      return;
+    }
     const foot = el('footer', 'note', el('span', 'dim', d.room > 0 ? `Room for ${plural(d.room, 'more item')}`.replace('items', 'items') : 'Your pack is full'), d.you.gold ? el('span', 'coin', d.you.gold + ' gold') : null);
     this.show('pack', 'Your pack', this.list(d.pack, i => this.item(i.letter, true)), foot, 'tall');
   },

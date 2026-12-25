@@ -1,5 +1,0 @@
-exec(open('/home/claude/doll/sheet2.py').read().split("s=Image.new('RGB',(636*3+80,1040")[0])
-for n,op in (('f2',.65),('f1',.82)): cv2.imwrite(D+f'v_{n}.png',(Wl*(1-m1[...,None]*op)+N*m1[...,None]*op).astype(np.uint8))
-s=Image.new('RGB',(636*3+80,600),bg); d=ImageDraw.Draw(s); T=(240,222,180)
-for k,(n,t) in enumerate((('new','Normal'),('f1','Halfway there'),('f2','Maximum stealth'))): s.paste(side(n),(20+k*656,20)); d.text((24+k*656,552),t,font=font(28),fill=T)
-s.save(D+'paper-doll-fade.png')

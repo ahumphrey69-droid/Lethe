@@ -2,10 +2,16 @@
 
 A roguelike in the making, named for the river of forgetting. For now it is a version of [Brogue: Community Edition](https://github.com/tmewett/BrogueCE) 1.16 that runs in a web page and installs on a phone like an app. It is the starting point for a new roguelike.
 
-**This is a modified version of Brogue CE, changed from December 2026 onward.** So far the game's rules, dungeons and save files are the same as the original's. What was added:
+**This is a modified version of Brogue CE, changed from December 2026 onward.** It began as a straight copy and is moving away from it. Different so far: searching and hiding, sneak attacks at range, hidden rooms with stories and choices, chests, enemies that remember you, companions with a character of their own, items that carry their past, and a last page that tells the run. The display, the sound and the saving are new too, and it is made to be played on a phone, the folding iPhone Duo above all.
 
+By Arthur, creator of Virtual Villagers and Virtual Families, with Claude.
+
+Where the new parts are:
+
+- `src/brogue/Lethe.c`, `src/brogue/Memory.c`: the new rules
 - `src/platform/wasm-platform.c`, `src/platform/wasm-tiles.c`: screen, input and autosave for the browser
-- `web/`: the page, its offline support and the build script
+- `web/`: the page, the painted figure, its offline support and the build script
+- `art/paperdoll/`: the scripts the figure was made with, in Blender with MPFB and MakeHuman's CC0 body
 - `docs/`: the finished site, as served by GitHub Pages
 
 To build it, install Emscripten and Python 3 and run `web/build.sh`.

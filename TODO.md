@@ -59,17 +59,15 @@ The map keeps its current look. The detail goes into the sidebar.
 - [x] Companions: a name, a line of past and exactly one trait (coward, vengeful, loyal, hungry for glory, quiet, curious), hinted at in what the prisoner says and named once you have seen it. They grow by deeds, three steps at most. No requests, loot shares or moral objections.
 - [x] Checked by machine: long random games compared turn by turn with their own replays, so that a saved run always comes back as it was.
 
+## Round 7, v0.11: the painted figure (done)
+- [x] A painted, torchlit figure in place of the drawn one: no armor, the 6 armors, the 12 weapons, darts and javelins, any of them together.
+- [x] A moving aura, drawn by the game from the outline of the piece, its plus and its color; it lights him and the wall. Icy blue for plain enchantment, a color of its own for each rune, cursed sinks and drips in sickly green. Only what the player has learned.
+- [x] Fades a third into the wall while hidden or invisible. Poison, fire, shield, haste, floating, darkness and low health show on him too.
+- [x] Tap a piece to open it, an empty place for what fits there, anywhere else for the pack.
+- [ ] After playing: aura speed, height and brightness, and what it costs the battery (one line of settings at the top of web/avatar.js).
+
 ## Still open
 - [ ] Bug: shattering (scroll or charm) and tunneling treat an unopened chest as a wall and destroy it, contents and all. They should open it instead. Changes the rules, so it only helps new runs.
-- [ ] Tappable figure in the sidebar. Armor, weapon or a ringed hand opens that item; an empty hand or bare body opens the pack showing only what fits there; anywhere else on the figure opens the whole pack. The piece touched glows briefly. Touch areas larger than the drawing, nearest piece wins. The "In hand" and "Worn" boxes stay. Screen only, so it works in a run already begun.
-- [ ] Enchantment glow on the figure, turned up across the board. Plain enchantment glows blue (icy, brighter than the violet edge of the ordinary lighting) instead of gold. Each rune, weapon or armor, glows in a color of its own, no two alike and none that could be taken for the plain blue. Brightness follows the plus: visible at +1, a real glow at +2 and +3, wild at +8 (arch flooded with light, rays, arcs, light spilling onto the sidebar). Weapon and armor each on their own scale. Cursed stays sickly green. Shows only what the player has learned: no color before the rune is known. Fix the light cut off at the top of the arch at +8. Screen only.
-- [ ] **Cooking the whole batch**: the painted paper doll, replacing the drawn one. About 4 hours in one go; Arthur will ask for it when he is busy or asleep. Until then we keep testing and changing it on the side. Look approved: second draft of the figure, stealth fade, glow mockups (all in `art/paperdoll`). Screen only, so a run in progress survives.
-  - Figure: painted, torchlit, against the stone wall, full length, face vague and anonymous. Fix the pale patch at the collar and the striped sword; more light on the boots.
-  - All 6 armors, plus none, and all 12 weapons, in one shared pose, each painted apart and combined by the game.
-  - Aura: animated, slow, rising off the piece itself, drawn by the game from the piece's outline, its plus and its color. Weapon and armor separate. It lights him and the wall, and swells and dims with them. The figure himself stays still. Slower frame rate than the map; stops when hidden or when nothing glows. Dims as he fades. Check the battery on the Duo.
-  - Aura fixes: leather stays brown at the middle strengths with the glow at its edges, full wash only from about +7; at +8 the flames peel off the whole blade, not only the hilt; cursed sinks and drips, dim and uneven; nothing brighter than both at +8 in the mockup.
-  - Stealth fade: only when hidden or invisible, a third transparent at most.
-  - Includes the tappable figure and the enchantment glow, both above.
 - [ ] More kinds of food, each filling you by a different amount. Thematic: things that could plausibly be found in a dungeon (an old piece of bread, not a burger). No more frequent than now, and the same nourishment overall. Brogue places food by nourishment owed, not by count, so small items would turn up more often unless large ones balance them. List of foods to be agreed with Arthur. New runs only.
 
 ## After the paper doll
