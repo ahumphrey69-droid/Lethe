@@ -85,6 +85,8 @@ The map keeps its current look. The detail goes into the sidebar.
 - [x] Bug: being interrupted while picking a lock was replayed as one turn too many, which could also break a save. Fixed for runs already begun too.
 
 ## Still open
+- [ ] A small heart in the top right corner of every ally's tile, with a dark outline so it reads on any ground, and beside their name in the sidebar. Not red, which would look like health. It shows only while they are a friend: discord, or anything else that turns them for a while or for good, and it is gone, and it comes back if they do. Fainter on conjured helpers. Screen only.
+- [ ] Stop keeping old engines (Arthur): a change of rules ends old runs. Remove docs/engines and say so once, plainly, when an old run is found. Past lives stay.
 - [ ] Staffs on yourself: healing, haste and protection recharge, so they need a price.
 - [ ] More kinds of food, each filling you by a different amount. Thematic: things that could plausibly be found in a dungeon (an old piece of bread, not a burger). No more frequent than now, and the same nourishment overall. Brogue places food by nourishment owed, not by count, so small items would turn up more often unless large ones balance them. List of foods to be agreed with Arthur. New runs only.
 
