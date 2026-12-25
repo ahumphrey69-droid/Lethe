@@ -90,10 +90,16 @@ The map keeps its current look. The detail goes into the sidebar.
 - [ ] Staffs on yourself: healing, haste and protection recharge, so they need a price.
 - [ ] More kinds of food, each filling you by a different amount. Thematic: things that could plausibly be found in a dungeon (an old piece of bread, not a burger). No more frequent than now, and the same nourishment overall. Brogue places food by nourishment owed, not by count, so small items would turn up more often unless large ones balance them. List of foods to be agreed with Arthur. New runs only.
 
-## After the paper doll
-Arthur, 25 December: these count as todo. No rush on the endgame: save it for later. The details are in [IDEAS.md](IDEAS.md).
-- [ ] The endgame: the crossing on level 25 and the ferryman's price; the far side, 26 to 30; its monsters; the Amulet on 30, three bosses, the stolen food and the climb out. Released together. New runs only.
+## Soon: the uniques
+Arthur, 25 December: before the endgame and separate from it. The details are in [IDEAS.md](IDEAS.md).
+- [ ] The uniques: one for each type of armor and weapon, all eighteen approved, announced as legends, remembered between runs, with a book in the menu. New runs only.
+- [ ] While they are being tested they turn up far more often than they should. One number sets it; it goes back to about 0.7 for a full run, never more than 2, once each has been tried at least a little.
+
+## Food and items
 - [ ] Hunger and items: varied food, scroll of bounty, more cursed and more powerful gear beyond the river. Hunger stays tight.
-- [ ] The uniques: one for each type of armor and weapon, announced as legends, remembered between runs, with a book in the menu. The six armors are settled; the weapons are under review by Arthur.
+
+## Last: the endgame
+Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
+- [ ] The endgame: the crossing on level 25 and the ferryman's price; the far side, 26 to 30; its monsters; the Amulet on 30, three bosses, the stolen food and the climb out. Released together. New runs only.
 
 Ideas that are not decided yet live in [IDEAS.md](IDEAS.md). They move here only when Arthur says so.
