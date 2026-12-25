@@ -5,6 +5,7 @@ Each round is tested at both Duo sizes and uploaded on its own, so a problem in 
 
 Rules for every round: a run in progress must survive the update; add sideways, not upward (new ways to play, not bigger numbers);
 no levels or experience; the game must be fully playable muted, on a phone, with one thumb.
+Everything applies to everything, whenever it is possible, makes sense and is not undue work (Arthur). A new thing should use the numbers and systems that already exist before it gets a rule of its own.
 
 ## Round 1, v0.6: fighting feels right (done)
 - [x] Throw button beside Go when looking at an enemy: "Throw dart (15)". Remembers the last choice; hold to pick another.
@@ -79,6 +80,7 @@ The map keeps its current look. The detail goes into the sidebar.
   - Polymorph ends the run (Arthur): "You live out your new life as a <creature>." and the button "Forget, and begin again". Shown on the last page, above the story of the run. A random creature, any of them. Past lives says what you became, and where.
   - Staffs later: healing, haste and protection recharge, so on yourself they need a price.
   - New runs only.
+- [ ] Doors make a noise when opened. It carries a third of the opener's stealth number, through walls and doors: 5 squares at the normal 15, 2 or 3 in the dark, less with a ring of stealth or the rune of silence, more in heavy armor. Whatever is awake in range comes to look at the door, curious and still unaware of you; sleepers wake one time in three and do the same. It works both ways: a monster opening a door near you, out of sight, is heard and told in text ("a door creaks, somewhere east"). Doors already open are silent. New runs only.
 - [ ] More kinds of food, each filling you by a different amount. Thematic: things that could plausibly be found in a dungeon (an old piece of bread, not a burger). No more frequent than now, and the same nourishment overall. Brogue places food by nourishment owed, not by count, so small items would turn up more often unless large ones balance them. List of foods to be agreed with Arthur. New runs only.
 
 ## After the paper doll
