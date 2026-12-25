@@ -97,3 +97,9 @@ The power and the price follow in the legend's own voice, then once more in one 
 - The Debtor's Harness: You have heard of this in taverns, always from someone who owed money. It is said to forgive half of every wound until the fight is over. Then it collects. Many of its owners are said to have won their last battle.
 - The Briar: This looks very much like the Briar, which was supposed to be a warning told to children. A knight prayed that nobody should ever strike him without regret. His prayer was granted. The songs do not agree on whether he was ever cut out of it.
 - The Tomb: It cannot be the Tomb, because the Tomb is a legend. The legend says a king who feared death had himself buried early, armor and all, and got up again. Nothing could kill him quickly. He was never seen to hurry.
+
+## Stealth, set aside on 25 December
+- Hide is too generous: three walls count as cover, so a dead end in the open will do. Claude's suggestions: real cover only (darkness, tall grass, a doorway, something to crouch behind), about three quiet turns before it works, and a kill spoils the spot for a while. Arthur wants to come back to it later.
+- Noticing is a flat 25% a turn inside the range, even right next to you. It could rise as they get closer (25% at three squares, 40% at two, 70% beside you). See how the +1 plays first.
+- Clamor, a bad rune for armor that doubles the range (Claude).
+- Zapping yourself with a wand, for teleportation and a shorter invisibility (Claude).
