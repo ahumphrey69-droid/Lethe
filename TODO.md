@@ -67,6 +67,7 @@ The map keeps its current look. The detail goes into the sidebar.
 - [ ] After playing: aura speed, height and brightness, and what it costs the battery (one line of settings at the top of web/avatar.js).
 
 ## Still open
+- [ ] Unexplained: one random test game out of about 80 on v0.10.2 did not replay exactly ("Event type mismatch in RNG check"), which could cost a saved run. Not seen again in 56 short and 14 long games. Catch it and fix it; keep every failing save from now on.
 - [ ] Bug: shattering (scroll or charm) and tunneling treat an unopened chest as a wall and destroy it, contents and all. They should open it instead. Changes the rules, so it only helps new runs.
 - [ ] More kinds of food, each filling you by a different amount. Thematic: things that could plausibly be found in a dungeon (an old piece of bread, not a burger). No more frequent than now, and the same nourishment overall. Brogue places food by nourishment owed, not by count, so small items would turn up more often unless large ones balance them. List of foods to be agreed with Arthur. New runs only.
 
