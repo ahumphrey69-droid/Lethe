@@ -61,3 +61,25 @@ Nothing here is promised or scheduled. An idea moves to TODO.md only when Arthur
 - Curved shorelines, 5 puddle shapes, variants of grass and rubble.
 - Visible clues near secrets: a crack, a cobweb stirring, a leaning flame.
 - Bigger levels, about one and a half times the area.
+
+## Uniques, for Arthur to choose from
+Arthur, 25 December: one unique for each type of weapon and armor and no more (one unique leather armor, and so on). Settled together with the endgame. Everything below is Claude's suggestion and none of it is agreed. Runes in brackets.
+
+- Leather, Nobody's Coat [dampening]: enemies forget you as soon as you leave their sight. Price: no companion will follow you. Look: a colorless coat, the hood empty.
+- Scale, the Drowned Man's Scales [respiration]: deep water is as good as floor and takes nothing from your pack. Price: fire hurts double. Look: green bronze, weed, always dripping.
+- Chain, the Captive's Mail [mutuality]: every wound is shared evenly with your companions. Price: each one who dies takes 10 health from you for good. Look: broken manacles at the wrists.
+- Banded, the Debtor's Harness [absorption]: only half of each wound now. Price: the rest falls due when you take the stairs. Look: bands of hammered coins.
+- Splint, the Briar [reprisal, thorns]: whoever strikes you bleeds for as much. Price: it takes root; it never comes off, and you heal half as fast. Look: black thorns through the plates.
+- Plate, the Tomb [reflection]: no single blow takes more than a tenth of your health. Price: you walk at half speed. Look: carved stone, no eye slit.
+- Dagger, the Last Word [quietus]: kills from hiding are silent and leave you hidden. Price: 1 damage to anything that has seen you. Look: a sliver of black glass.
+- Sword, Oathkeeper [speed]: triple damage to the first enemy you strike, until it is dead. Price: until then it will not hurt anything else. Look: a white blade, writing down its length.
+- Broadsword, Grief [force]: the closer to death you are, the harder it hits, up to four times. Price: you cannot heal above half while holding it. Look: cracked, held together by light.
+- Whip, the Leash [slowing]: an enemy brought low becomes your servant. Price: put the whip away and they all turn on you. Look: a chain ending in a collar.
+- Rapier, the Duelist's Vow [paralysis]: a lunge kills. Price: double damage to you with two or more enemies beside you. Look: a red ribbon at the hilt.
+- Flail, the Pendulum [multiplicity]: every step in a row hits harder. Price: stand still and it swings into you. Look: a moon on a chain that never hangs still.
+- Mace, the Bell [paralysis]: each blow stuns everything nearby. Price: the whole level hears it. Look: a cracked bronze bell.
+- War hammer, Gravemaker [force]: breaks walls. Price: hunger runs twice as fast. Look: a headstone on a haft.
+- Spear, Charon's Pole [force]: drives everything in line back, across water and over ledges. Price: every blow costs gold, which you need for the crossing. Look: a wet boat pole with a lantern hook.
+- War pike, the Long Memory [slaying]: each kill makes it stronger against that kind, for good. Price: half damage to anything it has never met. Look: a notch and a tag for every kill.
+- Axe, the Harvest [multiplicity]: heals you for every enemy it hits. Price: nothing else does. Look: a reaping blade, wheat turned black.
+- War axe, the Headsman [quietus]: finishes anything below a third of its health. Price: it must be fed; if too long passes without a kill, it takes from you. Look: a hooded blade.
