@@ -62,6 +62,7 @@ The map keeps its current look. The detail goes into the sidebar.
 ## Still open
 - [ ] Bug: shattering (scroll or charm) and tunneling treat an unopened chest as a wall and destroy it, contents and all. They should open it instead. Changes the rules, so it only helps new runs.
 - [ ] Tappable figure in the sidebar. Armor, weapon or a ringed hand opens that item; an empty hand or bare body opens the pack showing only what fits there; anywhere else on the figure opens the whole pack. The piece touched glows briefly. Touch areas larger than the drawing, nearest piece wins. The "In hand" and "Worn" boxes stay. Screen only, so it works in a run already begun.
+- [ ] More kinds of food, each filling you by a different amount. Thematic: things that could plausibly be found in a dungeon (an old piece of bread, not a burger). No more frequent than now, and the same nourishment overall. Brogue places food by nourishment owed, not by count, so small items would turn up more often unless large ones balance them. List of foods to be agreed with Arthur. New runs only.
 - [ ] The first few legendaries (from round 4). On hold: Arthur leads the design.
 
 Ideas that are not decided yet live in [IDEAS.md](IDEAS.md). They move here only when Arthur says so.
