@@ -63,12 +63,15 @@ Nothing here is promised or scheduled. An idea moves to TODO.md only when Arthur
 - Bigger levels, about one and a half times the area.
 
 ## Uniques, for Arthur to choose from
-Arthur, 25 December: one unique for each type of weapon and armor and no more (one unique leather armor, and so on). Settled together with the endgame. Everything below is Claude's suggestion and none of it is agreed. Runes in brackets.
+Arthur, 25 December: one unique for each type of weapon and armor and no more (one unique leather armor, and so on). Settled together with the endgame. The six armors are liked, Nobody's Coat most of all. The twelve weapons are still Claude's suggestions, being reviewed. Runes in brackets.
+
+Presentation (Arthur's leaning): not unidentified like other items, but announced with a pop-up, history and description, as famous legendary things known through myth.
+Claude's suggestions for that: orange on the floor at first sight; a full page when picked up, with its drawing, its legend, its power and its price in plain words; fully identified. A unique remembers earlier runs: who carried it last and how they died. A book of legends in the menu, with blanks for those never found.
 
 - Leather, Nobody's Coat [dampening]: enemies forget you as soon as you leave their sight. Price: no companion will follow you. Look: a colorless coat, the hood empty.
 - Scale, the Drowned Man's Scales [respiration]: deep water is as good as floor and takes nothing from your pack. Price: fire hurts double. Look: green bronze, weed, always dripping.
 - Chain, the Captive's Mail [mutuality]: every wound is shared evenly with your companions. Price: each one who dies takes 10 health from you for good. Look: broken manacles at the wrists.
-- Banded, the Debtor's Harness [absorption]: only half of each wound now. Arthur: the rest comes as damage over time, not all at once on the stairs. Claude's proposal for it: the rest is owed with interest (a blow of 20 is 10 now and 15 more, 1 a turn, no natural healing meanwhile), shown as a dark stretch on the health bar; kill whoever dealt it and that debt is gone. Look: bands of hammered coins.
+- Banded, the Debtor's Harness [absorption]: only half of each wound now, the other half as damage over time, without interest. Rate to start from: each turn you pay a tenth of what you owe, at least 1, so big debts bite at once and nobody builds one up unnoticed. While you owe, you don't heal naturally, and healing potions pay the debt first. Kill whoever dealt a wound and what is left of that debt is gone. Shown as a dark stretch on the health bar. Look: bands of hammered coins.
 - Splint, the Briar [reprisal, thorns]: whoever strikes you bleeds for as much. Price: it takes root; it never comes off, and you heal half as fast. Look: black thorns through the plates.
 - Plate, the Tomb [reflection]: no single blow takes more than a tenth of your health. Price: you walk at half speed. Look: carved stone, no eye slit.
 - Dagger, the Last Word [quietus]: kills from hiding are silent and leave you hidden. Price: 1 damage to anything that has seen you. Look: a sliver of black glass.
