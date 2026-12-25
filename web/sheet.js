@@ -15,6 +15,8 @@ const ICON = {
   stealth: 'M12 6C6.500 6 3 10 2 12c1 2 4.500 6 10 6s9-4 10-6c-1-2-4.500-6-10-6Zm0 2.200a3.800 3.800 0 1 1 0 7.600 3.800 3.800 0 0 1 0-7.600Zm0 2.200a1.600 1.600 0 1 0 0 3.200 1.600 1.600 0 0 0 0-3.200Z'
 };
 const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[name]}"/></svg>`;
+// One small white mark for every scroll of enchanting read over it.
+const marks = i => i && i.marks > 0 ? el('i', 'marks', i.marks > 5 ? '✦×' + i.marks : '✦'.repeat(i.marks)) : null;
 const bare = name => name.replace(/\x19.../g, '');
 
 const WAYS = { equip: ['Equip', 'e'], remove: ['Take off', 'r'], eat: ['Eat', 'a'], drink: ['Drink', 'a'], read: ['Read', 'a'], zap: ['Zap', 'a'], use: ['Use', 'a'], throw: ['Throw', 't'], drop: ['Drop', 'd'], call: ['Name it', 'c'] };
@@ -93,7 +95,7 @@ const Sheet = {
       if (!some.length) return;
       box.append(el('h3', '', title));
       for (const i of some) {
-        const b = el('button', 'item' + (i.magic < 0 ? ' foul' : i.magic > 0 ? ' fine' : ''), this.tile(i), el('span', '', bare(i.name)));
+        const b = el('button', 'item' + (i.magic < 0 ? ' foul' : i.magic > 0 ? ' fine' : ''), this.tile(i), el('span', '', bare(i.name)), marks(i));
         b.onclick = () => pick(i);
         box.append(b);
       }
@@ -153,7 +155,7 @@ const Sheet = {
     const bits = [`Depth ${life.depth}`, `${life.turns.toLocaleString()} turns`, life.gold ? `${life.gold.toLocaleString()} gold` : ''].filter(Boolean).join(' · ');
     const body = el('div', 'grave', el('p', 'line', line), rest.length ? el('ul', '', ...rest.map(t => el('li', '', t))) : null, el('p', 'dim', bits));
     if (life.gear.length) body.append(el('p', 'dim', 'Carrying ' + life.gear.map(g => bare(g).replace(/\s*[<[][^>\]]*[>\]]\??/g, '')).join(', ')));
-    const go = el('button', 'gold', 'Back to the river'); go.onclick = () => this.leave();
+    const go = el('button', 'gold', 'Forget, and begin again'); go.onclick = () => this.leave();
     this.show('grave', life.won ? 'You came back up' : life.quit ? 'You gave up' : 'You died', body, el('footer', '', go));
   },
   leave() { this.hide(); this.leaving = performance.now(); document.body.classList.add('leaving'); this.update(); },

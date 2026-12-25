@@ -40,6 +40,19 @@ enum recordingSeekModes {
     RECORDING_SEEK_MODE_DEPTH
 };
 
+// A run may be closed at any moment, but it is only ever saved up to the end of a whole command: never half a turn,
+// and never the key that led to a question still waiting for its answer.
+unsigned long letheSafeLocation = 0, letheSafeTurn = 0;
+short letheHold = 0;                                // above 0 while one key plays out over several turns
+static boolean loadingRun = false;
+static struct { unsigned long number; short bytes; } unfinished[32];
+static short unfinishedCount = 0;
+
+void letheMarkSafe(void) {
+    letheSafeLocation = recordingLocation;
+    letheSafeTurn = rogue.playerTurnNumber;
+}
+
 static void recordChar(unsigned char c) {
     if (recordingBufferIdx < INPUT_RECORD_BUFFER_MAX_SIZE) {
         recordingBuffer[recordingBufferIdx++] = c;
@@ -150,6 +163,7 @@ void cancelKeystroke(void) {
     brogueAssert(recordingBufferIdx >= 3);
     recordingBufferIdx -= 3; // a keystroke is encoded into 3 bytes
     recordingLocation -= 3;
+    if (letheSafeLocation > recordingLocation) letheSafeLocation = recordingLocation;
 }
 
 // record a series of keystrokes; string must end with a null terminator
@@ -565,6 +579,12 @@ void OOSCheck(unsigned long x, short numberOfBytes) {
     unsigned char eventType;
     unsigned long recordedNumber;
 
+    if (rogue.playbackMode && loadingRun && recordingLocation >= saveFileLength) {
+        // The save stops in the middle of its last command. The command has been played out in full, so all that is
+        // missing is this check: remember it, to be written down once the run goes on.
+        if (unfinishedCount < 32) { unfinished[unfinishedCount].number = x; unfinished[unfinishedCount++].bytes = numberOfBytes; }
+        return;
+    }
     if (rogue.playbackMode) {
         eventType = recallChar();
         recordedNumber = recallNumber(numberOfBytes);
@@ -598,6 +618,7 @@ void RNGCheck(void) {
 
     randomNumber = (unsigned long) rand_range(0, 255);
     OOSCheck(randomNumber, 1);
+    if (!rogue.playbackMode && !letheHold) letheMarkSafe();
 
     rogue.RNG = oldRNG;
 }
@@ -1330,6 +1351,8 @@ boolean loadSavedGame(void) {
 
     screenDisplayBuffer dbuf;
 
+    loadingRun = true;
+    unfinishedCount = 0;
     randomNumbersGenerated = 0;
     rogue.playbackMode = true;
     rogue.playbackFastForward = true;
@@ -1366,6 +1389,7 @@ boolean loadSavedGame(void) {
                     rogue.creaturesWillFlashThisTurn = false; // prevent monster flashes from showing up on screen
                     nextBrogueEvent(&theEvent, true, false, true);
                     if (rogue.gameHasEnded || theEvent.eventType == KEYSTROKE && theEvent.param1 == ESCAPE_KEY) {
+                        loadingRun = false;
                         return false;
                     }
                 }
@@ -1375,8 +1399,11 @@ boolean loadSavedGame(void) {
         }
     }
 
+    loadingRun = false;
     if (!rogue.gameHasEnded && !rogue.playbackOOS) {
         switchToPlaying();
+        for (short i = 0; i < unfinishedCount; i++) { recordChar(RNG_CHECK); recordNumber(unfinished[i].number, unfinished[i].bytes); }
+        letheMarkSafe();
     }
     return true;
 }

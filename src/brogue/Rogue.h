@@ -1483,6 +1483,7 @@ typedef struct item {
     struct item *nextItem;
     short foundDepth;                   // where it first came into your hands; -1 if you brought it with you
     short deeds;                        // what it has done there: kills, or blows turned aside
+    unsigned char enchantedOn[16];      // the depths where you read a scroll over it, in order
     char lastDeed[40];
     char past[120];                     // the one thing worth telling about it
 } item;

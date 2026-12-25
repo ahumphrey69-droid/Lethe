@@ -373,6 +373,7 @@ static void putGear(void) {
         putText(buf);
         const boolean known = (theItem->flags & ITEM_IDENTIFIED) != 0;
         put(",\"letter\":%i", theItem->inventoryLetter);
+        put(",\"marks\":%i", theItem->timesEnchanted);
         put(",\"kind\":%i,\"known\":%s,\"plus\":%i,\"runic\":%i,\"cursed\":%s}", theItem->kind, known ? "true" : "false", known ? theItem->enchant1 : 0,
             (theItem->flags & ITEM_RUNIC) && (theItem->flags & ITEM_RUNIC_IDENTIFIED) ? theItem->enchant2 : -1,
             (known && theItem->enchant1 < 0) || ((theItem->flags & ITEM_MAGIC_DETECTED) && itemMagicPolarity(theItem) == -1) ? "true" : "false");
@@ -456,7 +457,7 @@ static void putPack(void) {
         put(",\"slot\":\"%s\",\"kind\":%i,\"plus\":%i,\"runic\":%i,\"cursed\":%s", theItem->category & WEAPON ? "weapon" : theItem->category & ARMOR ? "armor" : "", theItem->kind,
             theItem->flags & ITEM_IDENTIFIED ? theItem->enchant1 : 0, (theItem->flags & ITEM_RUNIC) && (theItem->flags & ITEM_RUNIC_IDENTIFIED) ? theItem->enchant2 : -1,
             ((theItem->flags & ITEM_IDENTIFIED) && theItem->enchant1 < 0) || ((theItem->flags & ITEM_MAGIC_DETECTED) && itemMagicPolarity(theItem) == -1) ? "true" : "false");
-        put(",\"name\":");
+        put(",\"marks\":%i,\"name\":", theItem->timesEnchanted);
         putText(buf);
         put("}");
     }
@@ -634,14 +635,15 @@ the page a complete copy (file + memory, with an up-to-date header), without dis
 game's own buffer. The result is an ordinary save file.
 */
 static void autosave(void) {
-    static unsigned long savedTurn = ULONG_MAX;
+    extern unsigned long letheSafeLocation, letheSafeTurn;      // where the last whole command ends; see Recordings.c
+    static unsigned long savedAt = ULONG_MAX;
     static char savedPath[BROGUE_FILENAME_MAX] = "";
 
     if (rogue.playbackMode || rogue.gameHasEnded || !rogue.recording || !currentFilePath[0]) {
-        savedTurn = ULONG_MAX;
+        savedAt = ULONG_MAX;
         return;
     }
-    if (rogue.playerTurnNumber == savedTurn && !strcmp(savedPath, currentFilePath)) return;
+    if (letheSafeLocation == savedAt && !strcmp(savedPath, currentFilePath)) return;
 
     FILE *f = fopen(currentFilePath, "rb");
     if (!f) return;
@@ -651,11 +653,13 @@ static void autosave(void) {
     if (length >= HEADER_LENGTH) {
         memcpy(data + length, recordingBuffer, recordingBufferIdx);
         length += recordingBufferIdx;
-        bigEndian(data + 24, rogue.playerTurnNumber);
+        const unsigned long loose = recordingLocation - letheSafeLocation;
+        if (loose <= length - HEADER_LENGTH) length -= loose;
+        bigEndian(data + 24, letheSafeTurn);
         bigEndian(data + 28, rogue.deepestLevel);
         bigEndian(data + 32, length);
         hostSaveRun(currentFilePath, data, length);
-        savedTurn = rogue.playerTurnNumber;
+        savedAt = letheSafeLocation;
         strcpy(savedPath, currentFilePath);
     }
     free(data);
@@ -697,6 +701,8 @@ static boolean _pauseForMilliseconds(short ms, PauseBehavior behavior) {
 }
 
 static void _nextKeyOrMouseEvent(rogueEvent *returnEvent, boolean textInput, boolean colorsDance) {
+    extern void letheMarkSafe(void);
+    if (uiContext == UI_PLAY && rogue.recording && !rogue.playbackMode) letheMarkSafe();   // nothing is half done here
     report();
     updateScreen(uiContext);
     autosave();

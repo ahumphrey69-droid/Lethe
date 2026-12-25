@@ -29,7 +29,9 @@ static uint64_t hash(short depth, short salt) {     // the same answer every tim
 }
 #define PICK(list, salt) (list[hash(rogue.depthLevel, salt) % (sizeof(list) / sizeof(*(list)))])
 
-void letheNewGame(void) { memset(&lethe, 0, sizeof(lethe)); }
+void letheNewGame(void) {
+    extern short letheHold;
+    letheHold = 0; memset(&lethe, 0, sizeof(lethe)); }
 
 /* ---------- Someone was here ---------- */
 
@@ -580,9 +582,11 @@ boolean letheCanBump(pos loc) { return cellHasTerrainType(loc, CHEST_CLOSED) || 
 
 boolean letheBump(pos loc, boolean *acted) {
     *acted = false;
-    if (cellHasTerrainType(loc, CHEST_CLOSED)) bumpChest(acted);
-    else if (cellHasTerrainType(loc, VOICE_DOOR)) bumpVoice(loc, acted);
-    else return false;
+    extern short letheHold;
+    if (!letheCanBump(loc)) return false;
+    letheHold++;                    // one answer, up to eight turns
+    if (cellHasTerrainType(loc, CHEST_CLOSED)) bumpChest(acted); else bumpVoice(loc, acted);
+    letheHold--;
     return true;
 }
 

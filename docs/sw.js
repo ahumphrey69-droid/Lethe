@@ -1,5 +1,5 @@
 // Keeps a complete copy of the game on the device so it opens without a connection.
-const VERSION = '6c4605db31', CACHE = 'lethe-' + VERSION, ENGINES = 'lethe-engines';    // older engines stay, for runs begun with them
+const VERSION = 'a210b5d3ad', CACHE = 'lethe-' + VERSION, ENGINES = 'lethe-engines';    // older engines stay, for runs begun with them
 const FILES = ['./', 'brogue.js?v=' + VERSION, 'game.js?v=' + VERSION, 'view.js?v=' + VERSION, ...['sidebar', 'sheet', 'avatar', 'fx', 'sound', 'music'].map(n => n + '.js?v=' + VERSION), 'controls.js?v=' + VERSION, 'brogue.wasm?v=' + VERSION, 'tiles.png?v=' + VERSION,
   ...['wall', ...[-1, 0, 1, 2, 3, 4, 5].flatMap(k => ['a' + k, 'n' + k, 'm' + k]), ...[0, 1, 2, 3, 4, 5].map(k => 'ia' + k), ...Array.from({ length: 14 }, (_, k) => ['w' + k, 'iw' + k]).flat()].map(n => 'doll/' + n + '.webp?v=' + VERSION),
   'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];

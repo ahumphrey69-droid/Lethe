@@ -4,12 +4,12 @@
 
 const Avatar = (() => {
   // Everything worth adjusting by feel.
-  const TUNE = { speed: 1, height: 1, bright: 1, fade: .35, fps: 24 };
-  const PLAIN = '#4fadff', CURSED = '#7fa81e';
+  const TUNE = { speed: 1, height: 1, bright: 1, fade: .33, fps: 24 };
+  const PLAIN = '#ffffff', CURSED = '#7fa81e';
   // speed, quietus, paralysis, multiplicity, slowing, confusion, force, slaying, mercy, plenty
-  const W_RUNE = ['#ffcf1a', '#8a2bff', '#ff8fc4', '#d5c8ff', '#b8641e', '#ff36e6', '#ff7414', '#ff1c24', CURSED, CURSED];
-  // multiplicity, mutuality, absorption, reprisal, immunity, reflection, respiration, dampening, burden, vulnerability, immolation
-  const A_RUNE = ['#d5c8ff', '#ffab8f', '#16dcc4', '#ff2370', '#fff0a0', '#ffffff', '#35f09a', '#a8708e', CURSED, CURSED, CURSED];
+  const W_RUNE = ['#ffcf1a', '#8a2bff', '#ff8fc4', '#d070ff', '#b8641e', '#ff36e6', '#ff7414', '#ff1c24', CURSED, CURSED];
+  // multiplicity, mutuality, absorption, reprisal, immunity, reflection, respiration, dampening, silence, burden, vulnerability, immolation
+  const A_RUNE = ['#d070ff', '#ffab8f', '#16dcc4', '#ff2370', '#fff0a0', '#6fd0ff', '#35f09a', '#a8708e', '#3f63ff', CURSED, CURSED, CURSED];
   const GEM = [[1, .25, .22], [.3, .75, 1]];
   const HAND = { right: [.243, .512], left: [.716, .507] };
 
@@ -18,7 +18,8 @@ const Avatar = (() => {
     const plus = Math.max(0, g.plus);
     if (g.cursed) return { color: CURSED, level: 5, bad: true };
     if (!plus && g.runic < 0) return null;
-    return { color: g.runic >= 0 ? runes[g.runic] || PLAIN : PLAIN, level: Math.min(9, Math.max(plus, g.runic >= 0 ? 2 : 0)) };
+    // White means well made, and only gleams. A color means magic, and burns.
+    return { color: g.runic >= 0 ? runes[g.runic] || PLAIN : PLAIN, plain: g.runic < 0, level: Math.min(9, Math.max(plus, g.runic >= 0 ? 2 : 0)) };
   }
 
   const VERTEX = `#version 300 es
@@ -29,7 +30,7 @@ const Avatar = (() => {
   uniform sampler2D wall, figure, normals, masks, weapon, noise;
   uniform float time, seen, low, haste, lift, dark, poison, shield, burn, bright, high, sharp;
   uniform vec4 onWeapon, onArmor;            // color, and level / 8 (0: none)
-  uniform vec2 bad;                          // which of the two is cursed
+  uniform vec2 bad, plain;                   // which of the two is cursed; which is only well made
   uniform vec3 torch, touch, ring0, ring1; uniform vec2 hand;
   const float A = .6923, PX = 1. / 1040.;    // sizes below are in the pixels of the original painting
   float piece(int k, vec2 q, float lod) {
@@ -92,6 +93,16 @@ const Avatar = (() => {
       if (on.a <= 0.) continue;
       float l = min(on.a, 1.1), sick = k == 0 ? bad.x : k == 1 ? bad.y : 0., b = bright * pulse * mix(1., seen, .8) * (sick > 0. ? .62 : 1.);
       vec3 col = on.rgb * on.rgb, hot = col * .55 + .45;
+      if (k < 2 && plain[k] > 0.) {            // a gleam on the piece itself: no flames, nothing rising
+        float own = k == 0 ? w.a : m.g * (1. - w.a);
+        float brim = k == 0 ? w.a * smoothstep(.95, .35, wide(0, f, 1.6)) : own * pow(1. - clamp(n.z, 0., 1.), 1.7);
+        float sweep = (p.y + p.x * .3) - (mod(time, 9.) / 1.6 * 1.5 - .15), glint = exp(-sweep * sweep * 900.);
+        float soft = (k == 0 ? 1.5 * wide(0, p, 2.) + 1.9 * wide(0, p, 3.6) : .5 * wide(1, p, 2.6) + .6 * wide(1, p, 4.4)) * (1. - shape * .85);
+        c = 1. - (1. - min(c, 1.)) * exp(-(vec3(1., .985, .95) * (brim * (.10 + .80 * l) + own * lum * (.10 + .55 * l) + own * glint * (lum * 2.2 + .10) * (.25 + .6 * l) + soft * (.04 + .46 * l * l)
+          + (2.2 * wide(k, p, 6.2) + .6 * wide(k, p, 5.)) * (1. - body * .9) * bricks * .26 * l * l)) * bright);
+        c += touch[k] * own * .35;
+        continue;
+      }
       float mine = k == 0 ? w.a : k == 1 ? m.g * (1. - w.a) : shape, other = shape * (1. - mine);
       // light on everything near it: each surface catches what lies the way it faces
       vec2 to = vec2(n.x, -n.y) * vec2(1., A);
@@ -124,7 +135,7 @@ const Avatar = (() => {
     result = vec4(clamp(c, 0., 1.) + (hash(gl_FragCoord.xy + 7.) - .5) / 255., 1.);
   }`;
 
-  const url = name => `doll/${name}.webp?v=6c4605db31`;
+  const url = name => `doll/${name}.webp?v=a210b5d3ad`;
   const canvas = document.createElement('canvas'), still = matchMedia('(prefers-reduced-motion: reduce)');
   canvas.className = 'avatar';
   let gl = null, at = null, look = null, ready = {}, wanted = {}, touched = { piece: -1, from: 0 }, frame = 0, last = 0, begun = performance.now(), outline = {};
@@ -211,13 +222,25 @@ const Avatar = (() => {
     const k = Math.max(W / 500, H / 722), w = 500 * k, h = 722 * k; gl.viewport(Math.round((W - w) / 2), 0, Math.round(w), Math.round(h));
     const time = still.matches ? 3 : (performance.now() - begun) / 1000 * TUNE.speed, f = (n, v) => gl.uniform1f(at[n], v), rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
     const g = (n, l) => gl.uniform4f(at[n], ...(l ? rgb(l.color) : [0, 0, 0]), l ? l.level / 8 : 0), t = Math.max(0, 1 - (performance.now() - touched.from) / 420);
-    f('time', time % 3600); f('seen', look.seen); f('bright', TUNE.bright); f('high', TUNE.height); f('low', look.low); f('haste', look.haste); f('dark', look.dark); f('poison', look.poison); f('shield', look.shield); f('burn', look.burn);
+    f('time', time % 3600); f('seen', seenNow()); f('bright', TUNE.bright); f('high', TUNE.height); f('low', look.low); f('haste', look.haste); f('dark', look.dark); f('poison', look.poison); f('shield', look.shield); f('burn', look.burn);
     f('lift', look.lift ? .035 + .012 * Math.sin(time * 1.6) : 0); g('onWeapon', look.weapon); g('onArmor', look.armor);
-    gl.uniform2f(at.bad, look.weapon && look.weapon.bad ? 1 : 0, look.armor && look.armor.bad ? 1 : 0); gl.uniform3f(at.torch, ...look.torch); gl.uniform2f(at.hand, ...HAND.left);
+    gl.uniform2f(at.bad, look.weapon && look.weapon.bad ? 1 : 0, look.armor && look.armor.bad ? 1 : 0); gl.uniform2f(at.plain, look.weapon && look.weapon.plain ? 1 : 0, look.armor && look.armor.plain ? 1 : 0); gl.uniform3f(at.torch, ...look.torch); gl.uniform2f(at.hand, ...HAND.left);
     gl.uniform3f(at.ring0, ...look.rings[0]); gl.uniform3f(at.ring1, ...look.rings[1]); gl.uniform3f(at.touch, ...[0, 1, 2].map(i => i === touched.piece ? t : 0));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if ((look.moves && !still.matches || t > 0) && !frame) frame = requestAnimationFrame(again);
+    const gleams = !still.matches && !!(look.weapon && look.weapon.plain || look.armor && look.armor.plain), glint = time % 9;
+    if ((look.moves && !still.matches || t > 0 || shown !== look.seen || gleams && glint < 1.7) && !frame) frame = requestAnimationFrame(again);
+    // Well made things only catch the light now and then; between times there is nothing to draw.
+    else if (gleams) { clearTimeout(waiting); waiting = setTimeout(paint, (9 - glint) * 1000 + 20); }
   }
+  // He goes into the shadows, and comes out of them, over half a second.
+  let shown = 1, shownAt = 0, waiting = 0;
+  function seenNow() {
+    const now = performance.now(), step = Math.min(100, now - shownAt) / 500 * TUNE.fade; shownAt = now;
+    if (still.matches || Math.abs(shown - look.seen) <= step) shown = look.seen; else shown += Math.sign(look.seen - shown) * step;
+    return shown;
+  }
+  // How much of him there is, by how hard he is to notice: all of him at 7 and up, two thirds at 1.
+  const solid = s => 1 - TUNE.fade * ([1, 1, .84, .6, .44, .2, .08][Math.max(0, s)] || 0);
   // Moves only while something glows and he can be seen, and slower than the map does.
   function again(now) {
     frame = 0;
@@ -241,10 +264,11 @@ const Avatar = (() => {
     const top = Math.max(1, ...you.color), ring = (r, i) => !r ? [0, 0, 0] : r.cursed ? [.4, .6, .1] : GEM[i].map(v => v * (.8 + .12 * Math.max(0, r.plus)));
     look = {
       kind: a ? Math.min(5, a.kind) : -1, held: w && w.kind <= 14 ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13][w.kind] : -1, bare: !a, weapon: glow(w, W_RUNE), armor: glow(a, A_RUNE),
-      rings: [ring(rings[0], 0), ring(rings[1], 1)], seen: has('hidden', 'invisible') ? 1 - TUNE.fade : 1, torch: you.color.map(v => .55 + .6 * v / top),
+      rings: [ring(rings[0], 0), ring(rings[1], 1)], seen: solid(you.stealth), torch: you.color.map(v => .55 + .6 * v / top),
       low: health <= .34 ? 1 - health / .5 : 0, haste: has('hasted'), lift: has('levit'), dark: has('dark'), poison: has('poison', 'fatal', 'lichen'), shield: has('shield'), burn: has('burning') * .62,
     };
-    look.moves = !!(look.weapon || look.armor || rings.length || look.low || look.haste || look.lift || look.poison || look.shield || look.burn);
+    const burns = l => l && !l.plain;
+    look.moves = !!(burns(look.weapon) || burns(look.armor) || rings.length || look.low || look.haste || look.lift || look.poison || look.shield || look.burn);
     requestAnimationFrame(show);
     return canvas;
   }
@@ -254,7 +278,7 @@ const Avatar = (() => {
   function piece(g) {
     if (g.slot !== 'weapon' && g.slot !== 'armor') return '';
     const l = glow(g, g.slot === 'weapon' ? W_RUNE : A_RUNE), n = v => Math.round(v * 10) / 10;
-    return `<img class="gearArt${g.slot === 'armor' ? ' worn' : ''}" alt="" src="${url(g.slot === 'weapon' ? 'iw' + (g.kind > 12 ? g.kind - 1 : g.kind) : 'ia' + Math.min(5, g.kind))}"${l ? ` style="--l:${n(1.5 + l.level * .6)}px;--glow:${l.color}"` : ''}>`;
+    return `<img class="gearArt${g.slot === 'armor' ? ' worn' : ''}" alt="" src="${url(g.slot === 'weapon' ? 'iw' + (g.kind > 12 ? g.kind - 1 : g.kind) : 'ia' + Math.min(5, g.kind))}"${l ? ` style="--l:${n((1.5 + l.level * .6) * (l.plain ? .5 : 1))}px;--glow:${l.color}"` : ''}>`;
   }
   return { draw, piece, glow, hit, press, TUNE, W_RUNE, A_RUNE };
 })();

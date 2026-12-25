@@ -97,7 +97,7 @@ const Side = {
     const gear = el('div', 'gear', el('span', 'depth', 'Depth ', el('b', '', String(game.depth))));
     if (d.you.gold) gear.append(el('span', 'coin', d.you.gold + ' gold'));
     const slot = (label, g, none) => {
-      const b = el(g ? 'button' : 'div', 'slot' + (g && g.cursed ? ' bad' : ''), el('small', '', label), el('span', g ? '' : none === 'Unarmed' ? 'bad' : 'dim', g ? bare(g.name).replace(/\s*[<[][^>\]]*[>\]]\??/g, '') : none));
+      const b = el(g ? 'button' : 'div', 'slot' + (g && g.cursed ? ' bad' : ''), el('small', '', label), el('span', g ? '' : none === 'Unarmed' ? 'bad' : 'dim', g ? bare(g.name).replace(/\s*[<[][^>\]]*[>\]]\??/g, '') : none), marks(g));
       if (g) { const l = Avatar.glow(g, g.slot === 'weapon' ? Avatar.W_RUNE : Avatar.A_RUNE); if (l) b.style.setProperty('--glow', l.color); b.onclick = () => { if (game.context === UI.PLAY) Sheet.item(g.letter); }; }
       gear.append(b);
     };
@@ -140,7 +140,7 @@ const Side = {
 
   stats(d) {
     const y = d.you, one = (name, value, cls) => { const e = el('div', cls || '', el('b', '', String(value)), el('span', '', name)); e.insertAdjacentHTML('afterbegin', icon(name.toLowerCase())); return e; };
-    return el('section', 'stats', one('Strength', y.strength, y.weak ? 'bad' : ''), one('Armor', y.armor + (y.armorKnown ? '' : '?')), one('Stealth', y.stealth, y.stealth <= 7 ? 'good' : y.stealth > 14 ? 'bad' : ''));
+    return el('section', 'stats', one('Strength', y.strength, y.weak ? 'bad' : ''), one('Armor', y.armor + (y.armorKnown ? '' : '?')), one('Stealth', y.stealth, y.stealth <= 7 ? 'good' : y.stealth > 15 ? 'bad' : ''));
   },
 
   states(list) {

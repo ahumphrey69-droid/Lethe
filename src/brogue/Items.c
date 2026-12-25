@@ -7164,6 +7164,7 @@ boolean readScroll(item *theItem) {
             confirmMessages();
 
             theItem->timesEnchanted += enchantMagnitude();
+            for (short n = 0; n < 16; n++) if (!theItem->enchantedOn[n]) { theItem->enchantedOn[n] = rogue.depthLevel; break; }
             switch (theItem->category) {
                 case WEAPON:
                     theItem->strengthRequired = max(0, theItem->strengthRequired - enchantMagnitude());

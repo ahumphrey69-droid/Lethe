@@ -365,6 +365,30 @@ void letheGot(item *theItem) {
     if (theItem->category & AMULET) remember(10, "took the Amulet of Yendor");
 }
 
+static const char *ordinal(short n) {
+    static const char *const words[] = { "", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth",
+        "sixteenth", "seventeenth", "eighteenth", "nineteenth", "twentieth", "twenty-first", "twenty-second", "twenty-third", "twenty-fourth", "twenty-fifth", "twenty-sixth" };
+    return n > 0 && n < 27 ? words[n] : "deepest";
+}
+
+// "You enchanted it on the third level, and twice on the fourth." The numbers on it may still be a secret; the deed is not.
+static void letheEnchantments(char *buf, const item *theItem) {
+    short depth[16], times[16], groups = 0;
+    buf[0] = '\0';
+    for (short i = 0; i < 16 && theItem->enchantedOn[i]; i++) {
+        if (groups && depth[groups - 1] == theItem->enchantedOn[i]) times[groups - 1]++;
+        else { depth[groups] = theItem->enchantedOn[i]; times[groups++] = 1; }
+    }
+    if (!groups) return;
+    if (groups > 4) { sprintf(buf, " You have enchanted it %i times, first on the %s level and last on the %s.", theItem->timesEnchanted, ordinal(depth[0]), ordinal(depth[groups - 1])); return; }
+    strcpy(buf, " You enchanted it");
+    static const char *const often[] = { "", "", "twice ", "three times ", "four times " };
+    for (short g = 0; g < groups; g++) {
+        sprintf(buf + strlen(buf), "%s %son the %s%s", g ? (groups == 2 ? ", and" : g == groups - 1 ? " and" : ",") : "", times[g] < 5 ? often[times[g]] : "many times ", ordinal(depth[g]), g ? "" : " level");
+    }
+    strcat(buf, ".");
+}
+
 void letheItemStory(char *buf, const item *theItem) {
     char line[COLS * 3];
     buf[0] = '\0';
@@ -377,6 +401,8 @@ void letheItemStory(char *buf, const item *theItem) {
         strcat(buf, line);
     }
     if ((theItem->category & ARMOR) && theItem->deeds) { sprintf(line, " It has turned aside %i blow%s.", theItem->deeds, theItem->deeds == 1 ? "" : "s"); strcat(buf, line); }
+    letheEnchantments(line, theItem);
+    strcat(buf, line);
     if (theItem->past[0]) { strcat(buf, " "); strcat(buf, theItem->past); }
 }
 
