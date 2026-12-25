@@ -73,7 +73,7 @@ const Music = {
 
   // Called a few times a second: writes the next bar a little before it is due.
   keep() {
-    const c = Sound.ctx, want = this.on && Sound.on && c && c.state === 'running' && !document.hidden && View.page && !game.inGame;
+    const c = Sound.ctx, want = this.on && Sound.alive() && View.page && !game.inGame;
     if (!want) {
       if (this.playing) { this.playing = false; const old = this.level; old.gain.cancelScheduledValues(c.currentTime); old.gain.setTargetAtTime(0, c.currentTime, 0.45); setTimeout(() => old.disconnect(), 4000); this.level = null; }
       return;

@@ -3,15 +3,43 @@
 'use strict';
 
 const Sound = {
-  on: true, ctx: null, out: null, last: {},
+  on: true, ctx: null, out: null, last: {}, seen: null, stuck: false, left: 0,
 
   start() {
     try { this.on = localStorage.getItem('lethe-sound') !== 'off'; } catch {}
     // Browsers allow sound only after a touch or key.
-    const wake = () => { if (!this.on) return; this.open(); if (this.ctx && this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); };
+    const wake = () => {
+      if (!this.on) return;
+      if (this.stuck) this.renew();
+      this.open();
+      if (this.ctx && this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
+    };
     for (const t of ['pointerup', 'touchend', 'keydown']) addEventListener(t, wake, { capture: true, passive: true });
-    document.addEventListener('visibilitychange', () => { if (this.ctx) document.hidden ? this.ctx.suspend().catch(() => {}) : wake(); });
+    document.addEventListener('visibilitychange', () => {
+      if (!this.ctx) return;
+      if (document.hidden) { this.left = performance.now(); this.ctx.suspend().catch(() => {}); return; }
+      if (performance.now() - this.left > 5000) this.stuck = true;         // after a while away it can come back mute without saying so: start afresh at the next touch
+      this.ctx.resume().catch(() => {});
+    });
+    setInterval(() => this.watch(), 250);
   },
+  // An iPhone can say that sound is running while its clock stands still (WebKit bugs 263627, 276016). Whatever is
+  // asked for then would pile up and go off all at once later, so nothing is asked for, and the next touch starts afresh.
+  watch() {
+    const c = this.ctx, now = performance.now();
+    if (!this.on || !c || document.hidden) { this.seen = null; return; }
+    if (!this.seen || now - this.seen.now < 200) { this.seen = this.seen || { now, clock: c.currentTime, still: 0 }; return; }
+    const still = c.currentTime - this.seen.clock < 0.01 ? this.seen.still + 1 : 0;
+    this.seen = { now, clock: c.currentTime, still };
+    if (still >= (c.state === 'running' ? 2 : 8)) this.stuck = true;
+  },
+  renew() {
+    const old = this.ctx;
+    this.ctx = this.out = this.echo = this.hiss = this.seen = null; this.stuck = false; this.last = {};
+    Ambience.beds = null; Music.level = null; Music.waves = {}; Music.playing = false;
+    if (old) old.close().catch(() => {});             // and with it everything still waiting to be heard
+  },
+  alive() { return this.on && !!this.ctx && this.ctx.state === 'running' && !this.stuck && !(this.seen && this.seen.still) && !document.hidden; },
   open() {
     if (this.ctx) return;
     try {
@@ -57,7 +85,7 @@ const Sound = {
   },
 
   play(name, amount = 0) {
-    if (!this.on || !this.ctx || this.ctx.state !== 'running' || !this.make[name]) return;
+    if (!this.alive() || !this.make[name]) return;
     const now = this.ctx.currentTime;
     if (now - (this.last[name] || -1) < 0.045) return;           // five blades striking at once are one sound
     this.last[name] = now;
@@ -117,7 +145,7 @@ const Ambience = {
     try { localStorage.setItem('lethe-cave', this.on ? 'on' : 'off'); } catch {}
     this.flow(); if (this.on) this.later(400);
   },
-  ready() { const s = Sound; return this.on && s.on && s.ctx && s.ctx.state === 'running' && !document.hidden; },
+  ready() { return this.on && Sound.alive(); },
   later(ms) { clearTimeout(this.timer); this.timer = setTimeout(() => this.now(), ms); },
   stop() { for (const b of Object.values(this.beds || {})) b.gain.value = 0; },
 
@@ -141,7 +169,7 @@ const Ambience = {
   },
   // Everything with a voice, louder the closer you are.
   flow() {
-    if (!Sound.ctx) return;
+    if (!Sound.ctx || Sound.stuck) return;
     if (!this.beds) { if (!this.ready()) return; this.build(); }
     const live = this.ready() && game.inGame && !View.page, t = Sound.ctx.currentTime;
     const near = (away, reach, power = 1.6) => live && away < reach ? Math.pow(1 - away / reach, power) : 0;
