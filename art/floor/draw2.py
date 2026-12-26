@@ -38,15 +38,25 @@ def hay(k):
             n=min(n,(min(x,128-x)-3)/max(.3,math.cos(a))); stroke(c,g,[(x-n*math.cos(a),y-n*math.sin(a)),(x+n*math.cos(a),y+n*math.sin(a))],3.8,r.choice((.5,.72,1,1)))
         for x,y,X,Y in ((36,160,20,142),(52,150,44,130),(74,150,90,132),(94,160,110,146)): stroke(c,g,[(x,y),((x+X)/2+2,(y+Y)/2),(X,Y)],3.8)
     return f
-def twigs(k):                                 # a bare bush
+def twigs(k):                                 # a dead bush, still too thick to see through
     def f(s,l,b,c,g):
-        def br(x,y,a,n,w,d,R):
-            X,Y=x+n*math.cos(a),y+n*math.sin(a); X=min(122,max(6,X)); stroke(c,g,[(x,y),(x+(X-x)*.5+3*math.sin(a*5),(y+Y)/2),(X,Y)],w,1 if d>1 else .85)
+        R=random.Random((4,11)[k]); L=[(0,64,206)]
+        def leaf(x,y,a,n,v):
+            c.save(); c.translate(x,y); c.rotate(a); c.move_to(-n,0); c.curve_to(-n*.3,-n*.5,n*.4,-n*.42,n,0); c.curve_to(n*.3,n*.12,-n*.3,n*.16,-n,0); c.close_path(); g(v); c.fill(); c.restore()
+        top=lambda x: 74+(6*math.sin(x*.16+k*2)+38*abs((x-64)/58)**2.2)
+        c.move_to(46,190); c.curve_to(14,176,6,140,8,top(8)+8)
+        for x in range(12,121,6): c.line_to(x,top(x)+14)
+        c.curve_to(122,140,114,176,82,190); c.close_path(); g(.2); c.fill()             # the dark inside
+        for q in range(150):                                                              # leaves, back to front
+            x=R.uniform(10,118); y=R.uniform(top(x)+4,192-14*abs((x-64)/54)); leaf(x,y,R.uniform(-2.6,-.5),R.uniform(8,13),R.choice((.36,.46,.58,.66)))
+        def br(x,y,a,n,w,d):
+            X,Y=min(121,max(7,x+n*math.cos(a))),y+n*math.sin(a); M=((x+X)/2+R.uniform(-4,4),(y+Y)/2); stroke(c,g,[(x,y),M,(X,Y)],w+3,.1); stroke(c,g,[(x,y),M,(X,Y)],w,.95)
             if d:
-                for e in ((-.52,.44) if d%2 else (-.38,.55)): br(X,Y,a+e*R.uniform(.7,1.25),n*R.uniform(.62,.8),max(2.6,w*.66),d-1,R)
-        R=random.Random((4,11)[k])
-        for x,a,n in ((58,-1.95,46),(64,-1.5,56),(70,-1.08,44)): br(x,206,a,n,9,3,R)
-        for x,y in ((24,204),(98,206),(84,212)): c.save(); c.translate(x,y); c.rotate(x); c.scale(1,.5); c.arc(0,0,7,0,7); c.restore(); g(.6); c.fill()
+                for e in (-.5,.46): br(X,Y,a+e*R.uniform(.7,1.2),n*R.uniform(.62,.8),max(3,w*.62),d-1)
+        for x,a,n in ((56,-2.05,44),(64,-1.55,52),(72,-1.05,44)): br(x,206,a,n,6.5,3)
+        for x,a in ((30,-2.0),(48,-1.8),(70,-1.45),(90,-1.2),(106,-.95)): y=top(x)+10; stroke(c,g,[(x,y),(x+13*math.cos(a),y+13*math.sin(a)),(x+25*math.cos(a+.35),y+25*math.sin(a+.35))],3.2,.95)
+        for q in range(46):
+            x=R.uniform(9,119); y=R.uniform(top(x),188-16*abs((x-64)/54)); leaf(x,y,R.uniform(-2.6,-.5),R.uniform(6,10),R.choice((.72,.85,1)))
     return f
 def glass(k):
     def f(s,l,b,c,g):
