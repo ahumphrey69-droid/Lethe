@@ -36,7 +36,7 @@ const Sound = {
   renew() {
     const old = this.ctx;
     this.ctx = this.out = this.echo = this.hiss = this.seen = null; this.stuck = false; this.last = {};
-    Ambience.beds = null; Music.level = null; Music.waves = {}; Music.playing = false;
+    Ambience.beds = null; Music.level = null; Music.source = null; Music.waves = {}; Music.playing = false;
     if (old) old.close().catch(() => {});             // and with it everything still waiting to be heard
   },
   alive() { return this.on && !!this.ctx && this.ctx.state === 'running' && !this.stuck && !(this.seen && this.seen.still) && !document.hidden; },

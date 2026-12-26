@@ -20,10 +20,11 @@ emcc -O2 $LINKFLAGS $OBJ/*.o -o $OUT/brogue.js \
   -s FORCE_FILESYSTEM=1
 cp web/index.html web/game.js web/view.js web/title.js web/sidebar.js web/sheet.js web/avatar.js web/fx.js web/sound.js web/music.js web/controls.js web/sw.js web/manifest.webmanifest web/icon-*.png bin/assets/tiles.png LICENSE.txt $OUT/
 mkdir -p $OUT/doll; cp web/doll/*.webp $OUT/doll/
+mkdir -p $OUT/music; cp web/music/*.mp3 $OUT/music/
 mkdir -p $OUT/title; cp web/title/*.webp $OUT/title/
 sed -i "s/RULES_NUMBER/$(cat web/rules)/" $OUT/game.js
 touch $OUT/.nojekyll
 # Every build gets its own version stamp, made from the contents, so a browser never mixes two builds.
-VERSION=$(cat $OUT/{brogue.js,brogue.wasm,game.js,view.js,title.js,sidebar.js,sheet.js,avatar.js,fx.js,sound.js,music.js,controls.js,index.html,sw.js,tiles.png,doll/*,title/*} | sha256sum | cut -c1-10)
+VERSION=$(cat $OUT/{brogue.js,brogue.wasm,game.js,view.js,title.js,sidebar.js,sheet.js,avatar.js,fx.js,sound.js,music.js,controls.js,index.html,sw.js,tiles.png,doll/*,title/*,music/*} | sha256sum | cut -c1-10)
 sed -i "s/@VERSION@/$VERSION/g" $OUT/index.html $OUT/sw.js $OUT/avatar.js $OUT/title.js
 ls -la $OUT

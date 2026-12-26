@@ -147,6 +147,7 @@ What Claude decided where nothing was settled:
 ## Round 16, v0.21 (done, runs go on)
 - [x] Twelve things on the floor that borrowed a picture have their own: glowing fungus, fungus forest and the same trampled, withered fungus, dry grass, trampled bush, dead bush, hay, broken glass, filthy junk, worm entrails, unicorn droppings. Lichen, spirit grass and shallow water stay as they were. Sources in `art/floor`.
 - [x] v0.22: the dead bush redrawn as a dense dry thicket, because it blocks the view and has to look like it.
+- [x] v0.23: "The Crossing" plays on the title screen, a slow ground for strings. The first tune is kept in `art/music` and still plays if the recording cannot be fetched.
 
 ## Still open
 Nothing before the endgame.

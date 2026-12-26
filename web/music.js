@@ -1,10 +1,11 @@
-// The title music: a small tune in D minor for four voices of the kind old machines had. Two pulse waves, a triangle and some noise,
+// The title music. "The Crossing", a recording (its sources are in art/music), and the first tune, which plays only where the recording
+// cannot be had: a small tune in D minor for four voices of the kind old machines had. Two pulse waves, a triangle and some noise,
 // played note by note from the score below, so there is nothing to download.
 // Licensed, like the rest of Brogue CE, under the GNU Affero GPL v3 or later.
 'use strict';
 
 const Music = {
-  on: true, level: null, waves: {}, bar: 0, next: 0, playing: false,
+  on: true, file: 'music/crossing-1.mp3', heard: null, loading: false, missing: false, from: 0, began: 0, source: null, level: null, waves: {}, bar: 0, next: 0, playing: false,
   BEAT: 60 / 92,                                   // four beats to a bar
 
   // [chord, bass, melody]. A melody is notes and their lengths in eighths; "." is a rest.
@@ -71,19 +72,45 @@ const Music = {
     if (drum) for (let i = 0; i < 8; i++) this.tick(at + i * E, i === 4 ? 1700 : i ? 7000 : 170, i === 4 ? 0.13 : i ? 0.03 : 0.12, i === 4 ? 0.09 : i ? 0.028 : 0.3);
   },
 
-  // Called a few times a second: writes the next bar a little before it is due.
+  // Kept at 32 kHz, to be easy on the phone's memory, and let go of a while after a game has begun.
+  async load() {
+    this.loading = true;
+    try {
+      const got = await fetch(this.file); if (!got.ok) throw Error(got.status);
+      const data = await got.arrayBuffer(), C = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      this.heard = await new C(2, 1, 32000).decodeAudioData(data);
+    } catch { this.missing = true; setTimeout(() => this.missing = false, 300000); }
+    this.loading = false;
+  },
+
+  // Called a few times a second.
   keep() {
-    const c = Sound.ctx, want = this.on && Sound.alive() && View.page && !game.inGame;
+    const c = Sound.ctx, title = this.on && View.page && !game.inGame, want = title && Sound.alive();
+    if (game.inGame) { this.from = 0; if (this.heard && !this.free) this.free = setTimeout(() => { this.free = 0; if (game.inGame) this.heard = null; }, 15000); }
+    if (title && Sound.on && !this.heard && !this.loading && !this.missing) this.load();
     if (!want) {
-      if (this.playing) { this.playing = false; const old = this.level; old.gain.cancelScheduledValues(c.currentTime); old.gain.setTargetAtTime(0, c.currentTime, 0.45); setTimeout(() => old.disconnect(), 4000); this.level = null; }
+      if (this.playing) { this.playing = false; const old = this.level, was = this.source; this.source = null; if (was) setTimeout(() => { try { was.stop(); } catch {} }, 3000); old.gain.cancelScheduledValues(c.currentTime); old.gain.setTargetAtTime(0, c.currentTime, 0.45); setTimeout(() => old.disconnect(), 4000); this.level = null; }
       return;
     }
+    if (this.heard) return this.cross(c);
+    if (!this.missing) return;
     if (!this.playing) {
       this.playing = true; this.bar = 0; this.next = c.currentTime + 0.15;
       this.level = c.createGain(); this.level.gain.setValueAtTime(0, c.currentTime); this.level.gain.linearRampToValueAtTime(0.42, c.currentTime + 1.2); this.level.connect(Sound.out);
     }
     if (this.next < c.currentTime) this.next = c.currentTime + 0.05;
     const all = this.score();
-    while (this.next < c.currentTime + 0.7) { this.measure(all[this.bar++ % all.length], this.next); this.next += this.BEAT * 4; }
+    while (this.next < c.currentTime + 0.7) { this.measure(all[this.bar++ % all.length], this.next); this.next += this.BEAT * 4; }     // each bar a little before it is due
+  },
+
+  // The recording: from the top after a game, from where it was after a look at something else, and again after a silence.
+  cross(c) {
+    if (this.playing && this.source) { this.from = c.currentTime - this.began; if (this.from < this.heard.duration + 5) return; this.from = 0; this.playing = false; }
+    if (this.playing) return;                            // the first tune is on: let it be
+    if (this.from >= this.heard.duration) this.from = 0;
+    const s = this.source = c.createBufferSource(), g = this.level = c.createGain(), t = c.currentTime + 0.05;
+    s.buffer = this.heard; s.connect(g); g.connect(c.destination);             // past the limiter, which would flatten the swell
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9, t + (this.from ? 1.5 : 0.05));
+    s.start(t, this.from); this.began = t - this.from; this.playing = true;
   }
 };

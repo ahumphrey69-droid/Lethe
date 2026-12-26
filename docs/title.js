@@ -176,7 +176,7 @@ void main() { float d = length(gl_PointCoord - .5) * 2.; float g = exp(-d * d * 
     return [p, where];
   }
   async function picture(name) {
-    const got = await fetch(`title/${name}.webp?v=2e0160a704`);
+    const got = await fetch(`title/${name}.webp?v=baa65a07a1`);
     if (!got.ok) throw new Error(name + ' is missing');
     return createImageBitmap(await got.blob());
   }
