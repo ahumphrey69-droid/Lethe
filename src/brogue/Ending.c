@@ -12,10 +12,10 @@
 #include "Globals.h"
 #include "Lethe.h"
 
-#define KEPT 80
-#define LOOK_BACK 40
+#define KEPT 300
+#define LOOK_BACK 50                            // turns, always
 
-typedef struct moment { unsigned long turn; short what, hp, n; boolean blind; const creature *who; char name[48]; } moment;
+typedef struct moment { unsigned long turn; short what, hp, n; boolean blind, wet; const creature *who; char name[48]; } moment;
 static moment kept[KEPT];
 static short total;                             // ever noted; the last KEPT of them are here
 static short healthOn[64];                      // by turn
@@ -33,6 +33,7 @@ void letheMoment(short what, const char *name, short n, const creature *who, boo
     moment *m = &kept[total++ % KEPT];
     if (total >= 30000) total = KEPT + total % KEPT;
     m->turn = rogue.absoluteTurnNumber; m->what = what; m->hp = player.currentHP; m->n = n; m->who = who; m->blind = blind;
+    m->wet = cellHasTerrainFlag(player.loc, T_IS_DEEP_WATER) ? 2 : pmapAt(player.loc)->layers[LIQUID] == SHALLOW_WATER || pmapAt(player.loc)->layers[SURFACE] == FLOOD_WATER_SHALLOW ? 1 : 0;
     if (what == M_KILLED) letheCount(T_KILLS);
     if (what == M_HIT) letheMost(T_WORST, n);
     if (what == M_DRANK || what == M_READ) {
@@ -137,6 +138,60 @@ static boolean named;
 static const char *He(void) { if (named) return "He"; named = true; return "The wanderer"; }
 static const char *him(void) { if (named) return "him"; named = true; return "the wanderer"; }
 
+// What had already gone wrong in the last fifty turns, before (or beside) the fight that ended it. Returns whether there was an earlier fight.
+static boolean whatCameBefore(unsigned long now, unsigned long since, const crowd *last, boolean only) {
+    const unsigned long from = now > LOOK_BACK ? now - LOOK_BACK : 0;
+    const short first = max(0, total - KEPT), full = max(1, player.info.maxHP);
+    crowd met = {0};
+    const moment *weapon = NULL, *armor = NULL, *washed = NULL, *stolen = NULL, *lost = NULL, *moved = NULL, *fell = NULL, *start = NULL;
+    short ateWeapon = 0, ateArmor = 0, gone = 0, killed = 0, low = full, lines = 0;
+    boolean followed = false;
+    char a[240], b[160];
+    for (short i = first; i < total; i++) {
+        const moment *m = &kept[i % KEPT];
+        if (m->turn < from) continue;
+        switch (m->what) {
+            case M_HIT: { boolean same = false; for (short k = 0; k < last->heads; k++) same |= last->seen[k] == m->who; if (m->turn < since && !same) { if (!start) start = m; joins(&met, m); } } if (moved) for (short k = first; k < i && !followed; k++) { const moment *o = &kept[k % KEPT]; followed = o->what == M_HIT && o->who == m->who && o->turn <= moved->turn && o->turn >= from; } break;
+            case M_KILLED: for (short k = 0; k < met.heads; k++) if (met.seen[k] == m->who) { killed++; break; } break;
+            case M_ATE_WEAPON: weapon = m; ateWeapon++; break;
+            case M_ATE_ARMOR: armor = m; ateArmor++; break;
+            case M_WASHED: gone++; if (!washed || m->n > washed->n) washed = m; break;
+            case M_STOLEN: stolen = m; break;
+            case M_LOST: lost = m; break;
+            case M_FELL: fell = m; break;
+            case M_ARRIVED: moved = m; followed = false; break;
+        }
+    }
+    for (unsigned long t = from + 1; t < since; t++) if (healthOn[t % 64] > 0) low = min(low, healthOn[t % 64]);
+
+    if (met.heads && !start->wet && ateWeapon < 2 && ateArmor < 2 && low * 2 >= full && !killed && !followed) met.heads = 0;       // nothing came of it
+    const boolean sooner = met.heads > 0 || (washed && washed->turn < since) || (fell && fell->turn < since) || (lost && lost->turn < since) || (ateWeapon >= 2 && weapon->turn < since) || (ateArmor >= 2 && armor->turn < since);
+    if (only != sooner) return false;              // told before the last fight if there was another, and after it if not
+
+    a[0] = '\0';
+    if (ateWeapon >= 2) sprintf(a, "ate his %s down to %i", weapon->name, weapon->n);
+    if (ateArmor >= 2) sprintf(a + strlen(a), "%s his %s%s to %i", ateWeapon >= 2 ? " and" : "ate", armor->name, ateWeapon >= 2 ? "" : " down", armor->n);
+    if (met.heads) {
+        char who[240]; listed(who, &met);
+        const char *place = start->wet == 2 ? " in deep water" : start->wet ? " in the shallows" : "";
+        if (a[0]) say("%s caught %s%s and %s.", who, him(), place, a);
+        else if (low * 2 < full) say("%s caught %s%s and brought him down to %i health.", who, him(), place, low);
+        else say("%s caught %s%s.", who, him(), place);
+        lines++;
+        if (killed == met.heads) say("He killed %s.", killed == 1 ? "it" : killed == 2 ? "both" : "them all"); else if (killed) say("He killed %s of them.", word(killed));
+    } else if (a[0]) { say("Acid %s.", a); lines++; }
+    if (lost) { the(b, lost->name); if (b[0] == 't') memmove(b, "his", 3); say("%s died at %s side.", b, "his"); lines++; }
+    if (fell && lines < 3 && fell->turn < now) { say("%s fell to depth %i.", He(), rogue.depthLevel); lines++; }
+    else if (moved && lines < 3 && moved->turn < now && (followed || met.heads)) { say("%s took the stairs %s%s.", He(), moved->n > rogue.depthLevel ? "up" : "down", followed ? met.heads + last->heads == 1 ? ", and it followed" : ", and they followed" : ""); lines++; }
+    if (washed && lines < 3) {
+        if (gone == 1) say("The water took his %s.", washed->name); else say("The water took his %s and %s other thing%s.", washed->name, word(gone - 1), s(gone - 1));
+        lines++;
+    }
+    if (stolen && lines < 3) { say("His %s had been stolen.", stolen->name); lines++; }
+    if (!lines && low * 5 <= full) { say("%s had already been down to %i health, and come back.", He(), low); lines++; }
+    return sooner;
+}
+
 void letheEnding(char *buf, const char *how) {
     char a[240], b[120];
     const unsigned long now = rogue.absoluteTurnNumber;
@@ -182,7 +237,7 @@ void letheEnding(char *buf, const char *how) {
     boolean struck = false;                                                 // the last blow has been told
 
     // 1. how it began; and if he won, how he stood when it was over
-    const boolean won = dead.heads && !near && !byBlow;
+    const boolean won = dead.heads && !near && !byBlow, earlier = whatCameBefore(now, since, &hitters, true);
     const short left = won && among == hitters.heads ? lastKill->hp : before;
     if (won && among == hitters.heads) calm = max(1, calm - (short) (now - lastKill->turn));
     if (hitters.heads && !(byBlow && hits == 1 && (tried || dead.heads))) {
@@ -193,13 +248,16 @@ void letheEnding(char *buf, const char *how) {
             struck = true;
         } else if (!sudden || then <= left || left <= 0) {
             if (left > 0) say("%s had worn %s down to %i health.", a, him(), left); else say("%s had found %s.", a, him());
-        } else if (calm <= 4) say("%s took %s from %i health to %i in %s turn%s.", a, him(), then, left, word(calm), s(calm));
+        } else if (earlier && calm > 4) say("Then %s found him with %i health. %s turns later he had %i.", a, then, word(calm), left);
+        else if (calm <= 4) say("%s took %s from %i health to %i in %s turn%s.", a, him(), then, left, word(calm), s(calm));
         else switch (turnOfPhrase(1, 3)) {
             case 0: say("%s wore %s down from %i health to %i.", a, him(), then, left); break;
             case 1: say("%s had %i health when %s found him. %s turns later he had %i.", He(), then, a, word(calm), left); break;     // the number is made upper case below
             default: say("It took %s %s turns to bring %s from %i health to %i.", a, word(calm), him(), then, left); break;
         }
     }
+
+    if (!earlier) whatCameBefore(now, since, &hitters, false);
 
     // 2. what he did about it
     if (dead.heads) {
@@ -269,7 +327,10 @@ void letheEnding(char *buf, const char *how) {
         else if (it->category == SCROLL && it->kind == SCROLL_TELEPORT) away++;
     }
     if (starved || byFall) return;
-    if (life) say("There was a potion of life in his pack.");
+    boolean fire = false;
+    for (const item *it = packItems->nextItem; it; it = it->nextItem) fire |= it->category == WEAPON && it->kind == INCENDIARY_DART;
+    if (fire && byBlow && near && lastHit->wet) say("He had fire to throw, and stood in water.");
+    else if (life) say("There was a potion of life in his pack.");
     else if (away && !byPoison) say("He still had a scroll of teleportation.");
     else if (near && (seesUp || seesDown)) { const short d = max(1, seesDown && (!seesUp || down < up) ? down : up); say("The stairs were %s step%s away.", word(d), s(d)); }
     else if (unknown >= 3 && !blind && calm > 3) say("There were %s potions and scrolls in his pack that he had never tried.", word(unknown));

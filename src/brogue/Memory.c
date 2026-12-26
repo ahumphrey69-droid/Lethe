@@ -320,6 +320,7 @@ void letheDied(creature *decedent) {
     char buf[COLS * 3];
     if (decedent == &player) return;
     if (decedent->hurt > 0 && decedent->creatureState != MONSTER_ALLY && !(decedent->info.flags & MONST_INANIMATE)) letheMoment(M_KILLED, decedent->info.monsterName, 0, decedent, false);
+    if (decedent->creatureState == MONSTER_ALLY && !(decedent->info.flags & MONST_INANIMATE) && !(decedent->bookkeepingFlags & MB_BOUND_TO_LEADER)) letheMoment(M_LOST, decedent->info.monsterName, 0, decedent, false);
     if (decedent == lethe.grudge) {
         remember(9, "settled things with %s on depth %i", decedent->info.monsterName, rogue.depthLevel);
         lethe.grudge = NULL;

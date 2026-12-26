@@ -431,6 +431,7 @@ static void specialHit(creature *attacker, creature *defender, short damage) {
             && (rogue.armor->enchant1 + rogue.armor->armor/10 > -10)) {
 
             rogue.armor->enchant1--;
+            letheMoment(M_ATE_ARMOR, armorTable[rogue.armor->kind].name, rogue.armor->enchant1, attacker, false);
             equipItem(rogue.armor, true, NULL);
             itemName(rogue.armor, buf2, false, false, NULL);
             sprintf(buf, "your %s weakens!", buf2);
@@ -496,6 +497,7 @@ static void specialHit(creature *attacker, creature *defender, short damage) {
                     monsterName(buf2, attacker, true);
                     itemName(theItem, buf3, false, true, NULL);
                     letheCount(T_ROBBED);
+                    { char took[COLS * 3]; itemName(theItem, took, false, false, NULL); letheMoment(M_STOLEN, took, theItem->quantity, attacker, false); }
                     sprintf(buf, "%s stole %s!", buf2, buf3);
                     messageWithColor(buf, &badMessageColor, 0);
                     rogue.autoPlayingLevel = false;
@@ -1285,6 +1287,7 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
             && rogue.weapon->enchant1 >= -10) {
 
             rogue.weapon->enchant1--;
+            letheMoment(M_ATE_WEAPON, weaponTable[rogue.weapon->kind].name, rogue.weapon->enchant1, defender, false);
             if (rogue.weapon->quiverNumber) {
                 rogue.weapon->quiverNumber = rand_range(1, 60000);
             }
