@@ -1,4 +1,13 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Crossing</title>
-<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#0b0912;color:#e8dcc0;font:18px Georgia,serif;text-align:center;padding:24px;box-sizing:border-box}h1{font-weight:400;margin:0;font-size:34px}audio{width:min(92vw,420px)}a{display:block;width:min(80vw,340px);padding:16px;border:1px solid #6d5b8f;border-radius:12px;background:#2a2140;color:#f0dfb4;text-decoration:none}a.b{background:none;font-size:16px}</style>
-<h1>The Crossing</h1><audio controls preload="metadata" src="the-crossing.mp3"></audio>
-<a href="the-crossing.mp3" download="The Crossing.mp3">Download the mp3</a><a class="b" href="the-crossing.zip" download>Download as a zip</a></html>
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#0b0912;color:#e8dcc0;font:18px Georgia,serif;text-align:center;padding:24px;box-sizing:border-box}h1{font-weight:400;margin:0;font-size:34px}audio{width:min(92vw,420px)}a{display:block;width:min(80vw,340px);padding:16px;border:1px solid #6d5b8f;border-radius:12px;background:#2a2140;color:#f0dfb4;text-decoration:none}a.b{background:none;font-size:16px}button{width:min(80vw,340px);padding:26px;border:1px solid #c9a96a;border-radius:14px;background:#3a2d58;color:#f6e6bd;font:28px Georgia,serif}#s{font-size:16px;color:#a99cc4;min-height:20px}</style>
+<h1>The Crossing</h1><button id="p">▶ Play</button><div id="s"></div><audio controls preload="metadata" src="the-crossing.mp3"></audio>
+<a href="the-crossing.mp3" download="The Crossing.mp3">Download the mp3</a><a class="b" href="the-crossing.zip" download>Download as a zip</a><script>
+// Plays the way the game does: load the whole piece, then hand it to the sound system.
+const b=document.getElementById('p'),s=document.getElementById('s');let c,n,buf,at=0,on=false,busy=false;
+const say=()=>{if(on){const t=Math.min(buf.duration,c.currentTime-at);s.textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+' of 3:08'}};
+b.onclick=async()=>{if(busy)return;if(on){n.onended=null;n.stop();on=false;b.textContent='▶ Play';s.textContent='';return}
+busy=true;try{c=c||new(window.AudioContext||window.webkitAudioContext)();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+c.resume();if(!buf){s.textContent='Loading, 3 MB';const r=await fetch('the-crossing.mp3');if(!r.ok)throw Error('answer '+r.status);buf=await c.decodeAudioData(await r.arrayBuffer())}
+await c.resume();n=c.createBufferSource();n.buffer=buf;n.connect(c.destination);n.onended=()=>{on=false;b.textContent='▶ Play';s.textContent=''};n.start();at=c.currentTime;on=true;b.textContent='■ Stop';say()}
+catch(e){s.textContent='Did not work: '+e.message}busy=false};setInterval(say,500);
+</script></html>
