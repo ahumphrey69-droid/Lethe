@@ -135,6 +135,9 @@ What Claude decided where nothing was settled:
 
 ## Still open
 
+- [ ] Doors as a gamble. Each door has a voice of its own that it keeps for the whole run: 25% silent (no sound in the game either), 45% a slight creak heard within 2 squares, 30% a loud one heard within 5, each with its own sound. The opener's stealth no longer changes the distance; silence armor still keeps doors quiet for the wearer. The same doors speak for monsters, so a silent one gives no warning. Who comes to look and who wakes (one in three) stays as it is. Changes the rules: ends runs in progress.
+- [ ] New words at the start of a game: "You need to cross the Lethe to recover what has been forgotten." instead of the Dungeons of Doom and the Amulet of Yendor. The amulet itself stays in the game until the endgame replaces it.
+
 ## Last: the endgame
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
 - [ ] The endgame: the crossing on level 25 and the ferryman's price; the far side, 26 to 30; its monsters; the Amulet on 30, three bosses, the stolen food and the climb out; more cursed and more powerful gear beyond the river. Released together. New runs only.
