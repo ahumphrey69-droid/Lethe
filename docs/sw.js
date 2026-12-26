@@ -1,5 +1,5 @@
 // Keeps a complete copy of the game on the device so it opens without a connection.
-const VERSION = 'afcb804ab9', CACHE = 'lethe-' + VERSION;
+const VERSION = '6fa84cea20', CACHE = 'lethe-' + VERSION;
 const FILES = ['./', 'brogue.js?v=' + VERSION, 'game.js?v=' + VERSION, 'view.js?v=' + VERSION, ...['title', 'sidebar', 'sheet', 'avatar', 'fx', 'sound', 'music'].map(n => n + '.js?v=' + VERSION), 'controls.js?v=' + VERSION, 'brogue.wasm?v=' + VERSION, 'tiles.png?v=' + VERSION,
   ...['wall', ...Array.from({ length: 13 }, (_, k) => k - 1).flatMap(k => ['a' + k, 'n' + k, 'm' + k]), ...Array.from({ length: 12 }, (_, k) => 'ia' + k), ...Array.from({ length: 26 }, (_, k) => ['w' + k, 'iw' + k]).flat()].map(n => 'doll/' + n + '.webp?v=' + VERSION),
   ...['cave', 'cave-tall', 'name', 'face', 'top', 'low', 'boat', 'boat-lit'].map(n => 'title/' + n + '.webp?v=' + VERSION),

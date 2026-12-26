@@ -115,6 +115,18 @@ static short lettingDown(const creature *monst) {
     return 0;
 }
 
+boolean letheThrown = false;        // something is on its way through the air
+
+// An arrow, a dart or something thrown; not a whip or a long spear.
+static boolean isShot(const creature *attacker, const creature *defender) {
+    if (letheThrown) return true;
+    if (attacker == &player || distanceBetween(attacker->loc, defender->loc) <= 1) return false;
+    for (short i = 0; i < 20 && attacker->info.bolts[i] != BOLT_NONE; i++) {
+        if (boltCatalog[attacker->info.bolts[i]].boltEffect == BE_ATTACK && attacker->info.bolts[i] != BOLT_WHIP) return true;
+    }
+    return false;
+}
+
 short hitProbability(const creature *attacker, const creature *defender) {
     short accuracy = monsterAccuracyAdjusted(attacker);
     short defense = monsterDefenseAdjusted(defender);
@@ -143,7 +155,9 @@ short hitProbability(const creature *attacker, const creature *defender) {
     } else if (hitProbability < 0) {
         hitProbability = 0;
     }
-    return hitProbability + (100 - hitProbability) * lettingDown(defender) / 6;
+    const short down = lettingDown(defender);
+    if (down == 3 && isShot(attacker, defender)) return (hitProbability + 2) / 4;       // there is not much of you above deep water
+    return hitProbability + (100 - hitProbability) * down / 6;
 }
 
 boolean attackHit(const creature *attacker, const creature *defender) {

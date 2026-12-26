@@ -6151,14 +6151,18 @@ static boolean hitMonsterWithProjectileWeapon(creature *thrower, creature *monst
     if (thrower == &player) {
         equippedWeapon = rogue.weapon;
         equipItem(theItem, true, NULL);
+        letheThrown = true;
         thrownWeaponHit = attackHit(&player, monst);
+        letheThrown = false;
         if (equippedWeapon) {
             equipItem(equippedWeapon, true, NULL);
         } else {
             unequipItem(theItem, true);
         }
     } else {
+        letheThrown = true;
         thrownWeaponHit = attackHit(thrower, monst);
+        letheThrown = false;
     }
 
     if (thrownWeaponHit) {

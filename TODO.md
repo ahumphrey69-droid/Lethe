@@ -140,6 +140,8 @@ What Claude decided where nothing was settled:
 
 ## Round 15, v0.19 (done, new runs only)
 - [x] Water spoils dodging, for you and for them: a third less in shallow water and mud, half in deep water. Not for what lives there, flies or floats, nor for the Drowned Man's Scales (which do not help in mud).
+- [x] v0.20: deep water hides you from arrows, darts and thrown things: a quarter of the usual chance to hit. The same for monsters in it, except those that live there. Hand to hand and spells are as before.
+- [ ] After playing: is deep water too safe against archers, or is losing your pack price enough?
 - [ ] After playing: is it too much, above all with eels and in the rooms that flood? If the eels are too nasty, first trim their bite from 3-7 to 3-6.
 
 ## Still open

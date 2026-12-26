@@ -144,6 +144,7 @@ boolean legendMayLetGo(const struct item *theItem);
 boolean legendMayTakeUp(const struct item *theItem);
 
 extern letheState lethe;
+extern boolean letheThrown;
 extern const color tellingColor;
 
 void letheNewGame(void);

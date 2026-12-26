@@ -835,6 +835,7 @@ EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
         case 44: { extern short lethe_voice; lethe_voice = a; return 1; }
         case 45: { const pos p = { player.loc.x + a, player.loc.y }; pmapAt(p)->layers[LIQUID] = b == 50 ? NOTHING : b; pmapAt(p)->layers[SURFACE] = NOTHING; return 1; }
         case 46: { creature *m = monsterAtLoc((pos){ player.loc.x + a, player.loc.y }); int n = 0; if (!m) return -1; m->info.accuracy = monsterCatalog[m->info.monsterID].accuracy; m->info.defense = monsterCatalog[m->info.monsterID].defense; m->creatureState = MONSTER_TRACKING_SCENT; for (int i = 0; i < 4000; i++) n += b ? attackHit(&player, m) : attackHit(m, &player); return (b ? hitProbability(&player, m) : hitProbability(m, &player)) * 10000 + n; }
+        case 47: { creature *m = monsterAtLoc((pos){ player.loc.x + a, player.loc.y }); if (!m) return -1; m->info.defense = monsterCatalog[m->info.monsterID].defense; m->creatureState = MONSTER_TRACKING_SCENT; letheThrown = b; const int r = hitProbability(&player, m); letheThrown = false; return r; }
         case 33: { rogue.strength = a; return 0; }
         case 34: { int n = 0; for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *m = nextCreature(&it); if (m->carriedItem && m->carriedItem->legend) n = m->carriedItem->legend * 1000 + m->info.monsterID; } for (item *i = floorItems->nextItem; i; i = i->nextItem) if (i->legend) n = -i->legend; return n; }
         case 16: { extern boolean lethe_trace; lethe_trace = a; return a; }
