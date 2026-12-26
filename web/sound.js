@@ -112,7 +112,15 @@ const Sound = {
     hinge(loud, g, wet = 0.5) {
       const cry = (f0, f1, long, gain, at) => { this.tone(f0, f1, long, gain * g, { type: 'sawtooth', at, attack: long * 0.25, wet }); this.tone(f0 * 2.03, f1 * 2.07, long, gain * g * 0.45, { type: 'sawtooth', at, attack: long * 0.3, wet }); };
       if (!loud) { cry(118, 160, 0.17, 0.06, 0); this.noise(320, 140, 0.12, 0.4 * g, { at: 0.13, wet }); return; }
-      cry(205, 330, 0.34, 0.085, 0); cry(330, 262, 0.26, 0.095, 0.31); cry(270, 436, 0.42, 0.10, 0.54); this.noise(1500, 2500, 0.8, 0.10 * g, { q: 7, at: 0.05, attack: 0.2, wet }); this.noise(300, 90, 0.22, 0.75 * g, { at: 0.95, wet });
+// One long groan in the same voice: it climbs, strains and gives, without a break.
+      const c = this.ctx, t = c.currentTime, long = 1.35, v = 0.95 + Math.random() * 0.1, e = this.env(0.175 * g, t, 0.2, long, wet), wood = c.createBiquadFilter();
+      wood.type = 'peaking'; wood.frequency.value = 950; wood.Q.value = 1.2; wood.gain.value = 9; wood.connect(e);
+      for (const [k, part] of [[1, 1], [2.04, 0.45]]) {
+        const o = c.createOscillator(), a = c.createGain(); o.type = 'sawtooth'; a.gain.value = part; o.connect(a); a.connect(wood);
+        o.frequency.setValueAtTime(112 * k * v, t); o.frequency.exponentialRampToValueAtTime(205 * k * v, t + 0.5); o.frequency.exponentialRampToValueAtTime(168 * k * v, t + 0.2 + long);
+        o.start(t); o.stop(t + long + 0.3);
+      }
+      this.noise(420, 700, 0.7, 0.16 * g, { q: 2, at: 0.02, attack: 0.2, wet });
     },
     snuff() { this.noise(900, 220, 0.28, 0.3, { q: 1.2, wet: 1.2 }); this.tone(520, 300, 0.4, 0.05, { type: 'triangle', wet: 1.4 }); },
     splash(deep) { this.noise(deep ? 700 : 1300, deep ? 260 : 700, deep ? 0.32 : 0.14, deep ? 0.55 : 0.28, { q: 0.8, attack: 0.02 }); },

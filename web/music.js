@@ -105,7 +105,7 @@ const Music = {
 
   // The recording: from the top after a game, from where it was after a look at something else, and again after a silence.
   cross(c) {
-    if (this.playing && this.source) { this.from = c.currentTime - this.began; if (this.from < this.heard.duration + 5) return; this.from = 0; this.playing = false; }
+    if (this.playing && this.source) { this.from = Math.max(0, c.currentTime - this.began); if (this.from < this.heard.duration + 5) return; this.from = 0; this.playing = false; }
     if (this.playing) return;                            // the first tune is on: let it be
     if (this.from >= this.heard.duration) this.from = 0;
     const s = this.source = c.createBufferSource(), g = this.level = c.createGain(), t = c.currentTime + 0.05;
