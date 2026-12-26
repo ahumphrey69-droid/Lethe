@@ -864,6 +864,7 @@ EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
             }
             pmapAt(player.loc)->flags &= ~HAS_PLAYER; player.loc = (pos){ x0 + 7, y0 + 3 }; pmapAt(player.loc)->flags |= HAS_PLAYER; updateVision(true); displayLevel(); return 1; }
         case 48: { printf("up %i,%i down %i,%i me %i,%i\n", rogue.upLoc.x, rogue.upLoc.y, rogue.downLoc.x, rogue.downLoc.y, player.loc.x, player.loc.y); return 1; }
+        case 50: { static char t[COLS * 100]; const pos p = lethe.levels[rogue.depthLevel].chest; if (!p.x) return 0; memset(t, 0x7e, 900); letheDescribe(t, p); return (int) t; }
         case 47: { creature *m = monsterAtLoc((pos){ player.loc.x + a, player.loc.y }); if (!m) return -1; m->info.defense = monsterCatalog[m->info.monsterID].defense; m->creatureState = MONSTER_TRACKING_SCENT; letheThrown = b; const int r = hitProbability(&player, m); letheThrown = false; return r; }
         case 33: { rogue.strength = a; return 0; }
         case 34: { int n = 0; for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *m = nextCreature(&it); if (m->carriedItem && m->carriedItem->legend) n = m->carriedItem->legend * 1000 + m->info.monsterID; } for (item *i = floorItems->nextItem; i; i = i->nextItem) if (i->legend) n = -i->legend; return n; }

@@ -273,7 +273,9 @@ const View = {
     if (page) { this.hadGame = false; [c0, r0, c1, r1] = [0, 0, COLS - 1, ROWS - 1]; }
     this.page = page;
     const asking = !page && game.context === UI.DIALOG && Side.data && Side.data.ask;       // shown as a window of our own instead
-    if (!n && !page || asking) this.panel = null;
+    // The game draws its own box under every question; while it is busy answering one, that box is not a new pop-up and stays unseen.
+    const under = !page && game.context === UI.BUSY && !this.panel;
+    if (!n && !page || asking || under) this.panel = null;
     else {
       const cols = c1 - c0 + 1, rows = r1 - r0 + 1, m = this.mapArea, pad = page ? 0 : 16;
       let area = page ? { x: 0, y: 0, w: this.W, h: this.H } : m;

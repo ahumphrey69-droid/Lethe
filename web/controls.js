@@ -31,6 +31,7 @@ const Input = {
       const i = q.shift();
       if (i.only && i.only !== game.context) continue;
       if (i.e[0] === EV.MOVE && q.length) continue;      // as on the desktop, only the last motion counts
+      if (!q.length && game.context === UI.DIALOG) setTimeout(() => Sheet.update(), 0);     // a question waits until what was tapped before it is through
       return i.e;
     }
     return null;
