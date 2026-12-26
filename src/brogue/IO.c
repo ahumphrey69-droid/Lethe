@@ -300,9 +300,9 @@ static short actionMenu(short x, boolean playingBack) {
         takeActionOurselves[buttonCount] = true;
         buttonCount++;
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text, "  %s]: %s[%s] Display stealth range  ", yellowColorEscape, whiteColorEscape, rogue.displayStealthRangeMode ? "X" : " ");
+            sprintf(buttons[buttonCount].text, "  %s]: %s[%s] Display visibility  ", yellowColorEscape, whiteColorEscape, rogue.displayStealthRangeMode ? "X" : " ");
         } else {
-            sprintf(buttons[buttonCount].text, "  [%s] Show stealth range  ",   rogue.displayStealthRangeMode ? "X" : " ");
+            sprintf(buttons[buttonCount].text, "  [%s] Show visibility  ",   rogue.displayStealthRangeMode ? "X" : " ");
         }
         buttons[buttonCount].hotkey[0] = STEALTH_RANGE_KEY;
         takeActionOurselves[buttonCount] = true;
@@ -2628,10 +2628,10 @@ void executeKeystroke(signed long keystroke, boolean controlKey, boolean shiftKe
             displayLevel();
             refreshSideBar(-1, -1, false);
             if (rogue.displayStealthRangeMode) {
-                messageWithColor(KEYBOARD_LABELS ? "Stealth range displayed. Press ']' again to hide." : "Stealth range displayed.",
+                messageWithColor(KEYBOARD_LABELS ? "Visibility displayed. Press ']' again to hide." : "Visibility displayed.",
                                  &teal, 0);
             } else {
-                messageWithColor(KEYBOARD_LABELS ? "Stealth range hidden. Press ']' again to display." : "Stealth range hidden.",
+                messageWithColor(KEYBOARD_LABELS ? "Visibility hidden. Press ']' again to display." : "Visibility hidden.",
                                  &teal, 0);
             }
             break;
@@ -4159,7 +4159,7 @@ void printHelpScreen(void) {
         "              Q  ****quit and abandon game",
         "",
         "              \\  ****disable/enable color effects",
-        "              ]  ****display/hide stealth range",
+        "              ]  ****display/hide visibility",
         "              G  ****toggle graphical tiles (when available)",
         "",
         "        -- press space or click to continue --"
@@ -4773,7 +4773,7 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
             }
             encodeMessageColor(tempColorEscape, 0, &tempColor);
             encodeMessageColor(grayColorEscape, 0, (dim ? &darkGray : &gray));
-            sprintf(buf, "%sStealth range: %i%s",
+            sprintf(buf, "%sVisibility: %i%s",
                     tempColorEscape,
                     rogue.stealthRange,
                     grayColorEscape);

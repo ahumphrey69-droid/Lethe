@@ -1061,10 +1061,10 @@ boolean executePlaybackInput(rogueEvent *recordingInput) {
                 displayLevel();
                 refreshSideBar(-1, -1, false);
                 if (rogue.displayStealthRangeMode) {
-                    messageWithColor(KEYBOARD_LABELS ? "Stealth range displayed. Press ']' again to hide." : "Stealth range displayed.",
+                    messageWithColor(KEYBOARD_LABELS ? "Visibility displayed. Press ']' again to hide." : "Visibility displayed.",
                                      &teal, 0);
                 } else {
-                    messageWithColor(KEYBOARD_LABELS ? "Stealth range hidden. Press ']' again to display." : "Stealth range hidden.",
+                    messageWithColor(KEYBOARD_LABELS ? "Visibility hidden. Press ']' again to display." : "Visibility hidden.",
                                      &teal, 0);
                 }
                 return true;

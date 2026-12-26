@@ -2242,12 +2242,13 @@ void itemDetails(char *buf, const item *theItem) {
                 if (rogue.armor) {
                     new -= armorStealthAdjustment(rogue.armor);
                 }
-                sprintf(buf2, "Equipping the %s will %s%s your stealth range by %i%s. ",
+                sprintf(buf2, "Equipping the %s will make you %s%s visible%s: you can be noticed from %i square%s %s. ",
                         theName,
                         new > 0 ? badColorEscape : goodColorEscape,
-                        new > 0 ? "increase" : "decrease",
-                        abs(new),
-                        whiteColorEscape);
+                        new > 0 ? "more" : "less",
+                        whiteColorEscape,
+                        abs(new), abs(new) == 1 ? "" : "s",
+                        new > 0 ? "farther away" : "less far away");
                 strcat(buf, buf2);
             }
 
@@ -2477,10 +2478,10 @@ void itemDetails(char *buf, const item *theItem) {
                                 break;
                             case A_SILENCE:
                                 if (theItem->flags & ITEM_IDENTIFIED) {
-                                    sprintf(buf2, "When worn, it swallows the sounds you make, and %s your stealth range by %i. (If the %s is enchanted, the difference grows by one.) ",
+                                    sprintf(buf2, "When worn, it swallows the sounds you make, and %s your visibility by %i. (If the %s is enchanted, the difference grows by one.) ",
                                             enchant < 0 ? "poorly: it raises" : "lowers", (int) abs((int) (enchant / FP_FACTOR)), theName);
                                 } else {
-                                    strcpy(buf2, "When worn, it swallows the sounds you make, and lowers your stealth range by as much as it is enchanted. ");
+                                    strcpy(buf2, "When worn, it swallows the sounds you make, and lowers your visibility by as much as it is enchanted. ");
                                 }
                                 break;
                             case A_BURDEN:

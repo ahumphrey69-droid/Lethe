@@ -12,7 +12,7 @@ const ICON = {
   hide: 'M12 5C6.500 5 3 9.500 2 12c.6 1.500 2.100 3.700 4.400 5.300l1.500-1.500A9 9 0 0 1 4.300 12C5.400 10 8 7.300 12 7.300c.9 0 1.700.1 2.400.4l1.800-1.800A10.600 10.600 0 0 0 12 5Zm7.700-2.700L2.300 19.700l1.700 1.700L21.400 4l-1.700-1.700ZM18.800 8.900l-1.500 1.500c1.100.6 1.900 1.200 2.400 1.600-1.100 2-3.700 4.700-7.700 4.700l-1.900 1.900c.6.100 1.300.2 1.900.2 5.500 0 9-4.500 10-6.800-.5-1-1.500-2-3.200-3.100Z',
   strength: 'M5 9V7H3v10h2v-2h2v3h3v-5h4v5h3v-3h2v2h2V7h-2v2h-2V6h-3v5h-4V6H7v3H5Z',
   armor: 'M12 2 4 5v6c0 5 3.400 9 8 11 4.600-2 8-6 8-11V5l-8-3Zm0 2.600 5.500 2V11c0 3.600-2.200 6.600-5.500 8.300V4.600Z',
-  stealth: 'M12 6C6.500 6 3 10 2 12c1 2 4.500 6 10 6s9-4 10-6c-1-2-4.500-6-10-6Zm0 2.200a3.800 3.800 0 1 1 0 7.600 3.800 3.800 0 0 1 0-7.600Zm0 2.200a1.600 1.600 0 1 0 0 3.200 1.600 1.600 0 0 0 0-3.200Z'
+  visibility: 'M12 6C6.500 6 3 10 2 12c1 2 4.500 6 10 6s9-4 10-6c-1-2-4.500-6-10-6Zm0 2.200a3.800 3.800 0 1 1 0 7.600 3.800 3.800 0 0 1 0-7.600Zm0 2.200a1.600 1.600 0 1 0 0 3.200 1.600 1.600 0 0 0 0-3.200Z'
 };
 const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[name]}"/></svg>`;
 // One small white mark for every scroll of enchanting read over it.
@@ -211,7 +211,7 @@ const Sheet = {
     add('Book of legends', 'The famous things, and which of them you have held', () => this.book());
     add('Past messages', 'Everything that has happened', key('M'));
     add('Feats', 'What this run could be remembered for', key('F'));
-    add('Stealth range', 'Show how close is too close', key(']'));
+    add('Visibility', 'Show on the map how far away you can be noticed', key(']'));
     add(Sound.on ? 'Sound: on' : 'Sound: off', Sound.on ? 'Tap to play in silence' : 'Tap to hear the dungeon', () => Sound.toggle());
     if (Sound.on) add(Ambience.on ? 'Cave sounds: on' : 'Cave sounds: off', 'Drips, creeks, fire and moving air', () => Ambience.toggle());
     add('About Lethe', 'How to play, credits and license', () => $('about').showModal());
