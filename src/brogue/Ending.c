@@ -19,6 +19,11 @@ typedef struct moment { unsigned long turn; short what, hp, n; boolean blind, we
 static moment kept[KEPT];
 static short total;                             // ever noted; the last KEPT of them are here
 static short healthOn[64];                      // by turn
+static unsigned long healthTurn[64];            // and which turn that was: some pass without a word
+static short healthThen(unsigned long turn) {   // what he had on that turn, or the last known before it
+    for (short k = 0; k < 60 && turn >= (unsigned long) k; k++) if (healthTurn[(turn - k) % 64] == turn - k && healthOn[(turn - k) % 64]) return healthOn[(turn - k) % 64];
+    return 0;
+}
 static boolean was[NUMBER_OF_STATUS_EFFECTS];
 static short lastDepth;
 
@@ -27,7 +32,7 @@ void letheCount(short what) { if (!rogue.gameHasEnded && tally[what] < 30000) ta
 void letheMost(short what, short n) { if (n > tally[what]) tally[what] = n; }
 short letheTally(short what) { return tally[what]; }
 
-void letheEndingBegins(void) { memset(tally, 0, sizeof(tally)); memset(kept, 0, sizeof(kept)); memset(healthOn, 0, sizeof(healthOn)); memset(was, 0, sizeof(was)); total = 0; lastDepth = 0; }
+void letheEndingBegins(void) { memset(tally, 0, sizeof(tally)); memset(kept, 0, sizeof(kept)); memset(healthOn, 0, sizeof(healthOn)); memset(healthTurn, 0, sizeof(healthTurn)); memset(was, 0, sizeof(was)); total = 0; lastDepth = 0; }
 
 void letheMoment(short what, const char *name, short n, const creature *who, boolean blind) {
     moment *m = &kept[total++ % KEPT];
@@ -57,7 +62,7 @@ static void changes(void) {
     if (lastDepth != rogue.depthLevel) { if (lastDepth) letheMoment(M_ARRIVED, NULL, lastDepth, NULL, false); lastDepth = rogue.depthLevel; }
 }
 
-void letheEndingTurn(void) { changes(); healthOn[rogue.absoluteTurnNumber % 64] = player.currentHP; }
+void letheEndingTurn(void) { changes(); healthOn[rogue.absoluteTurnNumber % 64] = player.currentHP; healthTurn[rogue.absoluteTurnNumber % 64] = rogue.absoluteTurnNumber; }
 
 /* ---------- Telling it ---------- */
 
@@ -162,7 +167,7 @@ static boolean whatCameBefore(unsigned long now, unsigned long since, const crow
             case M_ARRIVED: moved = m; followed = false; break;
         }
     }
-    for (unsigned long t = from + 1; t < since; t++) if (healthOn[t % 64] > 0) low = min(low, healthOn[t % 64]);
+    for (unsigned long t = from + 1; t < since; t++) { const short h = healthThen(t); if (h > 0) low = min(low, h); }
 
     if (met.heads && !start->wet && ateWeapon < 2 && ateArmor < 2 && low * 2 >= full && !killed && !followed) met.heads = 0;       // nothing came of it
     const boolean sooner = met.heads > 0 || (washed && washed->turn < since) || (fell && fell->turn < since) || (lost && lost->turn < since) || (ateWeapon >= 2 && weapon->turn < since) || (ateArmor >= 2 && armor->turn < since);
@@ -202,7 +207,11 @@ void letheEnding(char *buf, const char *how) {
 
     // the last turn on which all was well
     short calm, then = 0;
-    for (calm = 1; calm < LOOK_BACK && (unsigned long) calm < now; calm++) { then = healthOn[(now - calm) % 64]; if (then * 10 >= full * 7) break; }
+    for (calm = 1; calm < LOOK_BACK && (unsigned long) calm < now; calm++) { then = healthThen(now - calm); if (then * 10 >= full * 7) break; }
+    for (short back = calm + 1, flat = 0; back < LOOK_BACK && (unsigned long) back < now; back++) {      // and what he had before the first blow, past a miss or two
+        const short h = healthThen(now - back);
+        if (h > then) { then = h; calm = back; flat = 0; } else if (h < then || ++flat > 5) break;
+    }
     const boolean sudden = calm < LOOK_BACK && then * 10 >= full * 7;
     const unsigned long since = now > (unsigned long) calm ? now - calm : 0;
 
@@ -231,7 +240,7 @@ void letheEnding(char *buf, const char *how) {
     const boolean byFall = strstr(how, "by a fall") != NULL, byFire = !strncmp(how, "Burned", 6), byPoison = !strncmp(how, "Died", 4), starved = !strncmp(how, "Starved", 7);
     const boolean byBlow = !byFall && !byFire && !byPoison && !starved && lastHit && lastHit->turn + 1 >= now && lastHit->n >= lastHit->hp && strstr(how, lastHit->name);
     const boolean byThing = !byFall && !byFire && !byPoison && !starved && !byBlow && !strncmp(how, "Killed by ", 10);
-    const short near = awake(9), before = byBlow ? lastHit->hp : healthOn[(now - 1) % 64];
+    const short near = awake(9), before = byBlow ? lastHit->hp : healthThen(now - 1);
     short among = 0;                                                        // of those who hurt him, how many he killed
     for (short i = 0; i < dead.heads; i++) for (short k = 0; k < hitters.heads; k++) if (dead.seen[i] == hitters.seen[k]) { among++; break; }
     boolean struck = false;                                                 // the last blow has been told
@@ -285,7 +294,7 @@ void letheEnding(char *buf, const char *how) {
     // 3. the state he was in
     const boolean outNow = over[STATUS_BURNING] >= 0 && over[STATUS_BURNING] <= 2;
     if (player.status[STATUS_BURNING] && !byFire && !byFall) say("%s was on fire.", He());
-    if (began[STATUS_PARALYZED] >= 0 && (player.status[STATUS_PARALYZED] || (over[STATUS_PARALYZED] >= 0 && over[STATUS_PARALYZED] <= 1))) say("%s could not move.", He());
+    if (began[STATUS_PARALYZED] >= 0 && (player.status[STATUS_PARALYZED] || (over[STATUS_PARALYZED] >= 0 && over[STATUS_PARALYZED] <= 3))) say("%s could not move.", He());
     else if (player.status[STATUS_STUCK] && !byPoison) say("%s was stuck fast.", He());
     else if (player.status[STATUS_CONFUSED]) say("%s no longer knew which way was which.", He());
     else if (player.status[STATUS_DARKNESS] && began[STATUS_DARKNESS] >= 0) say("It was too dark for %s to see what was coming.", him());

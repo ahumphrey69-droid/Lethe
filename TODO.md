@@ -156,6 +156,12 @@ What Claude decided where nothing was settled:
 - [x] v0.29 (runs go on): what a life is counted by: nineteen counts, the six rarest shown on the death screen and in Past lives, all of them when a life is tapped, and records on top once two lives have been counted. New About text.
 - [x] v0.30 (runs go on): answering a question no longer flashes the game's own raw box, and a question is never left without its window when an old tap was still waiting.
 - [x] v0.31 (runs go on): the final words look at the last fifty turns, always: an earlier fight, what acid ate, what the water and thieves took, stairs and who followed, allies lost, being back from the brink. Test: Arthur's five acid mounds and the eel.
+- [x] v0.32 (new rules): every story room may hold something small, three times in four: old bread by the cell, dried meat or apples by the two bedrolls, dried meat for the dog, darts or javelins at the last watch, a potion in the shop, coins by the small altar. Garden and writing room as before.
+- [x] v0.32: a box could hold the same item twice, which gave "ERROR: An item was supposed to be here" when opened, and could crash if smashed.
+- [x] v0.32: the end of a companion's long name ("Sister Teeth the ogre") no longer spills onto the left edge of the map.
+- [x] v0.32: Search and Explore have changed places, so Search is in the corner under the left thumb.
+- [x] v0.32: a plain plus shows as white light around the piece, on the dark behind him: a little at +1, plain at +3, wider with every scroll. The piece keeps its own color. No flames and no color: those are for runes.
+- [x] v0.32: final words count every turn that goes by while you lie paralyzed. Six bites are no longer told as one.
 
 ## Still open
 - [ ] After playing: which endings read badly or say something untrue?

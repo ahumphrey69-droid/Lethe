@@ -2364,6 +2364,8 @@ void playerTurnEnded(void) {
 
         if (!player.status[STATUS_PARALYZED]) {
             rogue.playerTurnNumber++; // So recordings don't register more turns than you actually have.
+        } else {
+            letheEndingTurn();      // lying still, turns go by without letheTurn: the final words have to know of each
         }
         rogue.absoluteTurnNumber++;
 

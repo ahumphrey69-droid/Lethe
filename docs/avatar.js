@@ -96,13 +96,15 @@ const Avatar = (() => {
       if (on.a <= 0.) continue;
       float l = min(on.a, 1.32), sick = k == 0 ? bad.x : k == 1 ? bad.y : 0., b = bright * pulse * mix(1., seen, .8) * (sick > 0. ? .62 : 1.);
       vec3 col = on.rgb * on.rgb, hot = col * .55 + .45;
-      if (k < 2 && plain[k] > 0.) {            // a gleam on the piece itself: no flames, nothing rising
+      if (k < 2 && plain[k] > 0.) {            // white light around it: no flames, nothing rising
         float own = k == 0 ? w.a : m.g * (1. - w.a);
         float brim = k == 0 ? w.a * smoothstep(.95, .35, wide(0, f, 1.6)) : own * pow(1. - clamp(n.z, 0., 1.), 1.7);
         float sweep = (p.y + p.x * .3) - (mod(time, 9.) / 1.6 * 1.5 - .15), glint = exp(-sweep * sweep * 900.);
-        float soft = (k == 0 ? 1.5 * wide(0, p, 2.) + 1.9 * wide(0, p, 3.6) : .5 * wide(1, p, 2.6) + .6 * wide(1, p, 4.4)) * (1. - shape * .85);
-        c = 1. - (1. - min(c, 1.)) * exp(-(vec3(1., .985, .95) * (brim * (.10 + .80 * l) + own * lum * (.10 + .55 * l) + own * glint * (lum * 2.2 + .10) * (.25 + .6 * l) + soft * (.04 + .46 * l * l)
-          + (2.2 * wide(k, p, 6.2) + .6 * wide(k, p, 5.)) * (1. - body * .9) * bricks * .26 * l * l)) * bright);
+        // What shows is the light around it, on the dark behind him: a little at +1, plain at +3, and wider with every scroll. The piece keeps its own color.
+        float plus = l * 8., g = 1. - exp(-plus / 5.), free = 1. - (k == 0 ? max(w.a, shape * .6) : max(m.g, shape * .93)), thin = k == 0 ? 2.8 : 1.;
+        float close = wide(k, p, 2.4) * 1.1 + wide(k, p, 3.6) * 1.2, around = wide(k, p, 4.6) * 1.5 + wide(k, p, 5.6) * 1.5 * smoothstep(1., 7., plus);
+        c = 1. - (1. - min(c, 1.)) * exp(-(vec3(.93, .97, 1.) * (thin * free * (close * (.10 + 1.05 * g) + around * (.08 + 1.9 * g * g)))
+          + vec3(1., .985, .95) * (brim * (.10 + .55 * g) + own * lum * .30 * g + own * glint * (lum * 2.2 + .10) * (.25 + .6 * g))) * bright);
         c += touch[k] * own * .35;
         continue;
       }
@@ -138,7 +140,7 @@ const Avatar = (() => {
     result = vec4(clamp(c, 0., 1.) + (hash(gl_FragCoord.xy + 7.) - .5) / 255., 1.);
   }`;
 
-  const url = name => `doll/${name}.webp?v=7744ffd869`;
+  const url = name => `doll/${name}.webp?v=e7ef7ec32b`;
   const canvas = document.createElement('canvas'), still = matchMedia('(prefers-reduced-motion: reduce)');
   canvas.className = 'avatar';
   let gl = null, at = null, look = null, ready = {}, wanted = {}, touched = { piece: -1, from: 0 }, frame = 0, last = 0, begun = performance.now(), outline = {};

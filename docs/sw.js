@@ -1,5 +1,5 @@
 // Keeps a complete copy of the game on the device so it opens without a connection.
-const VERSION = '7744ffd869', CACHE = 'lethe-' + VERSION;
+const VERSION = 'e7ef7ec32b', CACHE = 'lethe-' + VERSION;
 // The recording does not change with the version, so an update does not fetch it again. A new recording gets a new name.
 const TUNES = 'lethe.tunes', TUNE = 'music/crossing-1.mp3';
 const FILES = ['./', 'brogue.js?v=' + VERSION, 'game.js?v=' + VERSION, 'view.js?v=' + VERSION, ...['title', 'sidebar', 'sheet', 'avatar', 'fx', 'sound', 'music'].map(n => n + '.js?v=' + VERSION), 'controls.js?v=' + VERSION, 'brogue.wasm?v=' + VERSION, 'tiles.png?v=' + VERSION,

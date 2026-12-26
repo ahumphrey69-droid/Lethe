@@ -4498,8 +4498,9 @@ void printProgressBar(short x, short y, const char barLabel[COLS], long amtFille
     darkenedBarColor = progressBarColor;
     applyColorAverage(&darkenedBarColor, &black, 75);
 
-    labelOffset = (20 - strlen(barLabel)) / 2;
-    for (i = 0; i < (short) strlen(barLabel); i++) {
+    const short labelLength = min(20, (short) strlen(barLabel));
+    labelOffset = (20 - labelLength) / 2;
+    for (i = 0; i < labelLength; i++) {
         barText[i + labelOffset] = barLabel[i];
     }
 
@@ -4629,6 +4630,7 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
         }
 
         sprintf(buf, ": %s", monstName);
+        if (monst != &player) buf[20 - (monst->carriedItem ? 2 : 1)] = '\0';     // a companion's full name is too long for this strip, and would run on over the map
         printString(buf, monst->carriedItem?2:1, y++, (dim ? &gray : &white), &black, 0);
     }
 

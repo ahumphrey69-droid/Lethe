@@ -54,9 +54,9 @@ static const tale tales[LR_STORIES + 1] = {
           "The door was closed from inside, from the day the noises in the corridor stopped sounding like people.",
           "When the food was gone there was still plenty to sell, and nobody to sell it to.",
           "The dust says that nobody robbed the place. Nobody came at all." },
-        { "The shelves are bare. The bell still rings.",
+        { "The shelves are bare, or nearly. The bell still rings.",
           "There is a key, for a shop on a street in a town. The name of the town has been rubbed away by a thumb.",
-          "Under the counter is one child's shoe, wrapped in clean cloth. There is nothing to buy.",
+          "Under the counter is one child's shoe, wrapped in clean cloth. There is not much to buy.",
           "The till holds a handful of buttons, sorted by size." } },
     [LR_SOLDIERS] = { "The last watch",
         { "Five soldiers held this room. %s was in command: the stripes are on the sleeve nearest the door.",
@@ -67,7 +67,7 @@ static const tale tales[LR_STORIES + 1] = {
           "Whatever they were waiting for did come in, but not through the door.",
           "They drew lots, by the look of the straws. Then it seems that they drew them again.",
           "They fought here, and not against anything from outside." },
-        { "The weapons are gone. Somebody thought to take those, and nothing else.",
+        { "The swords are gone. Somebody thought to take those, and not much else.",
           "On the wall, low down: WE HELD.",
           "A set of dice lies on the blanket, in the middle of a game. Someone was winning.",
           "Every canteen is empty, and every one has been put back on its hook." } },
@@ -312,7 +312,9 @@ void letheStashChest(void) {
         if (!levelIsDisconnectedWithBlockingMap(blocking, false)) where = at;
     }
     if (!isPosInMap(where)) return;
-    const short many = mimic ? 1 : make == BOX_FINE ? min(count, 3) : min(count, 1 + (rand_percent(55) ? 1 : 0) + (rand_percent(25) ? 1 : 0));
+    // Rolled first: min() works out what it is given twice, and a second roll could ask for more than there was, and put one thing in twice.
+    const short wanted = mimic ? 1 : make == BOX_FINE ? 3 : 1 + (rand_percent(55) ? 1 : 0) + (rand_percent(25) ? 1 : 0);
+    const short many = min(count, wanted);
     for (short i = 0; i < many; i++) {
         short n = rand_range(0, count - 1);
         if (i == 0) for (n = 0; !posEq(some[n]->loc, where); n++);          // the one that lay there goes in first
@@ -371,28 +373,57 @@ static short whoIsInThere(const short *already, short count) {
     return MK_GOBLIN;
 }
 
-// Three times in four there is a page that can still be read on the desk of the writing room, and fruit in the garden.
-// The fruit comes on top of what the dungeon owes you: you had to find the garden first.
+// Three times in four, whoever lived in a hidden room has left something small: what they had, or what they were waiting to give.
+// Food left this way comes on top of what the dungeon owes you: you had to find the room first.
+static item *leftBehind(short room) {
+    item *gift = NULL;
+    switch (room) {
+        case LR_SCRIBE:                                         // enchanting is counted out elsewhere
+            do { if (gift) deleteItem(gift); gift = generateItem(SCROLL, -1); } while (gift->kind == SCROLL_ENCHANTING);
+            return gift;
+        case LR_KEEPER:                                         // and so are life and strength
+            do { if (gift) deleteItem(gift); gift = generateItem(POTION, -1); } while (gift->kind == POTION_LIFE || gift->kind == POTION_STRENGTH);
+            return gift;
+        case LR_SOLDIERS: {
+            const boolean light = rand_percent(65);
+            gift = generateItem(WEAPON, light ? DART : JAVELIN);
+            gift->quantity = light ? rand_range(5, 9) : rand_range(2, 3);
+            gift->enchant1 = 0;
+            gift->flags &= ~(ITEM_CURSED | ITEM_RUNIC);
+            return gift; }
+        case LR_WORSHIPPER:
+            gift = generateItem(GOLD, -1);
+            gift->quantity = max(7, gift->quantity / 3);
+            return gift;
+        case LR_GARDENER: return generateItem(FOOD, FRUIT);
+        case LR_PRISONER: gift = generateItem(FOOD, BREAD); gift->quantity = 1; return gift;
+        case LR_COMPANION: gift = generateItem(FOOD, DRIED_MEAT); gift->quantity = 1; return gift;
+        case LR_PAIR: { const boolean dried = rand_percent(50); gift = generateItem(FOOD, dried ? DRIED_MEAT : APPLE); gift->quantity = dried ? 1 : 2; return gift; }
+    }
+    return NULL;
+}
+
 static void leaveSomething(void) {
-    if ((HERE->room != LR_SCRIBE && HERE->room != LR_GARDENER) || !rand_percent(75)) return;
-    pos mark = INVALID_POS, spots[DCOLS * DROWS];
-    short count = 0;
+    if (HERE->room < 1 || HERE->room > LR_STORIES || !rand_percent(75)) return;
+    pos mark = INVALID_POS, spots[DCOLS * DROWS], close[DCOLS * DROWS];
+    short count = 0, by = 0;
     for (short i = 0; i < DCOLS; i++) for (short j = 0; j < DROWS; j++) if (pmap[i][j].layers[SURFACE] == THE_REMAINS) mark = (pos){ i, j };
     if (!isPosInMap(mark)) return;
+    const boolean desk = HERE->room == LR_SCRIBE || HERE->room == LR_KEEPER;
+    const short beside = HERE->room == LR_PRISONER ? MONSTER_CAGE_OPEN : HERE->room == LR_WORSHIPPER ? ALTAR_INERT : 0;       // the tray by the bars, the coins by the altar
     for (short i = 0; i < DCOLS; i++) for (short j = 0; j < DROWS; j++) {
         const pos p = { i, j };
         if (pmapAt(p)->machineNumber != pmapAt(mark)->machineNumber || (pmapAt(p)->flags & (HAS_ITEM | HAS_STAIRS)) || posEq(p, mark)) continue;
-        if (HERE->room == LR_SCRIBE ? pmapAt(p)->layers[DUNGEON] == SHOP_COUNTER
-            : !cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_PATHING_BLOCKER) && pmapAt(p)->layers[DUNGEON] != DOOR && passableArcCount(i, j) < 2) spots[count++] = p;
+        if (!(desk ? pmapAt(p)->layers[DUNGEON] == SHOP_COUNTER
+            : !cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_PATHING_BLOCKER) && pmapAt(p)->layers[DUNGEON] != DOOR && passableArcCount(i, j) < 2)) continue;
+        spots[count++] = p;
+        for (short dir = 0; beside && dir < 4; dir++) { const pos q = posNeighborInDirection(p, dir); if (isPosInMap(q) && pmapAt(q)->layers[DUNGEON] == beside) { close[by++] = p; break; } }
     }
     if (!count) return;
-    item *gift = NULL;
-    do {
-        if (gift) deleteItem(gift);
-        gift = HERE->room == LR_SCRIBE ? generateItem(SCROLL, -1) : generateItem(FOOD, FRUIT);
-    } while (gift->category == SCROLL && gift->kind == SCROLL_ENCHANTING);          // those are counted out elsewhere
+    item *gift = leftBehind(HERE->room);
+    if (!gift) return;
     gift->originDepth = rogue.depthLevel;
-    placeItemAt(gift, spots[rand_range(0, count - 1)]);
+    placeItemAt(gift, by ? close[rand_range(0, by - 1)] : spots[rand_range(0, count - 1)]);
 }
 
 // The floor under the rope has to be able to carry the fire to it.
@@ -1162,7 +1193,8 @@ void letheAudit(void) {
         if (here->room == LR_SCALES && (count[SCALE_LADEN] != 1 || count[SCALE_EMPTY] != 1 || items != 1)) BAD("scales %i %i, %i items", count[SCALE_LADEN], count[SCALE_EMPTY], items);
         if (here->room == LR_PRICE && (count[PRICE_ALTAR] != 1 || items != 1)) BAD("price altars %i, %i items", count[PRICE_ALTAR], items);
         if (here->room == LR_CACHE && items < 3) BAD("%i items in the cache", items);
-        if (here->room <= LR_STORIES && items > (here->room == LR_SCRIBE || here->room == LR_GARDENER)) BAD("%i items where there should be nothing", items);
+        if (here->room <= LR_STORIES && items > 1) BAD("%i items where there should be one at most", items);
+        if (here->room <= LR_STORIES) for (item *g = floorItems->nextItem; g; g = g->nextItem) if (pmapAt(g->loc)->machineNumber == machine) { char nm[COLS * 3]; itemName(g, nm, true, true, NULL); printf("LEFT %i %s\n", here->room, nm); }
         if (here->room == LR_VOICE && !living) BAD("nobody behind the voice");
         if (here->room != LR_VOICE && living) BAD("%i creatures inside", living);
         if (keys) BAD("a key inside");

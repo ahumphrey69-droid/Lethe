@@ -863,6 +863,8 @@ EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
                 pmapAt(p)->flags = DISCOVERED | IN_FIELD_OF_VIEW | VISIBLE;
             }
             pmapAt(player.loc)->flags &= ~HAS_PLAYER; player.loc = (pos){ x0 + 7, y0 + 3 }; pmapAt(player.loc)->flags |= HAS_PLAYER; updateVision(true); displayLevel(); return 1; }
+        case 51: player.status[STATUS_PARALYZED] = player.maxStatus[STATUS_PARALYZED] = b; player.info.maxHP = max(a, player.info.maxHP); player.currentHP = a; return 1;
+        case 52: { for (short x = -2; x < 3; x++) for (short y = -2; y < 3; y++) { const pos p = { player.loc.x + x, player.loc.y + y }; if (isPosInMap(p) && !cellHasTerrainFlag(p, T_OBSTRUCTS_GAS)) { pmapAt(p)->layers[GAS] = PARALYSIS_GAS; pmapAt(p)->volume = 1000; } } for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) nextCreature(&it)->info.flags |= MONST_INANIMATE; return 1; }
         case 48: { printf("up %i,%i down %i,%i me %i,%i\n", rogue.upLoc.x, rogue.upLoc.y, rogue.downLoc.x, rogue.downLoc.y, player.loc.x, player.loc.y); return 1; }
         case 50: { static char t[COLS * 100]; const pos p = lethe.levels[rogue.depthLevel].chest; if (!p.x) return 0; memset(t, 0x7e, 900); letheDescribe(t, p); return (int) t; }
         case 47: { creature *m = monsterAtLoc((pos){ player.loc.x + a, player.loc.y }); if (!m) return -1; m->info.defense = monsterCatalog[m->info.monsterID].defense; m->creatureState = MONSTER_TRACKING_SCENT; letheThrown = b; const int r = hitProbability(&player, m); letheThrown = false; return r; }
