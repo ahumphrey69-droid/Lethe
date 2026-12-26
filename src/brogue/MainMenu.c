@@ -40,7 +40,7 @@
 
 
 // What the title screen shows in its corner. Saves and recordings keep Brogue's own version string.
-static const char titleVersion[] = "v0.16";
+static const char titleVersion[] = "v0.17";
 
 static void drawMenuFlames(signed short flames[COLS][(ROWS + MENU_FLAME_ROW_PADDING)][3], unsigned char mask[COLS][ROWS]) {
     short i, j, versionStringLength, gameModeStringLength;
@@ -182,7 +182,7 @@ static void antiAlias(unsigned char mask[COLS][ROWS]) {
     }
 }
 
-#define MENU_TITLE_OFFSET_X (-7)
+#define MENU_TITLE_OFFSET_X (0)
 #define MENU_TITLE_OFFSET_Y (-2)
 
 static void initializeMenuFlames(boolean includeTitle,

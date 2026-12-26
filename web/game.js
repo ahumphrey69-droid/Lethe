@@ -117,7 +117,7 @@ const Book = {
     for (const n of life.legends || []) { const it = this.seen[n] = this.seen[n] || { times: 1 }; it.last = { how: life.how, depth: life.depth, won: !!life.won, time: Date.now() }; }
     this.save();
   },
-  save() { Store.write([], [], { legends: this.seen }); if (M) M._wasmLegendsFound(this.mask()); }
+  save() { Store.write([], [], { book: this.seen }); if (M) M._wasmLegendsFound(this.mask()); }
 };
 
 /* ---------- What the C side calls ---------- */
@@ -223,7 +223,7 @@ async function boot() {
   const stored = await Store.open();
   const [files, meta] = await Promise.all([Store.all('files'), Store.all('meta').then(Object.fromEntries)]);
   Lives.list = meta.lives || Lives.old(files);
-  Book.seen = meta.legends || {};
+  Book.seen = meta.book || {};
 
   // Runs saved before v0.7 were kept as an ordinary file.
   if (meta.running) {

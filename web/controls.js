@@ -56,6 +56,7 @@ const Controls = {
     if (this.held && c !== UI.BUSY && c !== this.held.context) this.release();
     body.toggle('page', page);
     body.toggle('titled', page && !game.inGame && c !== UI.ACK && c !== UI.DIALOG && !View.panel?.held);
+    Title.show(body.contains('titled'));
     $('continue').hidden = !unplayed;
     if (unplayed) $('continue').textContent = 'Continue your run';
     body.toggle('play', !page && now === UI.PLAY);
@@ -311,6 +312,7 @@ canvas.addEventListener('pointercancel', e => lift(e, true));
 function tapped(hit) {
   if (View.drawer && !View.wide) { actions.strip(); return; }
   if (game.context === UI.ACK) { Input.key(SPACE); return; }
+  if (document.body.classList.contains('river')) return;
   if (View.page) { if (hit) Input.tap(hit.cell); return; }
   if (Controls.context === UI.DIALOG || Controls.context === UI.TEXT) {
     Input.tap(hit && hit.on === 'panel' ? hit.cell : View.elsewhere());

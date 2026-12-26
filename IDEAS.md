@@ -87,6 +87,14 @@ Claude's suggestions for that: orange on the floor at first sight; a full page w
 - Axe, the Harvest [multiplicity]: heals you for every enemy it hits. Price: nothing else does. Look: a reaping blade, wheat turned black. Approved.
 - War axe, the Headsman [quietus]: finishes anything below a third of its health. Price: it must be fed; if too long passes without a kill, it takes from you. Look: a hooded blade. Approved.
 
+### Holding the uniques back (26 December, approved, made in v0.17)
+Arthur: none of them may break the game or make it too easy; settled before he tests them. Where this differs from the list above, this counts.
+- Recharge: Gravemaker one wall every 150 turns. Duelist's Vow one killing lunge every 60 turns. Oathkeeper 50 turns after an oath is kept before it swears again. The Serpent sleeps 500 turns when killed, and has 38 health and 4 to 10 damage at +3. The aura on the figure goes out when one is spent and grows back.
+- Chance: the Bell tolls on 50% of its blows, and wakes the level only then. The Leash 25% for each blow below a quarter. The Briar 50%. Nobody's Coat 1 in 3 for each turn out of sight.
+- Limits: Chiron's Wound at most strength 3, 5 from hiding. Grief only below half health, up to three times. The Tomb only the first blow each turn. The Headsman below a tenth for creatures of 120 health or more. Pendulum and Long Memory at most double. The Harvest at most three enemies a swing.
+- As they were: Drowned Man's Scales, Captive's Mail, Debtor's Harness.
+- Real rarity for now. Arthur asks for a testing phase when he wants one.
+
 ### How the legends are told
 Arthur, 25 December: loves the legends, the memory between runs and the book. Every text opens with some variation on "this appears to be the famous / legendary / rumored...", "nobody knows if it ever really existed", "according to legend it works like this".
 The power and the price follow in the legend's own voice, then once more in one plain line. Drafts by Claude for the six armors:

@@ -104,6 +104,9 @@ typedef struct legendState {
     boolean planned;
     short plan[50];                 // which one is on each level
     short due[DEBT_TURNS], now, debt;
+    unsigned long ready[L_COUNT];   // the turn from which each can do its one great thing again
+    unsigned long softened;         // the turn the Tomb last took a blow for you
+    short reaped;                   // enemies the Harvest has fed on this turn
     struct creature *sworn;
     short steps;                    // of the Pendulum
     pos last;
@@ -113,13 +116,17 @@ typedef struct legendState {
     boolean wounded;                // something Chiron's Wound has poisoned is still alive
     struct creature *serpent;       // out of its spear
     short serpentHP;
-    unsigned long serpentSince, asleepUntil;
+    unsigned long serpentSince;
     short kills[NUMBER_MONSTER_KINDS];
 } legendState;
 extern legendState lg;
 extern unsigned long legendsFound;
 
 struct item *legendItem(short which);
+short legendRecharge(short which);                          // turns between two uses, or 0 if it is always there
+short legendCharge(const struct item *theItem);             // out of 100
+boolean legendReady(short which);
+void legendSpent(short which);
 void legendsArrive(void);
 void legendsLeave(void);
 boolean legendsTurn(void);                                  // true if it killed you

@@ -21,7 +21,7 @@ const Avatar = (() => {
     if (!plus && g.runic < 0) return null;
     // White means well made, and only gleams. A color means magic, and burns.
     // A rune shows from the moment it is known, whatever the plus, and grows from there.
-    if (g.runic >= 0) return { color: runes[g.runic] || PLAIN, plain: false, level: 5 + (runes === A_RUNE && FAINT[g.runic] || 0) + .6 * Math.min(8, plus) };
+    if (g.runic >= 0) return { color: runes[g.runic] || PLAIN, plain: false, level: (5 + (runes === A_RUNE && FAINT[g.runic] || 0) + .6 * Math.min(8, plus)) * (g.charge < 100 ? .08 + .62 * g.charge / 100 : 1) };      // a famous thing that has just been used goes out, and comes back
     return { color: PLAIN, plain: true, level: Math.min(9, plus) };
   }
 

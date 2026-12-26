@@ -398,6 +398,7 @@ static void putGear(void) {
         const boolean known = (theItem->flags & ITEM_IDENTIFIED) != 0;
         put(",\"letter\":%i", theItem->inventoryLetter);
         put(",\"marks\":%i", theItem->timesEnchanted);
+        put(",\"charge\":%i", legendCharge(theItem));
         put(",\"legend\":%i,\"kind\":%i,\"known\":%s,\"plus\":%i,\"runic\":%i,\"cursed\":%s}", theItem->legend, theItem->kind, known ? "true" : "false", known ? theItem->enchant1 : 0,
             (theItem->flags & ITEM_RUNIC) && (theItem->flags & ITEM_RUNIC_IDENTIFIED) ? theItem->enchant2 : -1,
             (known && theItem->enchant1 < 0) || ((theItem->flags & ITEM_MAGIC_DETECTED) && itemMagicPolarity(theItem) == -1) ? "true" : "false");

@@ -49,7 +49,7 @@ let known = new Map();    // file name -> "size:time" as last stored
    Kept as two complete copies, written in turn, each with a checksum. A copy that cannot be read is skipped, never
    deleted: only a death (or giving up, or winning) ends a run, and that is written down the instant it happens. */
 
-const RULES = '8';                            // which version of the rules this build plays by
+const RULES = '9';                            // which version of the rules this build plays by
 const checksum = bytes => { let h = 0x811c9dc5; for (let i = 0; i < bytes.length; i++) h = Math.imul(h ^ bytes[i], 0x01000193); return h >>> 0; };
 
 const Run = {
@@ -117,7 +117,7 @@ const Book = {
     for (const n of life.legends || []) { const it = this.seen[n] = this.seen[n] || { times: 1 }; it.last = { how: life.how, depth: life.depth, won: !!life.won, time: Date.now() }; }
     this.save();
   },
-  save() { Store.write([], [], { legends: this.seen }); if (M) M._wasmLegendsFound(this.mask()); }
+  save() { Store.write([], [], { book: this.seen }); if (M) M._wasmLegendsFound(this.mask()); }
 };
 
 /* ---------- What the C side calls ---------- */
@@ -223,7 +223,7 @@ async function boot() {
   const stored = await Store.open();
   const [files, meta] = await Promise.all([Store.all('files'), Store.all('meta').then(Object.fromEntries)]);
   Lives.list = meta.lives || Lives.old(files);
-  Book.seen = meta.legends || {};
+  Book.seen = meta.book || {};
 
   // Runs saved before v0.7 were kept as an ordinary file.
   if (meta.running) {

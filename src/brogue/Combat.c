@@ -933,7 +933,7 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
         case A_REPRISAL:
             if (melee && !(attacker->info.flags & (MONST_INANIMATE | MONST_INVULNERABLE))) {
                 newDamage = max(1, armorReprisalPercent(enchant) * (*damage) / 100); // 5% reprisal per armor level
-                if (WEARS(L_BRIAR)) newDamage = max(newDamage, *damage);
+                if (WEARS(L_BRIAR) && rand_percent(50)) newDamage = max(newDamage, *damage);
                 if (inflictDamage(&player, attacker, newDamage, &blue, true)) {
                     if (canSeeMonster(attacker)) {
                         sprintf(returnString, "your %s pulses and %s drops dead!", armorName, attackerName);

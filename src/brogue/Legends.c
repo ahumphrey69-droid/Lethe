@@ -12,7 +12,7 @@
 
 // How often they turn up. For testing: one for every so many levels, from the second on.
 // 0 is the real thing: about 0.7 in a whole run, never more than two. (Empty the book when it goes back to 0.)
-#define EVERY 2
+#define EVERY 0
 
 legendState lg;
 unsigned long legendsFound = 0;         // set by the page before a run begins: which ones the book already has
@@ -21,7 +21,7 @@ const legendEntry legends[L_COUNT] = {
     {0},
     { "Nobody's Coat", false, ARMOR, LEATHER_ARMOR, A_DAMPENING,
       "This can only be the coat of Nobody, which most scholars agree was never real. A king told a giant that Nobody was his name, and lived. They say that whoever wears it is forgotten the moment he is out of sight, by his enemies and by his friends alike. Only the king's dog is said to have known him.",
-      "Enemies lose you as soon as they cannot see you. No companion will follow you." },
+      "Enemies who cannot see you soon forget you: a chance of one in three each turn. No companion will follow you." },
     { "Drowned Man's Scales", true, ARMOR, SCALE_MAIL, A_RESPIRATION,
       "This appears to be the mail that sailors swear by and no one has ever seen. According to legend its owner went down with his ship and walked home along the bottom of the sea. The water never troubled him again. Fire did.",
       "Deep water is as good as floor and takes nothing from you. Fire hurts you twice as much." },
@@ -33,48 +33,59 @@ const legendEntry legends[L_COUNT] = {
       "Half of each blow now, the other half over the next twenty turns, every debt at once. Taking it off settles nothing." },
     { "Briar", true, ARMOR, SPLINT_MAIL, A_REPRISAL,
       "This looks very much like the Briar, which was supposed to be a warning told to children. A knight prayed that nobody should ever strike him without regret. His prayer was granted. The songs do not agree on whether he was ever cut out of it.",
-      "Whatever strikes you bleeds for as much. It never comes off, and you heal half as fast." },
+      "Half the time, whatever strikes you bleeds for as much. It never comes off, and you heal half as fast." },
     { "Tomb", true, ARMOR, PLATE_MAIL, A_REFLECTION,
       "It cannot be the Tomb, because the Tomb is a legend. The legend says a king who feared death had himself buried early, armor and all, and got up again. Nothing could kill him quickly. He was never seen to hurry.",
-      "No single blow takes more than a tenth of your health. You walk at half speed." },
+      "The first blow each turn takes no more than a tenth of your health. You walk at half speed." },
 
     { "Chiron's Wound", false, WEAPON, DAGGER, W_SLOWING,
       "Nobody has seen this blade and been well afterwards, so the descriptions vary. According to legend it was dipped once in the blood of the Hydra, and once was enough. It scratched the kindest healer who ever lived, who could not die, and could not mend either. It is still wet.",
-      "Every stab adds poison, five times as much from hiding, and it works on everything, even the dead. While anything it poisoned is alive, you do not heal by yourself." },
+      "Every stab adds poison, up to three times as strong, or five at once from hiding. It works on everything, even the dead. While anything it poisoned is alive, you do not heal by yourself." },
     { "Oathkeeper", false, WEAPON, SWORD, W_SPEED,
       "This appears to be the famous Oathkeeper, though there have been so many forgeries. The story goes that a knight swore over it to kill one man, and that it would cut nothing else until he had, not even bread. He was quite thin by the end. The other man was dead.",
-      "Triple damage to the first enemy you strike, until it is dead. Until then it hurts nothing else." },
+      "Triple damage to the first enemy you strike, until it is dead. Until then it hurts nothing else. After that it is a plain sword for 50 turns, before it will swear again." },
     { "Grief", false, WEAPON, BROADSWORD, W_FORCE,
       "There is a rumor of a sword that broke with the heart of its owner and went on being used. This would be it. They say she was never so terrible as on the day she could hardly stand, and that no one ever saw her well again.",
-      "The closer you are to death the harder it hits, up to four times. You cannot heal above half your health while you hold it." },
+      "Below half your health it hits harder the closer you are to death, up to three times. You cannot heal above half your health while you hold it." },
     { "Leash", true, WEAPON, WHIP, W_SLOWING,
       "The Leash is mentioned in only one book, and its author was later found to have been a goblin's footman. It is supposed to have belonged to a lady who never owned a servant she had not beaten first. They adored her. One morning she dropped it.",
-      "What you bring below a quarter of its health serves you. Let go of the whip, for any reason, and they are all your enemies at once." },
+      "What you strike and leave below a quarter of its health may serve you: one chance in four for each blow. Let go of the whip, for any reason, and they are all your enemies at once." },
     { "Duelist's Vow", true, WEAPON, RAPIER, W_PARALYSIS,
       "Every fencing school claims to have owned this once, and none can say where it went. Its master fought four hundred duels and needed one step for each. He is said to have been killed in an alley, by two boys with sticks.",
-      "A lunge kills. The very greatest creatures lose half the health they have left instead. You take double damage with two or more enemies beside you." },
+      "A lunge kills, once every 60 turns. The very greatest creatures lose half the health they have left instead. You take double damage with two or more enemies beside you." },
     { "Pendulum", true, WEAPON, FLAIL, W_MULTIPLICITY,
       "Clockmakers tell of a weight that was never meant to be a weapon. It was made to swing until the end of the world, and somebody took it down to see what would happen. According to legend he is walking still. He would very much like to sit.",
-      "Every step in a row makes it hit harder, up to three times. Stop, and it swings into you." },
+      "Every step in a row makes it hit harder, up to twice as hard. Stop, and it swings into you." },
     { "Bell", true, WEAPON, MACE, W_PARALYSIS,
       "This must be the bell from the drowned village, if there was a bell, or a village. They say it was rung against monsters, and that everything near it fell down at the sound. They do not like to say what came from farther away.",
-      "Every blow stuns the enemies within two steps of you. It also wakes the whole level, and tells everything else where you are." },
+      "Half of its blows make it toll. That stuns the enemies within two steps of you, wakes the whole level, and tells everything else where you are." },
     { "Gravemaker", false, WEAPON, HAMMER, W_FORCE,
       "Nobody knows if there ever was a Gravemaker. The oldest cemetery in the world is said to have been dug by one man in one night, through rock, with a headstone, and he is said to have eaten the wedding feast that was meant for the next day.",
-      "Walk into a wall and it breaks. You grow hungry twice as fast." },
+      "Walk into a wall and it breaks, once every 150 turns. You grow hungry twice as fast." },
     { "Serpent of Cadmus", true, WEAPON, SPEAR, -1,
       "This appears to be a spear, which is how the legend begins as well. Cadmus killed the serpent of the war god with it, and in his old age he became one. The spear is supposed to have remembered both. It is warm, and it was not pointing that way before.",
-      "Take it in hand and it uncoils and fights beside you, as strong as its enchantment, while your own hands are empty. It can only be put away when it is next to you, and is left behind if it is not near when you leave the level. If it is killed, it is a spear again where it fell, and sleeps for a while." },
+      "Take it in hand and it uncoils and fights beside you, as strong as its enchantment, while your own hands are empty. It can only be put away when it is next to you, and is left behind if it is not near when you leave the level. If it is killed, it is a spear again where it fell, and sleeps for 500 turns." },
     { "Long Memory", true, WEAPON, PIKE, -1,
       "In the stories there is always an old soldier with a notched pike who has seen one of these before. This may be his. They say it learned the way each creature dies, once it had been shown, and never forgot. It was no use at all against a surprise.",
-      "Each kill makes it stronger against that kind, for good. It does half damage to any kind it has never killed." },
+      "Each kill makes it stronger against that kind, for good, up to twice as strong. It does half damage to any kind it has never killed." },
     { "Harvest", true, WEAPON, AXE, W_MULTIPLICITY,
       "Farmers do not like to talk about the Harvest, and say it is only a name for a bad year. According to legend a reaper lost his fields, and went on reaping. He was never hungry, or tired, or hurt for long. Nothing else he ate did him any good.",
-      "It heals you for every enemy it hits. Nothing else does." },
+      "It heals you for every enemy it hits, three at most in one swing. Nothing else does." },
     { "Headsman", true, WEAPON, WAR_AXE, W_QUIETUS,
       "It is said that the Headsman is the name of the axe, and that the man who carried it was only called the Boy. It never needed a second stroke. It is also said that there was always someone to execute, and that when there was not, they took on a new boy.",
-      "It finishes anything below a third of its health. If it goes too long without a kill, it takes from you." },
+      "It finishes anything below a third of its health, and the very greatest creatures below a tenth. If it goes too long without a kill, it takes from you." },
 };
+
+/* ---------- Spent, and coming back ---------- */
+
+short legendRecharge(short which) { return which == L_GRAVE ? 150 : which == L_VOW ? 60 : which == L_OATH ? 50 : which == L_SERPENT ? 500 : 0; }
+boolean legendReady(short which) { return lg.ready[which] <= rogue.absoluteTurnNumber; }
+void legendSpent(short which) { lg.ready[which] = rogue.absoluteTurnNumber + legendRecharge(which); }
+static short left(short which) { return legendReady(which) ? 0 : lg.ready[which] - rogue.absoluteTurnNumber; }
+short legendCharge(const item *theItem) {
+    const short whole = legendRecharge(theItem->legend);
+    return whole ? 100 - 100 * min(whole, left(theItem->legend)) / whole : 100;
+}
 
 /* ---------- Which ones, and where ---------- */
 
@@ -166,7 +177,7 @@ void legendText(char *buf, const item *theItem) {
         for (short i = 1; i < NUMBER_MONSTER_KINDS; i++) { if (lg.kills[i]) kinds++; if (lg.kills[i] > lg.kills[best]) best = i; }
         if (kinds) sprintf(buf + strlen(buf), "\n\nIt remembers %i kind%s of creature, and best of all the %s.", kinds, kinds == 1 ? "" : "s", monsterCatalog[best].monsterName);
     }
-    if (theItem->legend == L_SERPENT && lg.asleepUntil > rogue.absoluteTurnNumber) strcat(buf, "\n\nIt is cold, and asleep.");
+    if (left(theItem->legend)) sprintf(buf + strlen(buf), theItem->legend == L_SERPENT ? "\n\nIt is cold, and asleep, for %i more turns." : "\n\nIt is spent. It will be ready again in %i turns.", left(theItem->legend));
 }
 
 void legendGot(item *theItem) {
@@ -205,7 +216,7 @@ short legendStrike(creature *defender, short damage, boolean lunge) {
     if (damage <= 0) return damage;
     switch (rogue.weapon->legend) {
         case L_OATH:
-            if (!lg.sworn && !(defender->info.flags & (MONST_INANIMATE | MONST_INVULNERABLE))) {
+            if (!lg.sworn && legendReady(L_OATH) && !(defender->info.flags & (MONST_INANIMATE | MONST_INVULNERABLE))) {
                 lg.sworn = defender;
                 sprintf(buf, "Oathkeeper is sworn to %s", theName(defender));
                 combatMessage(buf, &itemMessageColor);
@@ -213,14 +224,15 @@ short legendStrike(creature *defender, short damage, boolean lunge) {
             if (lg.sworn == defender || !lg.sworn) return lg.sworn ? damage * 3 : damage;
             combatMessage("Oathkeeper will not cut anything else yet", &itemMessageColor);
             return 0;
-        case L_GRIEF: return damage * (400 - 300 * clamp(player.currentHP, 0, player.info.maxHP) / max(1, player.info.maxHP)) / 100;
+        case L_GRIEF: return damage * (300 - 400 * clamp(player.currentHP, 0, player.info.maxHP / 2) / max(1, player.info.maxHP)) / 100;
         case L_VOW:
-            if (!lunge) return damage;
+            if (!lunge || !legendReady(L_VOW) || damage >= defender->currentHP || (defender->info.flags & (MONST_INANIMATE | MONST_INVULNERABLE))) return damage;
+            legendSpent(L_VOW);
             return max(damage, defender->info.maxHP >= 120 ? (defender->currentHP + 1) / 2 : defender->currentHP);
-        case L_PENDULUM: return damage * (4 + min(8, lg.steps)) / 4;
+        case L_PENDULUM: return damage * (4 + min(4, lg.steps)) / 4;
         case L_MEMORY: {
             const short kills = lg.kills[defender->info.monsterID];
-            return kills ? damage * min(300, 80 + 20 * kills) / 100 : max(1, damage / 2);
+            return kills ? damage * min(200, 80 + 20 * kills) / 100 : max(1, damage / 2);
         }
         default: return damage;
     }
@@ -259,12 +271,12 @@ void legendStruck(creature *defender, short damage, boolean unaware) {
     switch (rogue.weapon->legend) {
         case L_CHIRON:
             if (dead || (defender->info.flags & MONST_INVULNERABLE)) break;
-            addPoison(defender, 5, unaware ? 5 : 1);
+            addPoison(defender, 5, clamp((unaware ? 5 : 3) - (defender->status[STATUS_POISONED] ? defender->poisonAmount : 0), 0, unaware ? 5 : 1));
             defender->mark |= MARK_WOUND;
             break;
         case L_LEASH:
             if (dead || defender->creatureState == MONSTER_ALLY || damage <= 0 || defender->currentHP * 4 > defender->info.maxHP || (defender->bookkeepingFlags & MB_CAPTIVE)
-                || (defender->info.flags & (MONST_INANIMATE | MONST_INVULNERABLE | MONST_IMMOBILE | MONST_DIES_IF_NEGATED))) break;
+                || (defender->info.flags & (MONST_INANIMATE | MONST_INVULNERABLE | MONST_IMMOBILE | MONST_DIES_IF_NEGATED)) || !rand_percent(25)) break;
             sprintf(buf, "%s gives in, and is yours for as long as you hold the Leash", theName(defender));
             becomeAllyWith(defender);
             defender->mark |= MARK_SERVANT;
@@ -272,12 +284,12 @@ void legendStruck(creature *defender, short damage, boolean unaware) {
             lg.servants++;
             combatMessage(buf, &goodMessageColor);
             break;
-        case L_BELL: toll(); break;
+        case L_BELL: if (rand_percent(50)) toll(); break;
         case L_HARVEST:
-            if (damage > 0 && !(defender->info.flags & (MONST_INANIMATE | MONST_INVULNERABLE))) player.currentHP = min(player.info.maxHP, player.currentHP + max(2, player.info.maxHP / 15));
+            if (damage > 0 && lg.reaped++ < 3 && !(defender->info.flags & (MONST_INANIMATE | MONST_INVULNERABLE))) player.currentHP = min(player.info.maxHP, player.currentHP + max(2, player.info.maxHP / 15));
             break;
         case L_HEADSMAN:
-            if (!dead && damage > 0 && defender->currentHP * 3 < defender->info.maxHP && !(defender->info.flags & MONST_INVULNERABLE)) finish(defender, defender->info.flags & MONST_INANIMATE ? " is split in two" : " loses its head");
+            if (!dead && damage > 0 && defender->currentHP * (defender->info.maxHP >= 120 ? 10 : 3) < defender->info.maxHP && !(defender->info.flags & MONST_INVULNERABLE)) finish(defender, defender->info.flags & MONST_INANIMATE ? " is split in two" : " loses its head");
             break;
         default: break;
     }
@@ -318,7 +330,11 @@ short legendWound(creature *attacker, short damage, const color *flashColor, boo
             for (short i = 0; i < DEBT_TURNS; i++) lg.due[(lg.now + 1 + i) % DEBT_TURNS] += later * (i + 1) / DEBT_TURNS - later * i / DEBT_TURNS;
             lg.debt += later;
             break;
-        case L_TOMB: damage = min(damage, max(1, player.info.maxHP / 10)); break;
+        case L_TOMB:
+            if (lg.softened == rogue.absoluteTurnNumber + 1) break;             // it has had its blow this turn
+            lg.softened = rogue.absoluteTurnNumber + 1;
+            damage = min(damage, max(1, player.info.maxHP / 10));
+            break;
         default: break;
     }
     return damage;
@@ -353,7 +369,7 @@ boolean legendMayLetGo(const item *theItem) {
 }
 
 boolean legendMayTakeUp(const item *theItem) {
-    if (theItem->legend != L_SERPENT || lg.asleepUntil <= rogue.absoluteTurnNumber) return true;
+    if (theItem->legend != L_SERPENT || legendReady(L_SERPENT)) return true;
     confirmMessages();
     messageWithColor("it is cold bronze, and does not stir. Let it sleep a while longer.", &itemMessageColor, 0);
     return false;
@@ -363,13 +379,13 @@ boolean legendMayTakeUp(const item *theItem) {
 
 static void growSerpent(void) {
     creature *it = lg.serpent;
-    const short plus = max(0, rogue.weapon->enchant1), more = 30 + 8 * plus - it->info.maxHP;
+    const short plus = max(0, rogue.weapon->enchant1), more = 23 + 5 * plus - it->info.maxHP;
     if (!more) return;
     it->info.maxHP += more;
     it->currentHP = max(1, it->currentHP + max(0, more));
     it->info.accuracy = 110 + 6 * plus;
     it->info.defense = 20 + 6 * plus;
-    it->info.damage = (randomRange) { 3 + plus, 8 + 2 * plus, 2 };
+    it->info.damage = (randomRange) { 1 + plus, 4 + 2 * plus, 2 };
 }
 
 static void uncoil(void) {
@@ -416,13 +432,14 @@ static void fallAt(pos loc) {
 void legendDied(creature *decedent, boolean administrative) {
     if (decedent == lg.sworn) {
         lg.sworn = NULL;
+        if (!administrative) legendSpent(L_OATH);
         if (!administrative && HOLDS(L_OATH)) combatMessage("the oath is kept", &goodMessageColor);
     }
     if (administrative) { if (decedent == lg.serpent) lg.serpent = NULL; return; }
     if (decedent == lg.serpent) {
         lg.serpent = NULL;
         lg.serpentHP = 0;
-        lg.asleepUntil = rogue.absoluteTurnNumber + 150;
+        legendSpent(L_SERPENT);
         fallAt(decedent->loc);
         messageWithColor("the serpent is dead, or it is a spear again. It lies where it fell.", &badMessageColor, 0);
         return;
@@ -491,7 +508,7 @@ boolean legendsTurn(void) {
         if (!posEq(player.loc, lg.last)) lg.steps = min(99, lg.steps + 1);
         else if (lg.struck) lg.steps = 0;           // it has done its work
         else if (lg.steps) {
-            const short hurt = max(1, player.info.maxHP * min(8, lg.steps) / 100);
+            const short hurt = max(1, player.info.maxHP * 2 * min(4, lg.steps) / 100);
             lg.steps = 0;
             messageWithColor("you stop, and the Pendulum does not.", &badMessageColor, 0);
             uiEvent("hurt", player.loc, player.loc, hurt, NULL);
@@ -523,6 +540,14 @@ boolean legendsTurn(void) {
     if (holding == L_SERPENT) { if (lg.serpent) growSerpent(); else uncoil(); }
     else if (lg.serpent) coil();
 
+    lg.reaped = 0;
+    if (holding && lg.ready[holding] && legendReady(holding)) {
+        lg.ready[holding] = 0;
+        char buf[COLS];
+        sprintf(buf, "%s%s is ready again.", legends[holding].the ? "the " : "", legends[holding].name);
+        messageWithColor(buf, &itemMessageColor, 0);
+    }
+
     lg.wounded = false;
     const boolean forgotten = WEARS(L_COAT) && !player.status[STATUS_DONNING];
     for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {
@@ -531,7 +556,7 @@ boolean legendsTurn(void) {
             if (!monst->status[STATUS_POISONED]) monst->mark &= ~MARK_WOUND;
             else if (monst->creatureState != MONSTER_ALLY && !(monst->bookkeepingFlags & MB_IS_DYING)) lg.wounded = true;
         }
-        if (forgotten && monst->creatureState == MONSTER_TRACKING_SCENT && !(monst->info.flags & MONST_ALWAYS_HUNTING) && !(pmapAt(monst->loc)->flags & IN_FIELD_OF_VIEW)) {
+        if (forgotten && monst->creatureState == MONSTER_TRACKING_SCENT && !(monst->info.flags & MONST_ALWAYS_HUNTING) && !(pmapAt(monst->loc)->flags & IN_FIELD_OF_VIEW) && rand_percent(33)) {
             monst->creatureState = MONSTER_WANDERING;
             monst->lastSeenPlayerAt = monst->loc;
             chooseNewWanderDestination(monst);

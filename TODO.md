@@ -112,7 +112,6 @@ The map keeps its current look. The detail goes into the sidebar.
 - [x] The book of legends, in the title screen and the menu, with blanks for those never found.
 - [x] Each has its own look on the figure and its own picture.
 - [x] Their auras are those of their runes; the Serpent and the Long Memory have no rune and gleam white.
-- [ ] After playing: put them back to their real rarity. `EVERY` in `src/brogue/Legends.c` is 2 now (one for every two levels, unseen ones first); 0 is the real thing, about 0.7 in a full run and never more than 2. Empty the book then.
 - [ ] After playing: the numbers. Which of them are too strong, which prices do not hurt.
 
 What Claude decided where nothing was settled:
@@ -128,6 +127,11 @@ What Claude decided where nothing was settled:
 - The Harvest: a fifteenth of your health for each enemy hit.
 - The Headsman: hungry after 250 turns without a kill, takes 1 health every 5 turns from 350 on.
 - Debtor's Harness: only blows are put on credit, not poison or fire. Taking it off settles nothing.
+
+## Round 13, v0.17 (done, new runs only)
+- [x] The title screen: the crossing. The name in broken stone in the river, the cave with its light, the ferryman going by with a lantern that lights the letters as he passes. The reflection forgets the last letters. A finger on the water makes rings. Unfolded, folded and tall screens each have their own framing. Where it cannot run, the old flames are still there, centered.
+- [x] The uniques held back before anyone tests them (the numbers are in IDEAS.md under "Holding the uniques back"; they replace those of round 12).
+- [x] Uniques at their real rarity: about 0.7 in a full run, never more than two. The book starts empty. For a testing phase set `EVERY` in `src/brogue/Legends.c` to 2 (one for every two levels) and empty the book again afterwards.
 
 ## Still open
 
