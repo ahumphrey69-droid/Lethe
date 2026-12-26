@@ -138,6 +138,10 @@ What Claude decided where nothing was settled:
 - [x] New words at the start of a game: "You need to cross the Lethe to recover what has been forgotten." instead of the Dungeons of Doom and the Amulet of Yendor. The amulet itself stays in the game until the endgame replaces it.
 - [x] The staffs of healing, haste and protection say what they do when pointed at yourself: one use, for every charge. Arthur agrees with that price.
 
+## Round 15, v0.19 (done, new runs only)
+- [x] Water spoils dodging, for you and for them: a third less in shallow water and mud, half in deep water. Not for what lives there, flies or floats, nor for the Drowned Man's Scales (which do not help in mud).
+- [ ] After playing: is it too much, above all with eels and in the rooms that flood? If the eels are too nasty, first trim their bite from 3-7 to 3-6.
+
 ## Still open
 Nothing before the endgame.
 

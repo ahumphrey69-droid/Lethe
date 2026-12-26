@@ -103,6 +103,18 @@ short monsterAccuracyAdjusted(const creature *monst) {
 
 // does NOT account for auto-hit from sleeping or unaware defenders; does account for auto-hit from
 // stuck or captive defenders and from weapons of slaying.
+// How much of its dodge a creature loses to what it is standing in, out of 6: a third in shallow water and mud, half in deep water.
+// Not whoever lives there, and not whoever is above it.
+static short lettingDown(const creature *monst) {
+    if (monst->status[STATUS_LEVITATING] || (monst->info.flags & (MONST_FLIES | MONST_RESTRICTED_TO_LIQUID))) return 0;
+    const boolean swims = (monst->info.flags & MONST_IMMUNE_TO_WATER) != 0;             // you too, in the Drowned Man's Scales
+    const pcell *cell = pmapAt(monst->loc);
+    if (cellHasTerrainFlag(monst->loc, T_IS_DEEP_WATER)) return swims ? 0 : 3;
+    if (cell->layers[LIQUID] == SHALLOW_WATER || cell->layers[SURFACE] == FLOOD_WATER_SHALLOW) return swims ? 0 : 2;
+    if (cell->layers[LIQUID] == MUD) return swims && monst != &player ? 0 : 2;
+    return 0;
+}
+
 short hitProbability(const creature *attacker, const creature *defender) {
     short accuracy = monsterAccuracyAdjusted(attacker);
     short defense = monsterDefenseAdjusted(defender);
@@ -131,7 +143,7 @@ short hitProbability(const creature *attacker, const creature *defender) {
     } else if (hitProbability < 0) {
         hitProbability = 0;
     }
-    return hitProbability;
+    return hitProbability + (100 - hitProbability) * lettingDown(defender) / 6;
 }
 
 boolean attackHit(const creature *attacker, const creature *defender) {
