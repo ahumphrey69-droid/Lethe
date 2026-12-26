@@ -12,7 +12,7 @@ Lethe is named for the river of forgetting. It is built on [Brogue: Community Ed
 
 Where the new parts are:
 
-- `src/brogue/Lethe.c`, `src/brogue/Memory.c`, `src/brogue/Legends.c`: the new rules
+- `src/brogue/Lethe.c`, `src/brogue/Memory.c`, `src/brogue/Legends.c`, `src/brogue/Ending.c`: the new rules, and how a run is told when it ends
 - `src/platform/wasm-platform.c`, `src/platform/wasm-tiles.c`: screen, input and autosave for the browser
 - `web/`: the page, the painted figure, its offline support and the build script
 - `art/paperdoll/`: the scripts the figure was made with, in Blender with MPFB and MakeHuman's CC0 body

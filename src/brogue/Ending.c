@@ -22,12 +22,24 @@ static short healthOn[64];                      // by turn
 static boolean was[NUMBER_OF_STATUS_EFFECTS];
 static short lastDepth;
 
-void letheEndingBegins(void) { memset(kept, 0, sizeof(kept)); memset(healthOn, 0, sizeof(healthOn)); memset(was, 0, sizeof(was)); total = 0; lastDepth = 0; }
+static short tally[T_COUNT];
+void letheCount(short what) { if (!rogue.gameHasEnded && tally[what] < 30000) tally[what]++; }
+void letheMost(short what, short n) { if (n > tally[what]) tally[what] = n; }
+short letheTally(short what) { return tally[what]; }
+
+void letheEndingBegins(void) { memset(tally, 0, sizeof(tally)); memset(kept, 0, sizeof(kept)); memset(healthOn, 0, sizeof(healthOn)); memset(was, 0, sizeof(was)); total = 0; lastDepth = 0; }
 
 void letheMoment(short what, const char *name, short n, const creature *who, boolean blind) {
     moment *m = &kept[total++ % KEPT];
     if (total >= 30000) total = KEPT + total % KEPT;
     m->turn = rogue.absoluteTurnNumber; m->what = what; m->hp = player.currentHP; m->n = n; m->who = who; m->blind = blind;
+    if (what == M_KILLED) letheCount(T_KILLS);
+    if (what == M_HIT) letheMost(T_WORST, n);
+    if (what == M_DRANK || what == M_READ) {
+        if (blind) letheCount(T_BLIND);
+        if (tableForItemCategory(what == M_DRANK ? POTION : SCROLL)[n].magicPolarity < 0) letheCount(what == M_DRANK ? T_BADDRINK : T_BADREAD);
+    }
+    if (what == M_BEGAN && (n == STATUS_BURNING || n == STATUS_POISONED || n == STATUS_PARALYZED)) letheCount(n == STATUS_BURNING ? T_FIRE : n == STATUS_POISONED ? T_POISON : T_STILL);
     strncpy(m->name, name ? name : "", sizeof(m->name) - 1); m->name[sizeof(m->name) - 1] = '\0';
 }
 

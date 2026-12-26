@@ -6172,6 +6172,7 @@ static boolean hitMonsterWithProjectileWeapon(creature *thrower, creature *monst
 
         if (unaware && damage > 0) {
             damage *= 3;
+            letheCount(T_SNEAK);
             uiEvent("sneak", thrower->loc, monst->loc, 3, NULL);
         }
 
@@ -6185,6 +6186,7 @@ static boolean hitMonsterWithProjectileWeapon(creature *thrower, creature *monst
                     (monst->info.flags & MONST_INANIMATE) ? "destroyed" : "killed",
                     targetName);
             messageWithColor(buf, messageColorFromVictim(monst), 0);
+            if (thrower == &player) letheCount(T_THROWN);
             killCreature(monst, false);
         } else {
             sprintf(buf, "the %s hit %s.", theItemName, targetName);
@@ -8049,6 +8051,7 @@ boolean equipItem(item *theItem, boolean force, item *unequipHint) {
         messageWithColor(buf1, &itemMessageColor, false);
 
         if (theItem->flags & ITEM_CURSED) {
+            letheCount(T_CURSED);
             itemName(theItem, buf2, false, false, NULL);
             switch(theItem->category) {
                 case WEAPON:

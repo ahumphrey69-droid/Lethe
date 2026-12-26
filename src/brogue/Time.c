@@ -507,6 +507,7 @@ static void applyGradualTileEffectsToCreature(creature *monst, short ticks) {
                     theItem = dropItem(theItem);
                     if (theItem) {
                         itemName(theItem, buf2, false, true, NULL);
+                        letheCount(T_WASHED);
                         sprintf(buf, "%s float%s away in the current!",
                                 buf2,
                                 (theItem->quantity == 1 ? "s" : ""));
@@ -1045,6 +1046,7 @@ static void playerFalls(void) {
         player.status[STATUS_PARALYZED] = 0;
 
         damage = randClumpedRange(gameConst->fallDamageMin, gameConst->fallDamageMax, 2);
+        letheCount(T_FELL);
         boolean killed = false;
         if (terrainFlags(player.loc) & T_IS_DEEP_WATER) {
             messageWithColor("You fall into deep water, unharmed.", &badMessageColor, 0);

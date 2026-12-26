@@ -690,6 +690,9 @@ void uiRunEnded(const char *how, int won) {
     }
     put("],\"end\":");
     putText(end);
+    put(",\"tally\":[");
+    for (int i = 0; i < T_COUNT; i++) put("%s%i", i ? "," : "", letheTally(i));
+    put("]");
     put("}");
     hostRunEnded(json);
 }

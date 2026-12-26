@@ -153,6 +153,7 @@ What Claude decided where nothing was settled:
 - [x] v0.26: the number is called visibility now (from how many squares away you can be noticed), lower is better. Things keep the name stealth: stealth makes you less visible.
 - [x] v0.27 (new rules): fewer loud doors: 25% silent, 60% small creak, 15% loud (was 25, 45, 30).
 - [x] v0.28 (runs go on): the obituary. The last turns are kept, and a death is told from them in the third person: how it began, what he did about it, what killed him, what might have been. On the death screen and in Past lives. Nearly dying is remembered whatever the cause, but only once back above half health. `src/brogue/Ending.c`.
+- [x] v0.29 (runs go on): what a life is counted by: nineteen counts, the six rarest shown on the death screen and in Past lives, all of them when a life is tapped, and records on top once two lives have been counted. New About text.
 
 ## Still open
 - [ ] After playing: which endings read badly or say something untrue?

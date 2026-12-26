@@ -85,6 +85,11 @@ void letheAllyLooks(struct creature *ally);
 
 /* ---------- Ending.c ---------- */
 enum moments { M_HIT, M_KILLED, M_LOST, M_DRANK, M_READ, M_BEGAN, M_OVER, M_ARRIVED };
+// What a run is counted by. The page knows them by these places in the list: see TALLY in web/sheet.js.
+enum tallies { T_NEAR, T_FIRE, T_POISON, T_STILL, T_FELL, T_ROBBED, T_WASHED, T_CURSED, T_BADDRINK, T_BADREAD, T_KILLS, T_SNEAK, T_THROWN, T_DOORS, T_CHESTS, T_BLIND, T_SECRETS, T_BIGGEST, T_WORST, T_COUNT };
+void letheCount(short what);
+void letheMost(short what, short n);
+short letheTally(short what);
 void letheEndingBegins(void);
 void letheMoment(short what, const char *name, short n, const struct creature *who, boolean blind);
 void letheEndingTurn(void);

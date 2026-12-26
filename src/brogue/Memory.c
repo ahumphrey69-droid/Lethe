@@ -298,7 +298,7 @@ void letheHurt(creature *attacker, creature *defender, short damage) {
             lethe.lowest = left;
             strncpy(lethe.lowestTo, attacker->info.monsterName, sizeof(lethe.lowestTo) - 1);
         }
-    } else if (attacker == &player) defender->hurt = min(10000, defender->hurt + damage);
+    } else if (attacker == &player) { defender->hurt = min(10000, defender->hurt + damage); letheMost(T_BIGGEST, damage); }
 }
 
 static const char *article(const char *name) { return isupper(name[0]) ? "" : isVowelish((char *) name) ? "an " : "a "; }
@@ -541,6 +541,7 @@ void letheRemembers(void) {
         strcpy(lethe.lowestTo, player.status[STATUS_BURNING] ? "+in a fire" : player.status[STATUS_POISONED] ? "+of poison" : "+");
     }
     if (lethe.lowest && player.currentHP * 2 >= player.info.maxHP) {            // you lived
+        letheCount(T_NEAR);
         if (lethe.lowestTo[0] == '+') remember(lethe.lowest <= 2 ? 6 : 4, "came within %i health of dying%s%s", lethe.lowest, lethe.lowestTo[1] ? " " : "", lethe.lowestTo + 1);
         else remember(lethe.lowest <= 2 ? 6 : 4, "came within %i health of dying to %s%s", lethe.lowest, article(lethe.lowestTo), lethe.lowestTo);
         lethe.lowest = 0;

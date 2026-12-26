@@ -1212,7 +1212,7 @@ boolean playerMoves(short direction) {
             pmapAt(player.loc)->flags |= HAS_PLAYER;
             pmapAt(player.loc)->flags &= ~IS_IN_PATH;
             if (cellHasTerrainFlag(player.loc, T_IS_DEEP_WATER) || pmapAt(player.loc)->layers[LIQUID] == SHALLOW_WATER) uiEvent("splash", player.loc, player.loc, cellHasTerrainFlag(player.loc, T_IS_DEEP_WATER), NULL);
-            else if (pmapAt(player.loc)->layers[DUNGEON] == DOOR) { if (letheDoorHeard(player.loc)) uiEvent("door", player.loc, player.loc, letheDoorHeard(player.loc), NULL); }
+            else if (pmapAt(player.loc)->layers[DUNGEON] == DOOR) { if (letheDoorHeard(player.loc) > 2) letheCount(T_DOORS); if (letheDoorHeard(player.loc)) uiEvent("door", player.loc, player.loc, letheDoorHeard(player.loc), NULL); }
             if (defender && defender->creatureState == MONSTER_ALLY) { // Swap places with ally.
                 pmapAt(defender->loc)->flags &= ~HAS_MONSTER;
                 defender->loc.x = x;
@@ -2193,6 +2193,7 @@ void discover(short x, short y) {
         refreshDungeonCell((pos){ x, y });
 
         if (playerCanSee(x, y)) {
+            letheCount(T_SECRETS);
             rogue.disturbed = true;
         }
     }

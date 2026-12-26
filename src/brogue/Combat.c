@@ -495,6 +495,7 @@ static void specialHit(creature *attacker, creature *defender, short damage) {
                     attacker->creatureState = MONSTER_FLEEING;
                     monsterName(buf2, attacker, true);
                     itemName(theItem, buf3, false, true, NULL);
+                    letheCount(T_ROBBED);
                     sprintf(buf, "%s stole %s!", buf2, buf3);
                     messageWithColor(buf, &badMessageColor, 0);
                     rogue.autoPlayingLevel = false;
@@ -1139,6 +1140,7 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
             }
         }
         if (sneakAttack || defenderWasAsleep || defenderWasParalyzed || lungeAttack) {
+            if (attacker == &player && !lungeAttack) letheCount(T_SNEAK);
             if (attacker == &player) uiEvent("sneak", attacker->loc, defender->loc, rogue.weapon && (rogue.weapon->flags & ITEM_SNEAK_ATTACK_BONUS) ? 5 : 3, NULL);
             if (attacker == &player
                 && rogue.weapon

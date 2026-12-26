@@ -630,6 +630,7 @@ static void openChest(short how) {
     const pos chest = here->chest;
     char buf[COLS * 3], name[COLS * 3];
 
+    letheCount(T_CHESTS);
     if (here->secret == CHEST_MIMIC) {
         item *inside = here->inside[0];
         pmapAt(chest)->layers[DUNGEON] = FLOOR;

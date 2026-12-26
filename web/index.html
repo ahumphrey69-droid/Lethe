@@ -260,6 +260,8 @@ body.sheeted :is(#pad, #actions, #aim) { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .card, #sheet, .bar.low i { animation: none !important; } }
 .lives .life p.end { margin: 10px 0; line-height: 1.45; }
 .grave .line { text-wrap: pretty; }
+#about h2 { font-size: 16px; font-weight: normal; color: #e3bd7c; margin: 18px 0 -6px; }
+.lives .records { color: #e3bd7c; margin: 4px 0 14px; text-wrap: pretty; } .lives .records::first-letter { text-transform: uppercase; }
 </style>
 </head>
 <body class="page">
@@ -282,14 +284,20 @@ body.sheeted :is(#pad, #actions, #aim) { visibility: hidden; }
   <div id="ackBar"><button data-do="more">Continue</button></div>
   <div id="dialogBar"><button data-do="cancel">Back</button><button class="typing" data-do="keyboard">Keyboard</button><button class="typing" data-do="enter">Done</button></div>
   <input id="typing" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" tabindex="-1" aria-label="Type here">
-  <button id="aboutOpen" data-do="about">About Lethe v0.28</button>
+  <button id="aboutOpen" data-do="about">About Lethe v0.29</button>
   <p id="note" role="status" hidden></p>
   <div id="loading"><p id="loadingText">Digging the dungeon…</p><button id="reload" hidden>Reload</button></div>
 </main>
 <dialog id="about">
-  <h1>Lethe, v0.28</h1>
-  <p>A roguelike in the making, built on Brogue: Community Edition 1.16, created by Brian Walker and continued by its community. The display, sound, input and saving are new, and so are hiding, searching, chests, the hidden rooms, and everything the dungeon remembers.</p>
-  <p>Tap a square to look at it, then Go to walk there. Drag the map to look around and pinch to zoom. Hold an arrow to keep walking. Your run is saved on this device every turn.</p>
+  <h1 tabindex="-1" autofocus style="outline:0">Lethe, v0.29</h1>
+  <p>The Lethe is the river that makes the dead forget. The dungeon on its banks does the opposite. It remembers who got away from you, what your sword has done, who carried it before, and how each of your lives ended.</p>
+  <p>Go down and recover what has been forgotten. You get one life at a time, and no two dungeons are the same. Doors may creak, chests may bite, and help sometimes has a price.</p>
+  <h2>How to play</h2>
+  <p>Tap a square to look at it, then Go to walk there. Hold an arrow to keep walking, and walk into an enemy to strike it. Drag the map to look around and pinch to zoom. Visibility is how many squares away you can be noticed, so the lower the better. Whoever has not noticed you is hit three times as hard. Your run is saved on this device every turn.</p>
+  <h2>Who made it</h2>
+  <p>By Arthur Humphrey, creator of <i>Virtual Villagers</i> and <i>Virtual Families</i>, with Claude. Made for the iPhone Duo, and still growing.</p>
+  <p>It is built on <i>Brogue: Community Edition</i> 1.16, created by Brian Walker and continued by its community, and changed from December 2026 onward. Most of what is good about the dungeon is theirs. The music, &ldquo;The Crossing&rdquo;, is our own, played on strings recorded by Versilian Studios.</p>
+  <h2>License</h2>
   <p>Licensed under the GNU AGPL v3, with no warranty. <span id="ourSource" hidden>Source of this version: <a target="_blank" rel="noopener"></a>. </span>Original source: <a href="https://github.com/tmewett/BrogueCE" target="_blank" rel="noopener">github.com/tmewett/BrogueCE</a>. Tiles by the Brogue CE maintainers, originally by Antony Boucher after Oryx Design Lab, under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
   <form method="dialog"><button>Back to the dungeon</button></form>
 </dialog>
