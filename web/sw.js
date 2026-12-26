@@ -5,7 +5,7 @@ const TUNES = 'lethe.tunes', TUNE = 'music/crossing-1.mp3';
 const FILES = ['./', 'brogue.js?v=' + VERSION, 'game.js?v=' + VERSION, 'view.js?v=' + VERSION, ...['title', 'sidebar', 'sheet', 'avatar', 'fx', 'sound', 'music'].map(n => n + '.js?v=' + VERSION), 'controls.js?v=' + VERSION, 'brogue.wasm?v=' + VERSION, 'tiles.png?v=' + VERSION,
   ...['wall', ...Array.from({ length: 13 }, (_, k) => k - 1).flatMap(k => ['a' + k, 'n' + k, 'm' + k]), ...Array.from({ length: 12 }, (_, k) => 'ia' + k), ...Array.from({ length: 26 }, (_, k) => ['w' + k, 'iw' + k]).flat()].map(n => 'doll/' + n + '.webp?v=' + VERSION),
   ...['cave', 'cave-tall', 'name', 'face', 'top', 'low', 'boat', 'boat-lit'].map(n => 'title/' + n + '.webp?v=' + VERSION),
-  'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+  'manifest.webmanifest', 'icon-river-180.png', 'icon-river-192.png', 'icon-river-512.png'];
 
 addEventListener('install', e => e.waitUntil((async () => {
   const cache = await caches.open(CACHE);

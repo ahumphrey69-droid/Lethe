@@ -149,6 +149,7 @@ What Claude decided where nothing was settled:
 - [x] v0.22: the dead bush redrawn as a dense dry thicket, because it blocks the view and has to look like it.
 - [x] v0.23: "The Crossing" plays on the title screen, a slow ground for strings. The first tune is kept in `art/music` and still plays if the recording cannot be fetched.
 - [x] v0.24: the loud door is one long groan instead of three creaks in a row.
+- [x] v0.25: our own home screen icon: the @ over the river, the banks in fog, the ferryman. Sources in `art/icon`. A new picture needs a new file name, because phones keep the old one.
 
 ## Still open
 Nothing before the endgame.
