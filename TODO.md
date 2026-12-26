@@ -151,6 +151,7 @@ What Claude decided where nothing was settled:
 - [x] v0.24: the loud door is one long groan instead of three creaks in a row.
 - [x] v0.25: our own home screen icon: the @ over the river, the banks in fog, the ferryman. Sources in `art/icon`. A new picture needs a new file name, because phones keep the old one.
 - [x] v0.26: the number is called visibility now (from how many squares away you can be noticed), lower is better. Things keep the name stealth: stealth makes you less visible.
+- [x] v0.27 (new rules): fewer loud doors: 25% silent, 60% small creak, 15% loud (was 25, 45, 30).
 
 ## Still open
 Nothing before the endgame.

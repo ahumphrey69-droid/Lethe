@@ -877,7 +877,7 @@ short letheDoorVoice(pos door) {
     if (lethe_voice >= 0) return lethe_voice;
 #endif
     const short roll = hash(rogue.depthLevel, 7000 + door.x + door.y * DCOLS) % 100;
-    return roll < 25 ? 0 : roll < 70 ? 2 : 5;
+    return roll < 25 ? 0 : roll < 85 ? 2 : 5;
 }
 
 // How far it carries when this one opens it. The mail of silence keeps any door quiet.
