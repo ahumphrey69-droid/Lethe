@@ -49,7 +49,7 @@ unsigned int glyphToUnicode(enum displayGlyph glyph) {
         case G_UP_ARROW: return U_UP_ARROW;
         case G_DOWN_ARROW: return U_DOWN_ARROW;
         case G_POTION: return '!';
-        case G_GRASS: return '"';
+        case G_GRASS: case G_FUNGUS: case G_FUNGUS_TRAMPLED: case G_FUNGUS_OLD: case G_DRY_GRASS: case G_TRAMPLED: case G_HAY: return '"';
         case G_WALL: return '#';
         case G_DEMON: return '&';
         case G_OPEN_DOOR: return '\'';
@@ -122,7 +122,7 @@ unsigned int glyphToUnicode(enum displayGlyph glyph) {
         case G_CHASM: return U_FOUR_DOTS;
         case G_TRAP: return U_DIAMOND;
         case G_FIRE: return U_FLIPPED_V;
-        case G_FOLIAGE: return U_ARIES;
+        case G_FOLIAGE: case G_FUNGUS_TALL: case G_TWIGS: return U_ARIES;
         case G_AMULET: return U_ANKH;
         case G_SCROLL: return U_MUSIC_NOTE;
         case G_RING: return U_CIRCLE;
@@ -148,7 +148,7 @@ unsigned int glyphToUnicode(enum displayGlyph glyph) {
         case G_LEVER: return '/';
         case G_LEVER_PULLED: return '\\';
         case G_BLOODWORT_STALK: return U_ARIES;
-        case G_FLOOR_ALT: return U_MIDDLE_DOT;
+        case G_FLOOR_ALT: case G_GLASS: case G_ENTRAILS: case G_DROPPINGS: return U_MIDDLE_DOT;
         case G_UNICORN: return U_U_ACUTE;
         case G_TURRET: return U_FILLED_CIRCLE;
         case G_WAND: return '~';
@@ -169,7 +169,7 @@ unsigned int glyphToUnicode(enum displayGlyph glyph) {
         case G_OPEN_COFFIN: return '-';
         case G_MAGIC_GLYPH: return U_FOUR_DOTS;
         case G_BRIDGE: return '=';
-        case G_BONES: return ',';
+        case G_BONES: case G_JUNK: return ',';
         case G_ELECTRIC_CRYSTAL: return U_CURRENCY;
         case G_ASHES: return '\'';
         case G_BEDROLL: return '=';

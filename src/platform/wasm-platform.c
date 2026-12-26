@@ -56,6 +56,8 @@ EM_ASYNC_JS(void, hostWait, (int ms, int wakeOnMotion), { await Host.wait(ms, wa
 Returns the index of the sprite representing the given glyph. Sprites <256 are
 from the text font sheet, 256+ are from the tiles sheet.
 */
+static int floorPicture(enum displayGlyph glyph, short x, short y);
+
 static int fontIndex(enum displayGlyph glyph) {
     // These are the only non-ASCII glyphs which always come from the font sheet
     if (glyph == G_UP_ARROW) return 0x90;
@@ -65,6 +67,7 @@ static int fontIndex(enum displayGlyph glyph) {
     if (glyph == G_CHEST_OPEN) return 0x9d;
     if (glyph == G_ROPE) return 0x9e;
     if (glyph == G_COUNTERWEIGHT) return 0x9f;
+    if (glyph >= G_FUNGUS && glyph <= G_JUNK) return floorPicture(glyph, 0, 0);
 
     if (glyph < 128) {
         // ASCII characters map directly
@@ -107,6 +110,15 @@ static int fontIndex(enum displayGlyph glyph) {
 }
 
 
+// The things on the floor that have pictures of their own (art/floor), most of them more than one, so that a patch
+// does not look stamped. Which one a square gets depends only on where it is. They look the same in every graphics mode.
+static int floorPicture(enum displayGlyph glyph, short x, short y) {
+    static const uint8_t first[] = { 1, 6, 8, 4, 9, 11, 13, 15, 17, 19, 20, 21 }, count[] = { 3, 2, 1, 2, 2, 2, 2, 2, 2, 1, 1, 2 };
+    unsigned int v = x * 374761393u + y * 668265263u;
+    v = (v ^ (v >> 13)) * 1274126177u; v = (v ^ (v >> 16)) >> 3;
+    return first[glyph - G_FUNGUS] + v % count[glyph - G_FUNGUS];
+}
+
 static uint8_t channel(short percent) {
     double v = round(2.55 * percent);
     return v < 0 ? 0 : v > 255 ? 255 : (uint8_t) v;
@@ -118,7 +130,7 @@ static void _plotChar(
     short foreRed, short foreGreen, short foreBlue,
     short backRed, short backGreen, short backBlue
 ) {
-    int glyph = fontIndex(inputChar);
+    int glyph = inputChar >= G_FUNGUS && inputChar <= G_JUNK ? floorPicture(inputChar, x, y) : fontIndex(inputChar);
     cells[y][x] = (Cell) {
         channel(foreRed), channel(foreGreen), channel(foreBlue), glyph & 255,
         channel(backRed), channel(backGreen), channel(backBlue), glyph >> 8
@@ -835,6 +847,16 @@ EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
         case 44: { extern short lethe_voice; lethe_voice = a; return 1; }
         case 45: { const pos p = { player.loc.x + a, player.loc.y }; pmapAt(p)->layers[LIQUID] = b == 50 ? NOTHING : b; pmapAt(p)->layers[SURFACE] = NOTHING; return 1; }
         case 46: { creature *m = monsterAtLoc((pos){ player.loc.x + a, player.loc.y }); int n = 0; if (!m) return -1; m->info.accuracy = monsterCatalog[m->info.monsterID].accuracy; m->info.defense = monsterCatalog[m->info.monsterID].defense; m->creatureState = MONSTER_TRACKING_SCENT; for (int i = 0; i < 4000; i++) n += b ? attackHit(&player, m) : attackHit(m, &player); return (b ? hitProbability(&player, m) : hitProbability(m, &player)) * 10000 + n; }
+        case 49: {
+            static const char *map[9] = { "fff....gg....ll.", "ff.t..ggg...lll.", "..tt.......l....", "................", "bB...hhh..j...GG", "bbB...hh.j...G..", "bB...........w..", "b...dd...,,....e", "...ddd..,,,..uee" };
+            const int x0 = 30, y0 = 10;
+            for (int y = -1; y <= 9; y++) for (int x = -1; x <= 16; x++) {
+                const pos p = { x0 + x, y0 + y }; const boolean wall = y < 0 || y > 8 || x < 0 || x > 15; const char c = wall ? 0 : map[y][x];
+                for (int l = 0; l < NUMBER_TERRAIN_LAYERS; l++) pmapAt(p)->layers[l] = NOTHING; pmapAt(p)->layers[DUNGEON] = wall ? WALL : FLOOR;
+                static const char *key = "l,ftgdbBeEhjGwuF"; static const int what[] = { LUMINESCENT_FUNGUS, GRASS, FUNGUS_FOREST, TRAMPLED_FUNGUS_FOREST, GRAY_FUNGUS, DEAD_GRASS, FOLIAGE, TRAMPLED_FOLIAGE, DEAD_FOLIAGE, DEAD_GRASS, HAY, JUNK, BROKEN_GLASS, WORM_BLOOD, UNICORN_POOP, FUNGUS_FOREST }; pmapAt(p)->layers[SURFACE] = c && strchr(key, c) ? what[strchr(key, c) - key] : NOTHING;
+                pmapAt(p)->flags = DISCOVERED | IN_FIELD_OF_VIEW | VISIBLE;
+            }
+            pmapAt(player.loc)->flags &= ~HAS_PLAYER; player.loc = (pos){ x0 + 7, y0 + 3 }; pmapAt(player.loc)->flags |= HAS_PLAYER; updateVision(true); displayLevel(); return 1; }
         case 47: { creature *m = monsterAtLoc((pos){ player.loc.x + a, player.loc.y }); if (!m) return -1; m->info.defense = monsterCatalog[m->info.monsterID].defense; m->creatureState = MONSTER_TRACKING_SCENT; letheThrown = b; const int r = hitProbability(&player, m); letheThrown = false; return r; }
         case 33: { rogue.strength = a; return 0; }
         case 34: { int n = 0; for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *m = nextCreature(&it); if (m->carriedItem && m->carriedItem->legend) n = m->carriedItem->legend * 1000 + m->info.monsterID; } for (item *i = floorItems->nextItem; i; i = i->nextItem) if (i->legend) n = -i->legend; return n; }

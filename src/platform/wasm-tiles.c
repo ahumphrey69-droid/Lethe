@@ -29,7 +29,7 @@
 //  -  't' = text: characters must line up vertically (max. stretch 40%)
 //  -  '#' = symbols: other Unicode characters (max. stretch 40%)
 static const char TileProcessing[TILE_ROWS][TILE_COLS+1] = {
-    "ffffffffffffffff", "ssssssssssssssss", "#t##########t#t#", "tttttttttttt###t",
+    "ffffffffffffffff", "ffffffffffffffff", "#t##########t#t#", "tttttttttttt###t",
     "#ttttttttttttttt", "ttttttttttt#####", "#ttttttttttttttt", "ttttttttttt#####",
     "################", "############ffff", "################", "################",
     "tttttttttttttttt", "ttttttt#tttttttt", "tttttttttttttttt", "ttttttt#tttttttt",

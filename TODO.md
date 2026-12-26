@@ -144,6 +144,9 @@ What Claude decided where nothing was settled:
 - [ ] After playing: is deep water too safe against archers, or is losing your pack price enough?
 - [ ] After playing: is it too much, above all with eels and in the rooms that flood? If the eels are too nasty, first trim their bite from 3-7 to 3-6.
 
+## Round 16, v0.21 (done, runs go on)
+- [x] Twelve things on the floor that borrowed a picture have their own: glowing fungus, fungus forest and the same trampled, withered fungus, dry grass, trampled bush, dead bush, hay, broken glass, filthy junk, worm entrails, unicorn droppings. Lichen, spirit grass and shallow water stay as they were. Sources in `art/floor`.
+
 ## Still open
 Nothing before the endgame.
 

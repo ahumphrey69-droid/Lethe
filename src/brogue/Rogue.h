@@ -353,7 +353,9 @@ enum displayGlyph {
     G_CHEST,
     G_CHEST_OPEN,
     G_ROPE,
-    G_COUNTERWEIGHT
+    G_COUNTERWEIGHT,
+    // what lies on the floor and used to borrow the grass, the bush, the bones or the blood
+    G_FUNGUS, G_FUNGUS_TALL, G_FUNGUS_TRAMPLED, G_FUNGUS_OLD, G_DRY_GRASS, G_TRAMPLED, G_HAY, G_TWIGS, G_GLASS, G_ENTRAILS, G_DROPPINGS, G_JUNK
 };
 
 enum graphicsModes {
