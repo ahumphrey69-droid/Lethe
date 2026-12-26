@@ -156,15 +156,7 @@ static const char *getOrdinalSuffix(int number) {
 }
 
 static void welcome(void) {
-    char buf[DCOLS*3], buf2[DCOLS*3];
-    message("Hello and welcome, adventurer, to the Dungeons of Doom!", 0);
-    strcpy(buf, "Retrieve the ");
-    encodeMessageColor(buf, strlen(buf), &itemMessageColor);
-    strcat(buf, "Amulet of Yendor");
-    encodeMessageColor(buf, strlen(buf), &white);
-    sprintf(buf2, " from the %i%s floor and escape with it!", gameConst->amuletLevel, getOrdinalSuffix(gameConst->amuletLevel));
-    strcat(buf, buf2);
-    message(buf, 0);
+    message("You need to cross the Lethe to recover what has been forgotten.", 0);
     if (KEYBOARD_LABELS) {
 #ifndef BROGUE_WASM
         messageWithColor("Press <?> for help at any time.", &backgroundMessageColor, 0);

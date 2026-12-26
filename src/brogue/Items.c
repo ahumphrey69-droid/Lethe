@@ -6711,7 +6711,7 @@ static void zapYourself(item *theItem, const bolt *theBolt, const char *name) {
             case BE_SHIELDING:
                 // Meant for others. Turned on yourself, it takes everything the staff has.
                 updateBolt(&inward, &player, player.loc.x, player.loc.y, true, false, NULL, NULL, 0, NULL);
-                if (theItem->charges > 1) message("the staff gives all it has at once, and goes dark.", 0);
+                if (theItem->charges > 1) message("it takes every charge the staff has, and the staff goes dark.", 0);
                 theItem->charges = 1;           // and that one goes the usual way
                 if (theBolt->boltEffect == BE_HEALING) message("your wounds close.", 0);
                 if (theBolt->boltEffect == BE_SHIELDING) message("a shell of light settles over you.", 0);

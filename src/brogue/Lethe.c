@@ -868,19 +868,38 @@ static const char *whichWay(pos from, pos to) {
     return names[abs(y) * 2 < abs(x) ? 1 : y < 0 ? 0 : 2][abs(x) * 2 < abs(y) ? 1 : x < 0 ? 0 : 2];
 }
 
-// A door carries a third as far as whoever opens it would be noticed, through walls and all. What is awake comes to look at the door;
-// what sleeps wakes one time in three. Neither knows about you yet.
+// Every door has a voice of its own and keeps it: how many squares away it is heard, through walls and all.
+#ifdef LETHE_TEST
+short lethe_voice = -1;
+#endif
+short letheDoorVoice(pos door) {
+#ifdef LETHE_TEST
+    if (lethe_voice >= 0) return lethe_voice;
+#endif
+    const short roll = hash(rogue.depthLevel, 7000 + door.x + door.y * DCOLS) % 100;
+    return roll < 25 ? 0 : roll < 70 ? 2 : 5;
+}
+
+// How far it carries when this one opens it. The mail of silence keeps any door quiet.
+static short doorReach(pos door, const creature *opener) {
+    if (opener == &player && rogue.armor && (rogue.armor->flags & ITEM_RUNIC) && rogue.armor->enchant2 == A_SILENCE && !player.status[STATUS_DONNING]) return 0;
+    return letheDoorVoice(door);
+}
+short letheDoorHeard(pos door) { return doorReach(door, &player); }
+
+// What is awake comes to look at the door; what sleeps wakes one time in three. Neither knows about you yet.
 void letheDoor(pos door, const creature *opener) {
+    const short reach = doorReach(door, opener);
+    if (!reach) return;
     if (opener != &player && opener->creatureState != MONSTER_ALLY) {
-        if (distanceBetween(door, player.loc) <= 5 && !playerCanSee(door.x, door.y) && !canSeeMonster(opener) && !(opener->bookkeepingFlags & MB_CAPTIVE)) {
+        if (distanceBetween(door, player.loc) <= reach && !playerCanSee(door.x, door.y) && !canSeeMonster(opener) && !(opener->bookkeepingFlags & MB_CAPTIVE)) {
             char buf[COLS];
-            sprintf(buf, "a door creaks, somewhere %s.", whichWay(player.loc, door));
+            sprintf(buf, "a door %s, somewhere %s.", reach > 2 ? "shrieks" : "creaks", whichWay(player.loc, door));
             message(buf, 0);
-            uiEvent("creak", door, door, 0, NULL);
+            uiEvent("creak", door, door, reach, NULL);
         }
         return;
     }
-    const short reach = (opener == &player ? currentStealthRange() : 15) / 3;
     const creature *asked[60];
     short count = 0;
     for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {

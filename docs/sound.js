@@ -106,8 +106,14 @@ const Sound = {
     notice() { this.tone(330, 392, 0.09, 0.13, { type: 'triangle', wet: 1 }); this.tone(466, 440, 0.24, 0.13, { type: 'triangle', at: 0.09, wet: 1 }); },
     low() { for (const at of [0, 0.19]) this.tone(66, 42, 0.16, 0.34, { at }); },
     trap() { this.tone(1900, 1200, 0.04, 0.22, { type: 'square', wet: 1 }); this.noise(420, 150, 0.25, 0.35, { at: 0.08 }); },
-    door() { this.tone(118, 164, 0.17, 0.07, { type: 'sawtooth', attack: 0.04 }); this.noise(320, 140, 0.12, 0.5, { at: 0.13 }); },
-    creak() { this.tone(104, 150, 0.3, 0.05, { type: 'sawtooth', attack: 0.08, wet: 1.4 }); this.tone(150, 122, 0.22, 0.035, { type: 'sawtooth', at: 0.26, attack: 0.04, wet: 1.4 }); this.noise(280, 130, 0.12, 0.25, { at: 0.46, wet: 1.2 }); },
+    // Two kinds of door: a short soft creak, and a long ugly one. The third kind says nothing.
+    door(reach) { this.make.hinge.call(this, reach > 2, 1); },
+    creak(reach) { this.make.hinge.call(this, reach > 2, 0.55, 1.4); },
+    hinge(loud, g, wet = 0.5) {
+      const cry = (f0, f1, long, gain, at) => { this.tone(f0, f1, long, gain * g, { type: 'sawtooth', at, attack: long * 0.25, wet }); this.tone(f0 * 2.03, f1 * 2.07, long, gain * g * 0.45, { type: 'sawtooth', at, attack: long * 0.3, wet }); };
+      if (!loud) { cry(118, 160, 0.17, 0.06, 0); this.noise(320, 140, 0.12, 0.4 * g, { at: 0.13, wet }); return; }
+      cry(205, 330, 0.34, 0.085, 0); cry(330, 262, 0.26, 0.095, 0.31); cry(270, 436, 0.42, 0.10, 0.54); this.noise(1500, 2500, 0.8, 0.10 * g, { q: 7, at: 0.05, attack: 0.2, wet }); this.noise(300, 90, 0.22, 0.75 * g, { at: 0.95, wet });
+    },
     snuff() { this.noise(900, 220, 0.28, 0.3, { q: 1.2, wet: 1.2 }); this.tone(520, 300, 0.4, 0.05, { type: 'triangle', wet: 1.4 }); },
     splash(deep) { this.noise(deep ? 700 : 1300, deep ? 260 : 700, deep ? 0.32 : 0.14, deep ? 0.55 : 0.28, { q: 0.8, attack: 0.02 }); },
     pickup(big) { this.tone(560, 580, 0.07, 0.1, { type: 'triangle' }); this.tone(840, 850, 0.14, 0.1, { type: 'triangle', at: 0.055 }); if (big) { this.tone(1120, 1130, 0.3, 0.11, { type: 'triangle', at: 0.12, wet: 1.2 }); this.tone(1400, 1410, 0.5, 0.08, { type: 'triangle', at: 0.2, wet: 1.2 }); } },

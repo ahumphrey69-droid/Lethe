@@ -133,10 +133,13 @@ What Claude decided where nothing was settled:
 - [x] The uniques held back before anyone tests them (the numbers are in IDEAS.md under "Holding the uniques back"; they replace those of round 12).
 - [x] Uniques at their real rarity: about 0.7 in a full run, never more than two. The book starts empty. For a testing phase set `EVERY` in `src/brogue/Legends.c` to 2 (one for every two levels) and empty the book again afterwards.
 
-## Still open
+## Round 14, v0.18 (done, new runs only)
+- [x] Doors as a gamble. Each door has a voice of its own that it keeps for the whole run: 25% silent (no sound in the game either), 45% a slight creak heard within 2 squares, 30% a loud one heard within 5, each with its own sound. The opener's stealth no longer changes the distance; silence armor still keeps doors quiet for the wearer. The same doors speak for monsters, so a silent one gives no warning. Who comes to look and who wakes (one in three) stays as it is. Changes the rules: ends runs in progress.
+- [x] New words at the start of a game: "You need to cross the Lethe to recover what has been forgotten." instead of the Dungeons of Doom and the Amulet of Yendor. The amulet itself stays in the game until the endgame replaces it.
+- [x] The staffs of healing, haste and protection say what they do when pointed at yourself: one use, for every charge. Arthur agrees with that price.
 
-- [ ] Doors as a gamble. Each door has a voice of its own that it keeps for the whole run: 25% silent (no sound in the game either), 45% a slight creak heard within 2 squares, 30% a loud one heard within 5, each with its own sound. The opener's stealth no longer changes the distance; silence armor still keeps doors quiet for the wearer. The same doors speak for monsters, so a silent one gives no warning. Who comes to look and who wakes (one in three) stays as it is. Changes the rules: ends runs in progress.
-- [ ] New words at the start of a game: "You need to cross the Lethe to recover what has been forgotten." instead of the Dungeons of Doom and the Amulet of Yendor. The amulet itself stays in the game until the endgame replaces it.
+## Still open
+Nothing before the endgame.
 
 ## Last: the endgame
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.

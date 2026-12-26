@@ -160,6 +160,8 @@ boolean letheBump(pos loc, boolean *acted);                 // walking into one 
 boolean letheCanBump(pos loc);
 boolean letheForceChest(pos loc);                           // magic takes the lock apart; true if there was a chest
 void letheDoor(pos door, const struct creature *opener);    // it opens, and is heard
+short letheDoorVoice(pos door);
+short letheDoorHeard(pos door);                             // when you open it
 boolean letheMayTake(pos loc);                              // stepping onto something with a price
 void lethePickedUp(pos loc, struct item *theItem);
 void letheSearched(short strength);

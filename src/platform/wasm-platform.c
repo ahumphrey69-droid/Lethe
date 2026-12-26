@@ -829,6 +829,10 @@ EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
         case 38: { int n = 0; for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *m = nextCreature(&it); if (m->creatureState == a) n++; } return n; }
         case 39: rogue.absoluteTurnNumber += a; return 1;
         case 40: if (lg.serpent) { inflictLethalDamage(NULL, lg.serpent); killCreature(lg.serpent, false); } return 1;
+        case 41: { int n[3] = {0}; for (short x = 0; x < DCOLS; x++) for (short y = 0; y < DROWS; y++) if (pmap[x][y].layers[DUNGEON] == DOOR) { const short v = letheDoorVoice((pos){ x, y }); n[v == 0 ? 0 : v == 2 ? 1 : 2]++; } return n[0] * 10000 + n[1] * 100 + n[2]; }
+        case 42: return letheDoorVoice((pos){ player.loc.x + a, player.loc.y });
+        case 43: { extern short lethe_voice; lethe_voice = a % 10; int woke = 0, came = 0; for (int i = 0; i < 300; i++) { const pos p = { player.loc.x + b, player.loc.y }; creature *m = generateMonster(23, false, false); m->loc = p; pmapAt(p)->flags |= HAS_MONSTER; m->creatureState = a >= 10 ? MONSTER_WANDERING : MONSTER_SLEEPING; m->curious = 0; letheDoor(player.loc, &player); woke += m->creatureState != MONSTER_SLEEPING; came += m->curious > 0; killCreature(m, true); removeDeadMonsters(); } lethe_voice = -1; return woke * 1000 + came; }
+        case 44: { extern short lethe_voice; lethe_voice = a; return 1; }
         case 33: { rogue.strength = a; return 0; }
         case 34: { int n = 0; for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *m = nextCreature(&it); if (m->carriedItem && m->carriedItem->legend) n = m->carriedItem->legend * 1000 + m->info.monsterID; } for (item *i = floorItems->nextItem; i; i = i->nextItem) if (i->legend) n = -i->legend; return n; }
         case 16: { extern boolean lethe_trace; lethe_trace = a; return a; }
