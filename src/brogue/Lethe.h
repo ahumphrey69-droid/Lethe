@@ -61,7 +61,7 @@ typedef struct letheState {
 } letheState;
 
 void remember(short weight, const char *format, ...);
-short letheChronicle(char lines[8][300], const char *how);  // the story of a run, told at its end
+short letheChronicle(char lines[8][300], const char *how, boolean ended);  // the story of a run, told at its end
 void letheChristen(struct creature *monst);                 // a name, a past and a trait
 boolean lethePerson(const struct creature *monst);
 void letheRename(struct creature *monst);
@@ -82,6 +82,14 @@ struct creature *letheAllyTarget(struct creature *ally, struct creature *closest
 short letheAllyLeash(struct creature *ally, struct creature *closest, short leash);
 short letheAllyFlees(struct creature *ally, struct creature *closest);     // 1 yes, 0 no, -1 as usual
 void letheAllyLooks(struct creature *ally);
+
+/* ---------- Ending.c ---------- */
+enum moments { M_HIT, M_KILLED, M_LOST, M_DRANK, M_READ, M_BEGAN, M_OVER, M_ARRIVED };
+void letheEndingBegins(void);
+void letheMoment(short what, const char *name, short n, const struct creature *who, boolean blind);
+void letheEndingTurn(void);
+void letheEnding(char *buf, const char *how);               // buf holds 700
+void letheThird(char *text);                                // "were robbed" -> "was robbed", "your" -> "his"; text has room for 400
 
 /* ---------- Legends.c ---------- */
 enum legendKinds {

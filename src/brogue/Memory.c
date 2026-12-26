@@ -32,42 +32,30 @@ void remember(short weight, const char *format, ...) {
 
 static void plainName(char *buf, const item *theItem) { itemName(theItem, buf, false, false, NULL); }
 
-// The first line is the one you would read aloud at dinner. The rest are what it leaves out.
-short letheChronicle(char lines[8][300], const char *how) {
+// What a life is remembered for, in the order it happened. Where the ending is told by itself, only that; otherwise the first line says how it ended.
+short letheChronicle(char lines[8][300], const char *how, boolean ended) {
     boolean used[60] = {false};
-    short best[3], many = 0, count = 0;
-    char end[200], text[COLS * 3];
-    for (short want = 0; want < 2; want++) {
-        short top = -1;
-        for (short i = 0; i < lethe.logged; i++) if (!used[i] && lethe.log[i].weight >= 4 && (top < 0 || lethe.log[i].weight >= lethe.log[top].weight)) top = i;
-        if (top >= 0) { used[top] = true; best[many++] = top; }
+    short count = 0;
+    char text[400];
+    if (!ended) {
+        strcpy(text, how);
+        sprintf(lines[count++], "%s, on depth %i.", text, rogue.depthLevel);
     }
-    if (many == 2 && best[0] > best[1]) { const short t = best[0]; best[0] = best[1]; best[1] = t; }
-
-    strcpy(end, how);
-    end[0] = tolower(end[0]);
-    sprintf(lines[0], "You ");
-    for (short i = 0; i < many; i++) { strcat(lines[0], lethe.log[best[i]].text); strcat(lines[0], many == 2 && i == 0 ? ", " : many == 1 ? " " : ", "); }
-    if (many) strcat(lines[0], "and ");
-    if (!strncmp(end, "killed", 6) || !strncmp(end, "drained", 7)) strcat(lines[0], "were ");
-    strcat(lines[0], end);
-    if (!strstr(end, "amulet") && !strstr(end, "transcended")) sprintf(lines[0] + strlen(lines[0]), " on depth %i", rogue.depthLevel);
-    strcat(lines[0], ".");
-    count = 1;
-
-    for (short room = 5; room > 0; room--) {        // the next five that matter
+    for (short room = 5; room > 0; room--) {        // the five that matter most
         short top = -1;
         for (short i = 0; i < lethe.logged; i++) if (!used[i] && (top < 0 || lethe.log[i].weight > lethe.log[top].weight)) top = i;
         if (top >= 0) used[top] = true;
     }
     for (short i = 0; i < lethe.logged && count < 6; i++) {
-        if (!used[i] || (many > 0 && i == best[0]) || (many > 1 && i == best[1])) continue;
-        sprintf(lines[count], "You %s.", lethe.log[i].text);
-        count++;
+        if (!used[i]) continue;
+        strcpy(text, lethe.log[i].text);
+        letheThird(text);
+        text[0] = toupper(text[0]);
+        snprintf(lines[count++], 300, "%s.", text);
     }
     if (rogue.weapon && rogue.weapon->deeds > 0) {
         plainName(text, rogue.weapon);
-        sprintf(lines[count++], "Your %s had killed %i.", text, rogue.weapon->deeds);
+        sprintf(lines[count++], "Killed %i with the same %s.", rogue.weapon->deeds, text);
     }
     const item *most = NULL;
     short scrolls = 0;
@@ -77,12 +65,12 @@ short letheChronicle(char lines[8][300], const char *how) {
     }
     if (most && most->timesEnchanted >= 3 && most->timesEnchanted * 2 > scrolls && count < 8) {
         plainName(text, most);
-        sprintf(lines[count++], "%s %i of your scrolls of enchanting into your %s.", most->timesEnchanted == scrolls ? "You put all" : "You put", most->timesEnchanted, text);
+        sprintf(lines[count++], "%s %i scrolls of enchanting into one %s.", most->timesEnchanted == scrolls ? "Put all" : "Put", most->timesEnchanted, text);
     }
     for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it) && count < 8;) {
         creature *monst = nextCreature(&it);
         if (monst->creatureState == MONSTER_ALLY && monst->given[0]) {
-            sprintf(lines[count++], "%s was still with you.", monst->info.monsterName);
+            sprintf(lines[count++], "%s was there to the end.", monst->info.monsterName);
             break;
         }
     }
@@ -304,6 +292,7 @@ void letheHurt(creature *attacker, creature *defender, short damage) {
     if (damage <= 0 || !attacker || attacker == defender) return;
     if (defender == &player) {
         attacker->wounds = min(10000, attacker->wounds + damage);
+        letheMoment(M_HIT, attacker->info.monsterName, damage, attacker, false);
         const short left = player.currentHP - damage;
         if (left > 0 && left * 100 <= player.info.maxHP * 15 && (!lethe.lowest || left < lethe.lowest)) {
             lethe.lowest = left;
@@ -330,6 +319,7 @@ void letheTurnedAside(creature *attacker) {
 void letheDied(creature *decedent) {
     char buf[COLS * 3];
     if (decedent == &player) return;
+    if (decedent->hurt > 0 && decedent->creatureState != MONSTER_ALLY && !(decedent->info.flags & MONST_INANIMATE)) letheMoment(M_KILLED, decedent->info.monsterName, 0, decedent, false);
     if (decedent == lethe.grudge) {
         remember(9, "settled things with %s on depth %i", decedent->info.monsterName, rogue.depthLevel);
         lethe.grudge = NULL;
@@ -546,8 +536,13 @@ void letheArrived(void) {
 void letheRemembers(void) {
     char buf[COLS * 3];
     if (rogue.gameHasEnded || player.currentHP <= 0) return;
-    if (lethe.lowest && player.currentHP * 10 >= player.info.maxHP * 6) {       // you lived
-        remember(lethe.lowest <= 2 ? 6 : 4, "came within %i health of dying to %s%s", lethe.lowest, article(lethe.lowestTo), lethe.lowestTo);
+    if (player.currentHP * 100 <= player.info.maxHP * 15 && (!lethe.lowest || player.currentHP < lethe.lowest)) {       // and it was no blow
+        lethe.lowest = player.currentHP;
+        strcpy(lethe.lowestTo, player.status[STATUS_BURNING] ? "+in a fire" : player.status[STATUS_POISONED] ? "+of poison" : "+");
+    }
+    if (lethe.lowest && player.currentHP * 2 >= player.info.maxHP) {            // you lived
+        if (lethe.lowestTo[0] == '+') remember(lethe.lowest <= 2 ? 6 : 4, "came within %i health of dying%s%s", lethe.lowest, lethe.lowestTo[1] ? " " : "", lethe.lowestTo + 1);
+        else remember(lethe.lowest <= 2 ? 6 : 4, "came within %i health of dying to %s%s", lethe.lowest, article(lethe.lowestTo), lethe.lowestTo);
         lethe.lowest = 0;
     }
     if (lethe.grudge && !lethe.grudgeAway && !lethe.grudgeTold && canSeeMonster(lethe.grudge) && !player.status[STATUS_HALLUCINATING]) {

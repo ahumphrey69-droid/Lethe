@@ -681,13 +681,16 @@ void uiRunEnded(const char *how, int won) {
     count = 0;
     for (const item *theItem = packItems->nextItem; theItem; theItem = theItem->nextItem) if (theItem->legend) put("%s%i", count++ ? "," : "", theItem->legend);
     put("],\"story\":[");
-    char lines[8][300];
-    count = letheChronicle(lines, how);
+    char lines[8][300], end[700];
+    letheEnding(end, how);
+    count = letheChronicle(lines, how, end[0] != '\0');
     for (int i = 0; i < count; i++) {
         if (i) put(",");
         putText(lines[i]);
     }
-    put("]}");
+    put("],\"end\":");
+    putText(end);
+    put("}");
     hostRunEnded(json);
 }
 
@@ -857,6 +860,7 @@ EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
                 pmapAt(p)->flags = DISCOVERED | IN_FIELD_OF_VIEW | VISIBLE;
             }
             pmapAt(player.loc)->flags &= ~HAS_PLAYER; player.loc = (pos){ x0 + 7, y0 + 3 }; pmapAt(player.loc)->flags |= HAS_PLAYER; updateVision(true); displayLevel(); return 1; }
+        case 48: { printf("up %i,%i down %i,%i me %i,%i\n", rogue.upLoc.x, rogue.upLoc.y, rogue.downLoc.x, rogue.downLoc.y, player.loc.x, player.loc.y); return 1; }
         case 47: { creature *m = monsterAtLoc((pos){ player.loc.x + a, player.loc.y }); if (!m) return -1; m->info.defense = monsterCatalog[m->info.monsterID].defense; m->creatureState = MONSTER_TRACKING_SCENT; letheThrown = b; const int r = hitProbability(&player, m); letheThrown = false; return r; }
         case 33: { rogue.strength = a; return 0; }
         case 34: { int n = 0; for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *m = nextCreature(&it); if (m->carriedItem && m->carriedItem->legend) n = m->carriedItem->legend * 1000 + m->info.monsterID; } for (item *i = floorItems->nextItem; i; i = i->nextItem) if (i->legend) n = -i->legend; return n; }
@@ -872,7 +876,7 @@ EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
         case 3: return pmapAt(east)->layers[DUNGEON];
         case 4: { int n = 0; for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *m = nextCreature(&it); if (m->creatureState == MONSTER_TRACKING_SCENT) n++; } return n; }
         case 5: rogue.depthLevel = a; return a;
-        case 6: { item *it = generateItem(a, b); identify(it); addItemToPack(it); return it->inventoryLetter; }
+        case 6: { item *it = generateItem(a, b); if (a != POTION && a != SCROLL) identify(it); addItemToPack(it); return it->inventoryLetter; }
         case 7: player.currentHP = a; return a;
         case 17: { pos p = { player.loc.x + a, player.loc.y }; pmapAt(p)->layers[DUNGEON] = b; pmapAt(p)->flags |= DISCOVERED; if (b == CHEST_CLOSED) { lethe.levels[rogue.depthLevel].chest = p; for (int i = 0; i < 2; i++) if (!lethe.levels[rogue.depthLevel].inside[i]) lethe.levels[rogue.depthLevel].inside[i] = generateItem(POTION, i); } return 1; }
         case 24: { lethe.levels[rogue.depthLevel].make = a; lethe.levels[rogue.depthLevel].jammed = false; lethe.levels[rogue.depthLevel].picked = lethe.levels[rogue.depthLevel].tries = 0; pmapAt(lethe.levels[rogue.depthLevel].chest)->layers[DUNGEON] = a == BOX_WOOD ? WOODEN_BOX : a == BOX_FINE ? FINE_CHEST : CHEST_CLOSED; return 1; }

@@ -7227,6 +7227,7 @@ boolean readScroll(item *theItem) {
 
     // Past the point of no return.
     recordApplyItemCommand(theItem);
+    letheMoment(M_READ, scrollKind.name, theItem->kind, NULL, !scrollKind.identified);
 
     switch (theItem->kind) {
         case SCROLL_IDENTIFY:
@@ -7521,6 +7522,7 @@ boolean drinkPotion(item *theItem) {
     }
 
     confirmMessages();
+    letheMoment(M_DRANK, potionKind.name, theItem->kind, NULL, !potionKind.identified);
     magnitude = randClump(potionKind.range);
 
     switch (theItem->kind) {

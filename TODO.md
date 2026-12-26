@@ -152,8 +152,10 @@ What Claude decided where nothing was settled:
 - [x] v0.25: our own home screen icon: the @ over the river, the banks in fog, the ferryman. Sources in `art/icon`. A new picture needs a new file name, because phones keep the old one.
 - [x] v0.26: the number is called visibility now (from how many squares away you can be noticed), lower is better. Things keep the name stealth: stealth makes you less visible.
 - [x] v0.27 (new rules): fewer loud doors: 25% silent, 60% small creak, 15% loud (was 25, 45, 30).
+- [x] v0.28 (runs go on): the obituary. The last turns are kept, and a death is told from them in the third person: how it began, what he did about it, what killed him, what might have been. On the death screen and in Past lives. Nearly dying is remembered whatever the cause, but only once back above half health. `src/brogue/Ending.c`.
 
 ## Still open
+- [ ] After playing: which endings read badly or say something untrue?
 Nothing before the endgame.
 
 ## Last: the endgame

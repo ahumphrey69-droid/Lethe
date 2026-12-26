@@ -32,7 +32,7 @@ static uint64_t hash(short depth, short salt) {     // the same answer every tim
 void letheNewGame(void) {
     memset(&lg, 0, sizeof(lg));
     extern short letheHold;
-    letheHold = 0; memset(&lethe, 0, sizeof(lethe)); }
+    letheHold = 0; memset(&lethe, 0, sizeof(lethe)); letheEndingBegins(); }
 
 /* ---------- Someone was here ---------- */
 
@@ -1045,6 +1045,7 @@ void letheTurn(void) {
 #endif
     letheLevel *here = HERE;
     if (here->sanctuary && !cellHasTerrainFlag(player.loc, T_SACRED)) letheDesecrate();
+    letheEndingTurn();
     letheRemembers();
     if (rogue.gameHasEnded || !here->room || here->met) return;
     for (short i = max(0, player.loc.x - 9); i <= min(DCOLS - 1, player.loc.x + 9); i++) {

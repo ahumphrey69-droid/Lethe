@@ -153,13 +153,13 @@ const Sheet = {
 
   // The end of a run: how it went, before anything else can be tapped.
   grave(life) {
-    const now = /^Became (.*)/.exec(life.how), tale = life.story && life.story.length ? life.story : [];
-    const [line, ...rest] = now ? [`You live out your new life as ${now[1]}.`, ...(tale.length > 1 || !/^You became/.test(tale[0]) ? tale : [])] : life.story && life.story.length ? life.story : [life.how + (life.depth ? ` on depth ${life.depth}` : '') + '.'];
+    const now = /^Became (.*)/.exec(life.how), tale = life.story || [];
+    const [line, ...rest] = life.end ? [life.end, ...tale] : now ? [`He lives on as ${now[1]}.`, ...tale.slice(1)] : tale.length ? tale : [life.how + (life.depth ? `, on depth ${life.depth}` : '') + '.'];
     const bits = [`Depth ${life.depth}`, `${life.turns.toLocaleString()} turns`, life.gold ? `${life.gold.toLocaleString()} gold` : ''].filter(Boolean).join(' · ');
     const body = el('div', 'grave', el('p', 'line', line), rest.length ? el('ul', '', ...rest.map(t => el('li', '', t))) : null, el('p', 'dim', bits));
     if (life.gear.length) body.append(el('p', 'dim', 'Carrying ' + life.gear.map(g => bare(g).replace(/\s*[<[][^>\]]*[>\]]\??/g, '')).join(', ')));
     const go = el('button', 'gold', 'Forget, and begin again...'); go.onclick = () => this.leave();
-    this.show('grave', life.won ? 'You came back up' : life.quit ? 'You gave up' : now ? 'A new life' : 'You died', body, el('footer', '', go));
+    this.show('grave', life.won ? 'Back in the light' : life.quit ? 'Gave up' : now ? 'A new life' : bare(life.how), body, el('footer', '', go));
   },
   passed(run) {
     const ok = el('button', 'gold', 'Forget, and begin again...'); ok.onclick = () => this.hide();
@@ -194,6 +194,7 @@ const Sheet = {
     for (const l of Lives.list) {
       const when = new Date(l.time), bits = [l.depth ? `Depth ${l.depth}` : '', l.turns ? `${l.turns.toLocaleString()} turns` : '', l.gold ? `${l.gold.toLocaleString()} gold` : '', when.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })];
       const e = el('div', 'life' + (l.won ? ' won' : ''), el('p', '', el('b', '', l.how)), el('p', 'dim', bits.filter(Boolean).join(' · ')));
+      if (l.end) e.append(el('p', 'end', l.end));
       if (l.gear.length) e.append(el('p', 'dim', 'Carrying ' + l.gear.map(g => bare(g).replace(/\s*[<[][^>\]]*[>\]]\??/g, '')).join(', ')));
       if (l.story && l.story.length) e.append(el('ul', '', ...l.story.map(t => el('li', '', t))));
       box.append(e);
