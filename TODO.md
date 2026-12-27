@@ -190,6 +190,7 @@ What Claude decided where nothing was settled:
 - [ ] Scroll of illusion (Arthur, 27 December). 2 to 4 decoys that look exactly like you step into the fight, move around and distract. Fragile: any hit ends one. They must really draw the monsters, or the scroll is useless: force it, or make everything lose you. New runs only.
   - Arthur: they last 40 turns, since they are so fragile. Arrows, thrown things and bolts go right through them and hit the next target in line.
   - Claude: an enemy's shot bursts the decoy as it goes through; yours do not touch it.
+  - Agreed: a shot that goes through a decoy hits whatever stands behind it, their own side included, and an archer does not look past the decoy before shooting. A decoy does not set off a fireball, but the blast bursts any it catches. Chain lightning never jumps to one.
   - Claude: do both. Everything that is after you, or can see you, loses you at once and is given one of the decoys as its target. When that one bursts it takes the next. With none left it has to notice you again, as if you had just come in. Striking something, or bumping into it, gives you away to that one only.
   - Claude: the decoys look like fighting and do no damage. They keep moving, away from you. A monster cannot tell them from you; you can, by a mark on the map. The river's own, and whatever the Ring of Gyges called, are fooled like the rest. Bosses are fooled once, by the first decoy only.
 
