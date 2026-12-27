@@ -204,7 +204,9 @@ What Claude decided where nothing was settled:
 
 - [ ] Walls 4c (Arthur, 27 December): three rows of soft dark bricks, a few a little lighter, a plain dark top instead of the stripes. The present walls look like written music when a piece stands alone. Looks only, so it reaches running games.
 - [ ] The aura on the figure shows whether or not the thing is identified (Arthur, 27 December): hiding it is unrealistic. And +1 and +2 must be easy to see; now they are one and two steps out of nine.
-  - Claude: the aura tells good, bad or magic, and roughly how strong; the number and the name of the rune stay unknown. An unknown rune burns in one color of its own until it is known, since the usual colors would name it. The same for weapons and rings. Looks only.
+  - Arthur: until it is identified, armor and weapons glow plain white only. Once identified, as now: the rune's color, the plus, the cursed look. Rings stay as they are.
+  - Claude: white means only that there is magic in it, good or bad, all at the same strength, easy to see. A +0 without a rune shows nothing.
+- [ ] The obituary no longer counts loud doors (Arthur, 27 December).
 
 ## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
