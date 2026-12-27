@@ -167,7 +167,7 @@ typedef struct beyondState {
     pos up, down, in;                   // while a level is dug
     pos last, cameFrom, burst;
     short lastDepth, deepest;
-    boolean paid, crossed, back, snapped, taken, giantDead, phobetor, erinyes, slid, horse, begun, passed;
+    boolean paid, crossed, back, snapped, taken, giantDead, phobetor, erinyes, slid, horse, begun, passed, woke, sprang;
     short who;                          // 0 a child, 1 a wife
     short memory, stage, finds, noticed, homeTurns, song, home;
     unsigned long nextHint, nextHand, nextKeres, nextMadness, nextTouch;
@@ -201,6 +201,8 @@ void beyondTurn(void);
 boolean beyondBumps(pos loc);
 void beyondBump(pos loc, boolean *acted);
 boolean beyondSolid(void);
+short beyondSong(void);
+boolean beyondStroll(void);
 boolean beyondNoHunger(void);
 const short *beyondLight(void);
 boolean beyondEnding(char *buf, const char *how);

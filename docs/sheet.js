@@ -84,7 +84,7 @@ const Sheet = {
       if (q.choices) {
         const parts = paragraphs(q.text).map(p => paint('p', p));
         const keys = q.choices.map((c, n) => n === q.choices.length - 1 ? 27 : 49 + n);
-        this.show('ask', /^The door/.test(q.text) ? 'A barred door' : /^A plain/.test(q.text) ? 'A wooden box' : /^A fine/.test(q.text) ? 'A fine chest' : 'A locked chest', el('div', 'question long', ...parts), el('footer', 'choices', ...q.choices.map((c, n) => b(c, keys[n], n ? '' : 'gold'))), 'small');
+        this.show('ask', /^The ferryman/.test(q.text) ? 'The ferryman' : /^(Your|She|The child)/.test(q.text) ? 'Home' : /^The door/.test(q.text) ? 'A barred door' : /^A plain/.test(q.text) ? 'A wooden box' : /^A fine/.test(q.text) ? 'A fine chest' : 'A locked chest', el('div', 'question long', ...parts), el('footer', 'choices', ...q.choices.map((c, n) => b(c, keys[n], n ? '' : 'gold'))), 'small');
         return;
       }
       this.show('ask', /Free the captive/.test(q.text) ? 'A prisoner' : 'Are you sure?', body, el('footer', '', b('No', 110, ''), b('Yes', 121, 'gold')), 'small');
@@ -167,8 +167,8 @@ const Sheet = {
     const count = tallied(life.tally);
     const body = el('div', 'grave', el('p', 'line', line), rest.length ? el('ul', '', ...rest.map(t => el('li', '', t))) : null, el('p', 'dim', bits), count ? el('p', 'dim', count[0].toUpperCase() + count.slice(1)) : null);
     if (life.gear.length) body.append(el('p', 'dim', 'Carrying ' + life.gear.map(g => bare(g).replace(/\s*[<[][^>\]]*[>\]]\??/g, '')).join(', ')));
-    const go = el('button', 'gold', 'Forget, and begin again...'); go.onclick = () => this.leave();
-    this.show('grave', life.won ? 'Back in the light' : life.quit ? 'Gave up' : now ? 'A new life' : bare(life.how), body, el('footer', 'slow', go));
+    const go = el('button', 'gold', life.won === 2 ? 'Remember, and begin again...' : 'Forget, and begin again...'); go.onclick = () => this.leave();
+    this.show('grave', life.won === 2 ? 'Home' : life.won ? 'Back in the light' : life.quit ? 'Gave up' : now ? 'A new life' : bare(life.how), body, el('footer', 'slow', go));
   },
   passed(run) {
     const ok = el('button', 'gold', 'Forget, and begin again...'); ok.onclick = () => this.hide();

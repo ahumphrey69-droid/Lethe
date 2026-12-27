@@ -11,7 +11,7 @@ const $ = id => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 // The game's state, in the order of the enum in wasm-platform.c.
-const game = { context: UI.DIALOG, inGame: 0, x: 0, y: 0, cursorX: -1, cursorY: -1, hp: 0, maxHp: 0, hostiles: 0, seen: 0, depth: 0, food: 0, maxFood: 1, turn: 0, blocked: 0, water: 99, fire: 99, lava: 99, chasm: 99, asking: 0 };
+const game = { context: UI.DIALOG, inGame: 0, x: 0, y: 0, cursorX: -1, cursorY: -1, hp: 0, maxHp: 0, hostiles: 0, seen: 0, depth: 0, food: 0, maxFood: 1, turn: 0, blocked: 0, water: 99, fire: 99, lava: 99, chasm: 99, asking: 0, song: 0 };
 const FIELDS = Object.keys(game);
 
 const canvas = $('screen'), stage = $('stage');

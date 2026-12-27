@@ -1415,7 +1415,9 @@ void getCellAppearance(pos loc, enum displayGlyph *returnChar, color *returnFore
         // if it's not visible
 
         needDistinctness = false;
-        if (rogue.inWater) {
+        if (beyondStroll()) {
+            // broad daylight
+        } else if (rogue.inWater) {
             applyColorAverage(&cellForeColor, &black, 80);
             applyColorAverage(&cellBackColor, &black, 80);
         } else {

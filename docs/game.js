@@ -49,7 +49,7 @@ let known = new Map();    // file name -> "size:time" as last stored
    Kept as two complete copies, written in turn, each with a checksum. A copy that cannot be read is skipped, never
    deleted: only a death (or giving up, or winning) ends a run, and that is written down the instant it happens. */
 
-const RULES = '15';                            // which version of the rules this build plays by
+const RULES = '16';                            // which version of the rules this build plays by
 const checksum = bytes => { let h = 0x811c9dc5; for (let i = 0; i < bytes.length; i++) h = Math.imul(h ^ bytes[i], 0x01000193); return h >>> 0; };
 
 const Run = {
@@ -189,7 +189,7 @@ async function loadTiles() {
   const image = await createImageBitmap(blob, { colorSpaceConversion: 'none' });
   const W = 2048, STRIP = 232, strip = new OffscreenCanvas(W, STRIP), c = strip.getContext('2d', { willReadFrequently: true });
   const to = M._wasmTileSource();
-  for (let y = 0; y < 5568; y += STRIP) {
+  for (let y = 0; y < 6728; y += STRIP) {
     c.drawImage(image, 0, -y);
     const px = c.getImageData(0, 0, W, STRIP).data, out = M.HEAPU8.subarray(to + y * W, to + (y + STRIP) * W);
     for (let i = 0, j = 2; i < out.length; i++, j += 4) out[i] = px[j];
@@ -219,6 +219,18 @@ function engine() {
   });
 }
 
+// The keeper of an earlier version would answer for every page with the front page. Wait until the new one has taken over.
+async function knowsTheWay() {
+  const s = navigator.serviceWorker;
+  if (!s || !s.controller) return true;
+  s.register('sw.js').catch(() => {});
+  for (let i = 0; i < 120; i++) {
+    if ((await fetch('old/ready').then(r => r.ok ? r.text() : '').catch(() => '')) === 'yes') return true;
+    await new Promise(r => setTimeout(r, 500));
+  }
+  return false;
+}
+
 async function boot() {
   const stored = await Store.open();
   const [files, meta] = await Promise.all([Store.all('files'), Store.all('meta').then(Object.fromEntries)]);
@@ -243,6 +255,16 @@ async function boot() {
   const copy = choices.find(c => !tried.includes(c.id + c.n)) || (again && choices[0]) || null;
   if (choices.length && !copy) unplayed = choices[0];
   const old = !choices.length && every[0];
+  // A run of an earlier build finishes on that build, if it is still kept (web/archive.sh).
+  if (old) {
+    const there = 'old/' + old.rules + '/';
+    if (/^\d+$/.test(old.rules) && (await fetch(there + 'game.js', { method: 'HEAD' }).catch(() => ({ ok: false }))).ok) {
+      $('loadingText').textContent = 'Opening your run…';
+      if (await knowsTheWay()) { location.replace(there); return; }
+      $('loadingText').textContent = 'Your run is safe. The game is still fetching what it needs to open it.'; $('reload').hidden = false; return;
+    }
+    if (!navigator.onLine) { $('loadingText').textContent = 'Your run belongs to an earlier version, and needs a connection to open.'; $('reload').hidden = false; return; }
+  }
   if (old) Store.write([], [], { ended: old.id });
 
   const locate = await engine();

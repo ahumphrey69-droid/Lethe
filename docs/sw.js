@@ -1,5 +1,5 @@
 // Keeps a complete copy of the game on the device so it opens without a connection.
-const VERSION = '3559a24f10', CACHE = 'lethe-' + VERSION;
+const VERSION = '292c904f8d', CACHE = 'lethe-' + VERSION;
 // The recording does not change with the version, so an update does not fetch it again. A new recording gets a new name.
 const TUNES = 'lethe.tunes', TUNE = 'music/crossing-1.mp3';
 const FILES = ['./', 'brogue.js?v=' + VERSION, 'game.js?v=' + VERSION, 'view.js?v=' + VERSION, ...['title', 'sidebar', 'sheet', 'avatar', 'fx', 'sound', 'music'].map(n => n + '.js?v=' + VERSION), 'controls.js?v=' + VERSION, 'brogue.wasm?v=' + VERSION, 'tiles.png?v=' + VERSION,
@@ -23,7 +23,10 @@ addEventListener('activate', e => e.waitUntil((async () => {
 // The page itself comes from the network when there is one, so updates show at once.
 // Everything it loads carries a version number and can safely come from the stored copy.
 addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  if (new URL(e.request.url).origin !== location.origin) return;
+  if (e.request.url.endsWith('/old/ready')) { e.respondWith(new Response('yes')); return; }
+  if (/\/old\/\d+\//.test(e.request.url)) { e.respondWith(earlier(e.request)); return; }
+  if (e.request.method !== 'GET') return;
   e.respondWith(e.request.mode === 'navigate' ? page() : stored(e.request));
 });
 async function page() {
@@ -33,6 +36,14 @@ async function page() {
     if (fresh.ok || !copy) return fresh;
   } catch (error) { if (!copy) throw error; }
   return copy;
+}
+// An earlier build, for a run that began with it: kept from the first time it is opened.
+async function earlier(request) {
+  const kept = await caches.open('lethe.old'), have = await kept.match(request.url, { ignoreSearch: true });
+  if (have) return request.method === 'HEAD' ? new Response(null, { status: 200 }) : have;
+  const got = await fetch(request);
+  if (got.ok && request.method === 'GET') await kept.put(request.url, got.clone());
+  return got;
 }
 async function stored(request) {
   const have = await caches.match(request);

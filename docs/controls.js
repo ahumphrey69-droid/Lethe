@@ -95,7 +95,7 @@ const Controls = {
       if (game.hostiles || game.seen > h.seen || game.hp < h.hp || game.depth !== h.depth || stuck) return this.release();
     }
     if (h.context === UI.PLAY && game.blocked >> WALKS.indexOf(h.key) & 1 && WALKS.includes(h.key)) return this.release();      // only a fresh press knocks on a wall
-    h.seen = game.seen; h.hp = game.hp; h.x = game.x; h.y = game.y; h.next = now + 95;
+    h.seen = game.seen; h.hp = game.hp; h.x = game.x; h.y = game.y; h.next = now + (game.song && game.song <= 100 ? 215 : 95);      // nobody runs at home
     Input.key(h.key, h.context);
   },
   release() {

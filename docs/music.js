@@ -85,15 +85,18 @@ const Music = {
 
   // Called a few times a second.
   keep() {
-    const c = Sound.ctx, title = this.on && View.page && !game.inGame, want = title && Sound.alive();
-    if (game.inGame) { this.from = 0; if (this.heard && !this.free) this.free = setTimeout(() => { this.free = 0; if (game.inGame) this.heard = null; }, 15000); }
+    const c = Sound.ctx, home = game.inGame && game.song > 0, title = this.on && (View.page && !game.inGame || home), want = title && Sound.alive();
+    if (this.on && Sound.on && game.inGame && game.depth >= 29 && !this.heard && !this.loading && !this.missing) this.load();      // so that it is there when the gate opens
+    if (home) { if (!this.kept) { this.kept = true; this.from = game.song > 100 ? this.stopped || 0 : 0; } }
+    else if (game.inGame && game.depth >= 29) { if (this.kept) { this.kept = false; } }
+    else if (game.inGame) { this.from = 0; if (this.heard && !this.free) this.free = setTimeout(() => { this.free = 0; if (game.inGame) this.heard = null; }, 15000); }
     if (title && Sound.on && !this.heard && !this.loading && !this.missing) this.load();
     if (!want) {
-      if (this.playing) { this.playing = false; const old = this.level, was = this.source; this.source = null; if (was) setTimeout(() => { try { was.stop(); } catch {} }, 3000); old.gain.cancelScheduledValues(c.currentTime); old.gain.setTargetAtTime(0, c.currentTime, 0.45); setTimeout(() => old.disconnect(), 4000); this.level = null; }
+      if (this.playing) { this.playing = false; const old = this.level, was = this.source; this.source = null; const slow = game.inGame && game.depth >= 25 ? 3 : 1; if (was) this.stopped = Math.max(0, c.currentTime - this.began); if (was) setTimeout(() => { try { was.stop(); } catch {} }, 3000 * slow); old.gain.cancelScheduledValues(c.currentTime); old.gain.setTargetAtTime(0, c.currentTime, 0.45 * slow); setTimeout(() => old.disconnect(), 4000 * slow); this.level = null; }
       return;
     }
     if (this.heard) return this.cross(c);
-    if (!this.missing) return;
+    if (!this.missing || home) return;
     if (!this.playing) {
       this.playing = true; this.bar = 0; this.next = c.currentTime + 0.15;
       this.level = c.createGain(); this.level.gain.setValueAtTime(0, c.currentTime); this.level.gain.linearRampToValueAtTime(0.42, c.currentTime + 1.2); this.level.connect(Sound.out);
@@ -103,13 +106,25 @@ const Music = {
     while (this.next < c.currentTime + 0.7) { this.measure(all[this.bar++ % all.length], this.next); this.next += this.BEAT * 4; }     // each bar a little before it is due
   },
 
+  // From the gate it is a tune in somebody's kitchen; by the fire it is all there.
+  clear() { return game.inGame && game.song && game.song <= 100 ? 380 * Math.pow(48, (game.song - 10) / 90) : 20000; },
+  // Stopped in the middle of a note.
+  cut() {
+    if (!this.source) return;
+    this.stopped = Math.max(0, Sound.ctx.currentTime - this.began); this.playing = false; this.kept = false;
+    try { this.source.stop(); } catch {}
+    this.level.disconnect(); this.source = this.level = null;
+  },
+
   // The recording: from the top after a game, from where it was after a look at something else, and again after a silence.
   cross(c) {
+    if (this.playing && this.veil) this.veil.frequency.setTargetAtTime(this.clear(), c.currentTime, 0.4);
     if (this.playing && this.source) { this.from = Math.max(0, c.currentTime - this.began); if (this.from < this.heard.duration + 5) return; this.from = 0; this.playing = false; }
     if (this.playing) return;                            // the first tune is on: let it be
     if (this.from >= this.heard.duration) this.from = 0;
     const s = this.source = c.createBufferSource(), g = this.level = c.createGain(), t = c.currentTime + 0.05;
-    s.buffer = this.heard; s.connect(g); g.connect(c.destination);             // past the limiter, which would flatten the swell
+    const v = this.veil = c.createBiquadFilter(); v.type = 'lowpass'; v.Q.value = 0.3; v.frequency.value = this.clear();
+    s.buffer = this.heard; s.connect(v); v.connect(g); g.connect(c.destination);             // past the limiter, which would flatten the swell
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9, t + (this.from ? 1.5 : 0.05));
     s.start(t, this.from); this.began = t - this.from; this.playing = true;
   }

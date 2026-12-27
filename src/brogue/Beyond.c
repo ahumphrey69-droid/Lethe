@@ -567,7 +567,7 @@ static void atHome(void) {
     if (!((n >= 5 && by.noticed & 8) || by.homeTurns >= 150)) return;
     const pos p = by.who ? TABLE_SPOT : SWING_SPOT;
     if (playerCanSee(p.x, p.y) && by.homeTurns < 260) return;
-    if (distanceBetween(p, player.loc) < 2) return;
+    if (distanceBetween(p, player.loc) < 2 && by.homeTurns < 300) return;
     waitThere();
     tell(by.who ? "a chair scrapes in the kitchen." : "somewhere outside, the swing has begun to creak.");
     rogue.disturbed = true;
@@ -612,7 +612,8 @@ static void snap(void) {
     by.giant = put(MK_HECATON, beside(g, 0), MONSTER_TRACKING_SCENT);
     by.giant->ticksUntilTurn = 200;
     theReaper();
-    by.nextHand = rogue.absoluteTurnNumber + 4;
+    by.nextHand = rogue.absoluteTurnNumber + 5;
+    by.nextHint = rogue.absoluteTurnNumber + 60;
     updateVision(true);
     displayLevel();
     remember(10, by.who ? "found your wife at the kitchen table, and took her hand" : "found your child on the swing, and took the small hand");
@@ -718,6 +719,13 @@ static void thanatosWalks(void) {
         pmapAt(old)->flags &= ~HAS_MONSTER; t->loc = best; pmapAt(best)->flags |= HAS_MONSTER;
         refreshDungeonCell(old); refreshDungeonCell(best);
     }
+}
+
+static void wakes(void) {                                // the first thing anybody says, once you have moved
+    if (!by.snapped || by.woke || rogue.depthLevel != HOME) return;
+    if (!by.sprang) { by.sprang = true; return; }
+    by.woke = true;
+    tell("the dog did not wake.");
 }
 
 static void hands(void) {
@@ -909,7 +917,7 @@ boolean beyondMayGo(short direction) {                   // false if you stay wh
         if (!answer) return false;
         by.paid = true;
         rogue.gold -= fare;
-        uiEvent("toll", player.loc, player.loc, 0, NULL);
+        uiEvent("paid", player.loc, player.loc, (int) fare, NULL);
         message("he bites one of the coins, and nods, and pushes off.", 0);
         if (!by.crossed) remember(10, "crossed the Lethe, and paid for it");
     }
@@ -1002,6 +1010,15 @@ void beyondArrived(short direction) {                    // you are standing on 
     }
     if (depth == HOME) { by.song = by.snapped ? (by.giantDead ? 2 : 0) : 1; if (by.snapped && !by.taken && !by.loved) waitThere(); }
     else by.song = 0;
+    if (depth == HOME && !by.snapped && !by.homeTurns) updateVision(false);
+    if (depth == HOME && !by.snapped && !by.homeTurns) for (short x = HX - 1; x < HX + 26; x++) for (short y = HY - 1; y < HY + 16; y++) {
+        const pos p = { x, y };                         // you know this place
+        if (!isPosInMap(p)) continue;
+        pmapAt(p)->flags |= DISCOVERED | VISIBLE;
+        refreshDungeonCell(p);
+        storeMemories(x, y);
+        pmapAt(p)->flags &= ~VISIBLE;
+    }
     if (direction == -1 && by.back && depth < RIVER && !by.climbed[depth]) {
         by.climbed[depth] = true;
         // You know the way up from here.
@@ -1079,6 +1096,7 @@ void beyondTurn(void) {
     if (depth == RIVER) return;
     cerberusWatches();
     if (depth == HOME && !by.snapped) atHome();
+    wakes();
     hands();
     if (depth < HOME) {
         if (by.burstIn && --by.burstIn == 0) {
@@ -1137,10 +1155,22 @@ boolean beyondSolid(void) {                              // no falling through t
     return gameVariant == VARIANT_BROGUE && (depth == RIVER || depth >= HOME - 1);
 }
 
+// The tune in the house: 0 for none, 10 to 100 by how near the fire you are, 200 when it comes back.
+short beyondSong(void) {
+    if (!by.song || rogue.depthLevel != HOME) return 0;
+    if (by.song == 2) return 200;
+    const pos fire = homeAt(8, 6);
+    const long dx = player.loc.x - fire.x, dy = player.loc.y - fire.y;
+    long far = 0;
+    while (far * far < dx * dx + dy * dy) far++;
+    return clamp(100 - 7 * (short) far, 10, 100);
+}
+boolean beyondStroll(void) { return gameVariant == VARIANT_BROGUE && rogue.depthLevel == HOME && !by.snapped; }
+
 boolean beyondNoHunger(void) { return beyondHere() && IN_THE_REALM; }
 
 const short *beyondLight(void) {
-    static const short light[6][3] = { { 17, 20, 24 }, { 20, 21, 14 }, { 14, 20, 25 }, { 10, 9, 15 }, { 18, 18, 18 }, { 82, 78, 66 } }, after[3] = { 32, 22, 22 };
+    static const short light[6][3] = { { 42, 48, 60 }, { 46, 48, 33 }, { 32, 46, 58 }, { 12, 11, 17 }, { 44, 42, 39 }, { 86, 82, 70 } }, after[3] = { 32, 22, 22 };
     if (!beyondHere()) return NULL;
     return rogue.depthLevel >= HOME && by.snapped ? after : light[min(rogue.depthLevel - RIVER, 5)];
 }

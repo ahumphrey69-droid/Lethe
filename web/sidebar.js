@@ -157,7 +157,7 @@ const Side = {
 
   // Everyone in sight, most pressing first; then, only if there is room to spare, what is lying around.
   others(side, d) {
-    const far = m => Math.max(Math.abs(m.x - game.x), Math.abs(m.y - game.y)), rank = m => (m.enemy ? (m.mood === 'asleep' ? 100 : 0) : 200) + far(m);
+    const far = m => Math.max(Math.abs(m.x - game.x), Math.abs(m.y - game.y)), rank = m => (m.enemy || m.stranger ? (m.mood === 'asleep' ? 100 : 0) : 200) + far(m);
     const list = [...d.creatures].filter(c => !c.minor).sort((a, b) => rank(a) - rank(b));
     // Conjured blades and their like share one row, just after whoever is nearest.
     for (const name of new Set(d.creatures.filter(c => c.minor).map(c => c.name))) {
@@ -170,10 +170,10 @@ const Side = {
     let fit = View.wide ? Math.max(1, Math.floor(room() / ROW)) : list.length;      // the folded drawer scrolls instead
     if (list.length > fit) fit = Math.max(1, Math.floor((room() - LINE) / ROW));
     for (const m of list.slice(0, fit)) {
-      const i = el('i'), b = el('button', 'foe' + (m.enemy ? '' : ' friend') + (m.grudge ? ' grudge' : '') + (m.x === game.cursorX && m.y === game.cursorY ? ' chosen' : ''));
+      const i = el('i'), b = el('button', 'foe' + (m.enemy || m.stranger ? '' : ' friend') + (m.grudge ? ' grudge' : '') + (m.x === game.cursorX && m.y === game.cursorY ? ' chosen' : ''));
       i.style.width = m.maxHp ? clamp(m.hp / m.maxHp, 0, 1) * 100 + '%' : '100%';
       const moods = [m.grudge ? 'after you' : m.mood, m.trait, m.mutation, ...m.states.map(s => s.name.toLowerCase())].filter(Boolean).join(', ');
-      b.append(Sprite.draw(m.glyph, m.color, 34), el('span', 'who', el('span', 'name', m.name, !m.enemy && m.mood !== 'captive' ? el('i', 'heart', '♥') : null), el('span', 'mood', moods)), el('span', 'life', i));
+      b.append(Sprite.draw(m.glyph, m.color, 34), el('span', 'who', el('span', 'name', m.name, !m.enemy && !m.stranger && m.mood !== 'captive' ? el('i', 'heart', '♥') : null), el('span', 'mood', moods)), el('span', 'life', i));
       b.onclick = () => this.lookAt(m);
       foes.append(b);
     }

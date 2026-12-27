@@ -219,6 +219,18 @@ function engine() {
   });
 }
 
+// The keeper of an earlier version would answer for every page with the front page. Wait until the new one has taken over.
+async function knowsTheWay() {
+  const s = navigator.serviceWorker;
+  if (!s || !s.controller) return true;
+  s.register('sw.js').catch(() => {});
+  for (let i = 0; i < 120; i++) {
+    if ((await fetch('old/ready').then(r => r.ok ? r.text() : '').catch(() => '')) === 'yes') return true;
+    await new Promise(r => setTimeout(r, 500));
+  }
+  return false;
+}
+
 async function boot() {
   const stored = await Store.open();
   const [files, meta] = await Promise.all([Store.all('files'), Store.all('meta').then(Object.fromEntries)]);
@@ -243,6 +255,16 @@ async function boot() {
   const copy = choices.find(c => !tried.includes(c.id + c.n)) || (again && choices[0]) || null;
   if (choices.length && !copy) unplayed = choices[0];
   const old = !choices.length && every[0];
+  // A run of an earlier build finishes on that build, if it is still kept (web/archive.sh).
+  if (old) {
+    const there = 'old/' + old.rules + '/';
+    if (/^\d+$/.test(old.rules) && (await fetch(there + 'game.js', { method: 'HEAD' }).catch(() => ({ ok: false }))).ok) {
+      $('loadingText').textContent = 'Opening your run…';
+      if (await knowsTheWay()) { location.replace(there); return; }
+      $('loadingText').textContent = 'Your run is safe. The game is still fetching what it needs to open it.'; $('reload').hidden = false; return;
+    }
+    if (!navigator.onLine) { $('loadingText').textContent = 'Your run belongs to an earlier version, and needs a connection to open.'; $('reload').hidden = false; return; }
+  }
   if (old) Store.write([], [], { ended: old.id });
 
   const locate = await engine();

@@ -110,6 +110,8 @@ const Fx = {
       case 'unlock': this.ring(x1, y1, '#ffe2a0', 0.2, 1.1, 420, 3); this.sparks(x1, y1, '#ffe2a0', 10, 0.9, 520); break;
       case 'smash': this.sparks(x1, y1, '#b98a52', 22, 1.5, 560); this.ring(x1, y1, '#ffb14d', 0.3, 3.2, 600, 4); break;
       case 'pick': this.word(x1, y1, '·'.repeat(1 + (amount - 1) % 3), '#ffe2a0', 0.5, 340); break;
+      case 'paid': this.word(x1, y1, `−${amount.toLocaleString()} gold`, '#ffd76a', 0.5, 1500); this.sparks(x1, y1, '#ffd76a', 12, 1); break;
+      case 'snap': Snap.flash(); break;
       case 'toll': this.word(x1, y1, `−${amount} for good`, '#7fd6a0', 0.6, 1600); this.ring(x1, y1, '#7fd6a0', 1.6, 0.1, 900, 4); break;
       case 'door': this.ring(x1, y1, '#cdbb9a', 0.4, amount, amount > 2 ? 620 : 380, amount > 2 ? 2.6 : 1.5); break;       // as far as it was heard
       case 'heard': this.alarm(x1, y1, '?', '#cfe0ff'); break;
@@ -130,3 +132,18 @@ const Fx = {
     });
   }
 };
+
+// One flash of white over everything, and nothing can be tapped until a moment after it.
+const Snap = {
+  until: 0,
+  flash() {
+    Music.cut(); Controls.release(); Input.queue.length = 0;
+    this.until = performance.now() + 1000;
+    const w = document.createElement('div');
+    w.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:9999;touch-action:none';
+    document.body.append(w);
+    setTimeout(() => { w.style.transition = 'opacity .16s linear'; w.style.opacity = 0; }, 240);
+    setTimeout(() => w.remove(), 460);
+  }
+};
+for (const kind of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'keydown']) addEventListener(kind, e => { if (performance.now() < Snap.until) { e.preventDefault(); e.stopImmediatePropagation(); } }, { capture: true, passive: false });

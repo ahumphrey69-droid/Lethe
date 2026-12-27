@@ -1650,7 +1650,7 @@ void travelRoute(pos path[1000], short steps) {
                 if (!playerMoves(dir)) {
                     rogue.disturbed = true;
                 }
-                if (pauseAnimation(25, PAUSE_BEHAVIOR_DEFAULT)) {
+                if (pauseAnimation(beyondStroll() ? 210 : 25, PAUSE_BEHAVIOR_DEFAULT)) {
                     rogue.disturbed = true;
                 }
                 break;
@@ -2274,7 +2274,7 @@ void giveHint(boolean inWall, boolean close) {
 boolean knockOnWall(pos loc) {
     const enum tileType tile = pmapAt(loc)->layers[DUNGEON];
     const unsigned long solid = T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_VISION | T_OBSTRUCTS_DIAGONAL_MOVEMENT;
-    if ((tileCatalog[tile].flags & solid) != solid || !(pmapAt(loc)->flags & (DISCOVERED | MAGIC_MAPPED))) return false;
+    if (beyondStroll() || (tileCatalog[tile].flags & solid) != solid || !(pmapAt(loc)->flags & (DISCOVERED | MAGIC_MAPPED))) return false;
 
     if (posEq(rogue.bumpLoc, loc) && rogue.bumpCount > 0) rogue.bumpCount++; else rogue.bumpCount = 1;
     rogue.bumpLoc = loc;
