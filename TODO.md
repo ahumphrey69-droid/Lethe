@@ -162,6 +162,7 @@ What Claude decided where nothing was settled:
 - [x] v0.32: Search and Explore have changed places, so Search is in the corner under the left thumb.
 - [x] v0.32: a plain plus shows as white light around the piece, on the dark behind him: a little at +1, plain at +3, wider with every scroll. The piece keeps its own color. No flames and no color: those are for runes.
 - [x] v0.32: final words count every turn that goes by while you lie paralyzed. Six bites are no longer told as one.
+- [x] v0.33: a page that opens by itself (a room's story, a unique) stays for at least one second, and until the tapping pauses, then says "Tap to go on".
 
 ## Still open
 - [ ] After playing: which endings read badly or say something untrue?

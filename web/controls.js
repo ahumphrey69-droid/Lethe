@@ -202,7 +202,7 @@ $('typing').addEventListener('keydown', e => {
 
 addEventListener('keydown', e => {
   Input.shift = e.shiftKey; Input.ctrl = e.ctrlKey;
-  if (Page.shown && !e.metaKey) { e.preventDefault(); Page.close(); return; }
+  if (Page.shown && !e.metaKey) { e.preventDefault(); Page.dismiss(); return; }
   if (Sheet.open && Sheet.open !== 'ask' && !e.metaKey) {
     const i = Side.data && Side.data.pack.find(p => String.fromCharCode(p.letter) === e.key);
     if (e.key === 'Escape' || e.key === 'i') Sheet.back(); else if (Sheet.open === 'pack' && i) Sheet.item(i.letter, true);

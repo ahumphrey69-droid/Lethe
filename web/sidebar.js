@@ -275,12 +275,23 @@ const Page = {
     const body = el('article', '', head, ...what.story.slice(0, 1).map(p => paint('p', p)));
     if (what.facts.length) body.append(el('div', 'facts', ...what.facts.map(f => { const p = f.full ? paint('p', f.full) : el('p', '', f.text); p.className = f.cls; return p; })));
     body.append(...what.story.slice(1).map(p => paint('p', p)));
+    if (what.told) body.append(el('p', 'goOn', 'Tap to go on'));
     $('page').replaceChildren(body);
     $('page').scrollTop = 0;
     $('page').style.setProperty('--from', View.wide ? `inset(0 ${View.W - View.side}px ${View.H - 240}px 0)` : `inset(36px 0 ${View.H - 160}px 0)`);
     document.body.classList.add('paged');
     this.shown = true; this.told = !!what.told;
+    // One that opened by itself, perhaps under a thumb already coming down, stays for at least a second.
+    this.since = this.told ? performance.now() : -1e9;
+    $('page').classList.toggle('held', this.told); clearTimeout(this.timer);
+    if (this.told) this.timer = setTimeout(() => $('page').classList.remove('held'), 1000);
+  },
+  // By the player. A thumb that was hammering at the arrows has to pause first, or the first tap after the second would do it.
+  dismiss() {
+    const now = performance.now(), paused = now - (this.tapped || -1e9) >= 400;
+    this.tapped = now;
+    if (now - this.since >= 1000 && (paused || !this.told)) this.close();
   },
   close() { document.body.classList.remove('paged'); this.shown = false; canvas.focus({ preventScroll: true }); }
 };
-$('page').addEventListener('click', () => Page.close());
+$('page').addEventListener('click', () => Page.dismiss());
