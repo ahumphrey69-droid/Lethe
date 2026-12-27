@@ -173,7 +173,7 @@ What Claude decided where nothing was settled:
 - [ ] After playing: which endings read badly or say something untrue?
 Nothing before the endgame.
 
-## Last: the endgame
+## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
 - [ ] The endgame, as written in [ENDGAME.md](ENDGAME.md). Released together. New runs only. Waits for Arthur's go.
 

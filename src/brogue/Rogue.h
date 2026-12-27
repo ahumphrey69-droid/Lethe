@@ -1120,6 +1120,7 @@ enum monsterTypes {
 };
 
 #define KINDS_THIS_SIDE             MK_SHADE    // what chance may turn into, or be mistaken for: nothing from beyond the river
+#define IS_OWN_MASTER(kind)         ((kind) == MK_CERBERUS || (kind) == MK_HECATON || (kind) == MK_ERINYES || (kind) == MK_PHOBETOR)     // not to be charmed, nor turned into a rat
 #define IS_NAMED(kind)              ((kind) == MK_CERBERUS || (kind) == MK_THANATOS || (kind) == MK_PHOBETOR)
 
 #define NUMBER_MUTATORS             8

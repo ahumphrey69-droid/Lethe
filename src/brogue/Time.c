@@ -2041,7 +2041,7 @@ static void monstersApproachStairs(void) {
 static void decrementPlayerStatus(void) {
 
     // Handle hunger. Paralysis consumes hunger at a 20% rate to ward against potential food clock abuses.
-    if (beyondNoHunger()) {
+    if (beyondHungerWaits()) {
         // nobody is hungry there
     } else if (player.status[STATUS_NUTRITION] > 0) {
         if (!(numberOfMatchingPackItems(AMULET, 0, 0, false) || player.status[STATUS_PARALYZED]) 

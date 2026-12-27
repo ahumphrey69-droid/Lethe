@@ -204,6 +204,7 @@ boolean beyondSolid(void);
 short beyondSong(void);
 boolean beyondStroll(void);
 boolean beyondNoHunger(void);
+boolean beyondHungerWaits(void);
 const short *beyondLight(void);
 boolean beyondEnding(char *buf, const char *how);
 extern boolean letheThrown;

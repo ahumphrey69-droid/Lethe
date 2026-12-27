@@ -921,6 +921,11 @@ boolean beyondMayGo(short direction) {                   // false if you stay wh
         message("he bites one of the coins, and nods, and pushes off.", 0);
         if (!by.crossed) remember(10, "crossed the Lethe, and paid for it");
     }
+    if (depth == HOME - 1 && direction == 1) {
+        short friends = 0;
+        EACH(m) if (m->creatureState == MONSTER_ALLY && m != by.loved && (m->bookkeepingFlags & MB_FOLLOWER) && !(m->info.flags & MONST_INANIMATE)) friends++;
+        if (friends) tell(friends > 1 ? "those who came with you will not go down there. They will wait." : "the one who came with you will not go down there, and will wait.");
+    }
     if (depth == HOME && direction == -1 && by.snapped && !by.giantDead) { message("the door does not move. It is only painted on the ribs.", 0); return false; }
     if (depth == RIVER + 1 && direction == -1) {
         if (by.taken) tell(by.who ? "\"This one I have carried before,\" says the ferryman. He does not ask for anything." : "\"This one I have carried before,\" says the ferryman. He moves his feet, to make room.");
@@ -994,6 +999,10 @@ void beyondArrived(short direction) {                    // you are standing on 
         pmapAt(by.loved->loc)->flags |= HAS_MONSTER;
     }
     if (depth <= RIVER) by.thanatosIn = 0;
+    if (depth == RIVER && direction == -1 && by.back && !by.climbed[RIVER]) {
+        by.climbed[RIVER] = true;
+        tell(by.taken ? "you are hungry again. With a hand in yours, it matters less." : "you are hungry again.");
+    }
     if (depth == RIVER + 1 && !by.crossed) {
         by.crossed = true;
         by.stage = stage();
@@ -1166,6 +1175,9 @@ short beyondSong(void) {
     return clamp(100 - 7 * (short) far, 10, 100);
 }
 boolean beyondStroll(void) { return gameVariant == VARIANT_BROGUE && rogue.depthLevel == HOME && !by.snapped; }
+
+// With a hand in yours, half as fast.
+boolean beyondHungerWaits(void) { return beyondNoHunger() || (gameVariant == VARIANT_BROGUE && by.taken && rogue.absoluteTurnNumber % 2); }
 
 boolean beyondNoHunger(void) { return beyondHere() && IN_THE_REALM; }
 

@@ -50,3 +50,14 @@ Read and accepted by Arthur on 27 December 2026, without redlining. Arthur decid
 
 ## Order
 River and test start. Levels and ground. Mobs, then singular ones. Forgetting and finds. Level 30, bosses, the way out, endings. Balance. One commit for each step, each tested before the next.
+
+## What was built (27 December, v0.35), where it differs from the above or was left open
+- Forgetting: 3,000 turns; a spring gives 800, a keepsake 250, a shade's touch takes 9, cold fire 12. Half speed with a hand in yours.
+- Hunger: none beyond the river. On the way up it is half as fast with a hand in yours, normal alone: a straight climb takes about 2,000 turns, a whole stomach.
+- Levels 25, 26, 27 and 29 have light of their own, so you see across a cave. 28 is dark but for the cold fire.
+- From the original game beyond the river: phantom, golem, revenant, tentacle horror, dragon and kraken, at most 38% of what comes. At most one revenant and one dragon at a time. No lich (it fills the level with furies).
+- Cerberus, the Hecatoncheir, the Erinyes and Phobetor cannot be dominated or polymorphed.
+- Companions cross the river but wait outside the gate of level 30.
+- Thanatos comes after you on 29 to 26, the sooner the closer he was. If he reaches the one you lead, they are back on 30, and can be fetched again.
+- Runs begun with rules 15 finish on v0.34, kept in docs/old/15 (web/archive.sh).
+- Not built: the shades of earlier wanderers by name.

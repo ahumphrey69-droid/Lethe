@@ -3945,7 +3945,7 @@ void weaken(creature *monst, short maxDuration) {
 static boolean polymorph(creature *monst) {
     short previousDamageTaken, healthFraction, newMonsterIndex;
 
-    if (monst == &player || (monst->info.flags & (MONST_INANIMATE | MONST_INVULNERABLE))) {
+    if (monst == &player || IS_OWN_MASTER(monst->info.monsterID) || (monst->info.flags & (MONST_INANIMATE | MONST_INVULNERABLE))) {
         return false; // Sorry, this is not Nethack.
     }
 
