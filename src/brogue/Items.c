@@ -6204,7 +6204,8 @@ static boolean hitMonsterWithProjectileWeapon(creature *thrower, creature *monst
     } else {
         theItem->flags &= ~ITEM_PLAYER_AVOIDS; // Don't avoid thrown weapons that missed.
         if (canSeeMonster(monst) || monst == &player) uiEvent("miss", thrower->loc, monst->loc, 1, NULL);
-        sprintf(buf, "the %s missed %s.", theItemName, targetName);
+        if (letheDeep(monst)) sprintf(buf, "the %s hisses into the water beside %s.", theItemName, targetName);
+        else sprintf(buf, "the %s missed %s.", theItemName, targetName);
         message(buf, 0);
         return false;
     }
@@ -6716,7 +6717,8 @@ static void zapYourself(item *theItem, const bolt *theBolt, const char *name) {
             case BE_HEALING:
             case BE_HASTE:
             case BE_SHIELDING:
-                // Meant for others. Turned on yourself, it takes everything the staff has.
+                // Meant for others. Turned on yourself, it takes everything the staff has, and does as much as it took.
+                inward.magnitude = clamp(theItem->charges, 1, theItem->enchant1);
                 updateBolt(&inward, &player, player.loc.x, player.loc.y, true, false, NULL, NULL, 0, NULL);
                 if (theItem->charges > 1) message("it takes every charge the staff has, and the staff goes dark.", 0);
                 theItem->charges = 1;           // and that one goes the usual way

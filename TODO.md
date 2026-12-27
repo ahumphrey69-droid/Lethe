@@ -163,6 +163,11 @@ What Claude decided where nothing was settled:
 - [x] v0.32: a plain plus shows as white light around the piece, on the dark behind him: a little at +1, plain at +3, wider with every scroll. The piece keeps its own color. No flames and no color: those are for runes.
 - [x] v0.32: final words count every turn that goes by while you lie paralyzed. Six bites are no longer told as one.
 - [x] v0.33: a page that opens by itself (a room's story, a unique) stays for at least one second, and until the tapping pauses, then says "Tap to go on".
+- [x] v0.34: the first press on a chest always brings up its question. The thumb that opened it, lifting, used to close it again. A question cannot be answered or closed by a tap in its first moment, or by one meant for the map, and the game's own raw box can never show under one.
+- [x] v0.34: the obituary stays for at least a second and until the tapping pauses, and closes only by its button or its cross.
+- [x] v0.34: healing, haste and protection on yourself do as much as the charges they take. One charge used to buy the full effect.
+- [x] v0.34: whoever hears a door you open, and you can see, shows a question mark.
+- [x] v0.34: messages when deep water swallows a shot, and when water or mud cost you a dodge.
 
 ## Still open
 - [ ] After playing: which endings read badly or say something untrue?

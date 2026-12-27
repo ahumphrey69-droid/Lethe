@@ -27,11 +27,11 @@ const Input = {
 
   next() {
     const q = this.queue;
+    if (q.length && game.context === UI.DIALOG) setTimeout(() => Sheet.update(), 0);     // a question waits until what was pressed before it is through, or dropped
     while (q.length) {
       const i = q.shift();
       if (i.only && i.only !== game.context) continue;
       if (i.e[0] === EV.MOVE && q.length) continue;      // as on the desktop, only the last motion counts
-      if (!q.length && game.context === UI.DIALOG) setTimeout(() => Sheet.update(), 0);     // a question waits until what was tapped before it is through
       return i.e;
     }
     return null;
@@ -205,6 +205,7 @@ addEventListener('keydown', e => {
   if (Page.shown && !e.metaKey) { e.preventDefault(); Page.dismiss(); return; }
   if (Sheet.open && Sheet.open !== 'ask' && !e.metaKey) {
     const i = Side.data && Side.data.pack.find(p => String.fromCharCode(p.letter) === e.key);
+    if (Sheet.open === 'grave' && performance.now() - Sheet.since < 1000) { e.preventDefault(); return; }
     if (e.key === 'Escape' || e.key === 'i') Sheet.back(); else if (Sheet.open === 'pack' && i) Sheet.item(i.letter, true);
     else if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') return;
     e.preventDefault(); return;
@@ -321,6 +322,6 @@ function tapped(hit) {
   }
   // Looking around: a description on screen is not in the way of the next tap.
   if (hit && hit.on === 'panel') { Input.key(ESC, Controls.context); return; }
-  if (hit && hit.cell) Input.tap(hit.cell);
+  if (hit && hit.cell) Input.tap(hit.cell, Controls.context);      // meant for the map: never to answer a question that opens on the way
 }
 for (const t of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(t, e => e.preventDefault());

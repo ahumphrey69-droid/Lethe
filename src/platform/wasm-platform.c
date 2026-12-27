@@ -31,7 +31,7 @@ static boolean screenChanged = true;
 
 // Everything the page needs to know beyond the picture. The order is mirrored in web/game.js.
 enum { S_CONTEXT, S_IN_GAME, S_PLAYER_X, S_PLAYER_Y, S_CURSOR_X, S_CURSOR_Y, S_HP, S_MAX_HP,
-       S_HOSTILES, S_SEEN, S_DEPTH, S_NUTRITION, S_NUTRITION_MAX, S_TURN, S_BLOCKED, S_WATER, S_FIRE, S_LAVA, S_CHASM, S_COUNT };
+       S_HOSTILES, S_SEEN, S_DEPTH, S_NUTRITION, S_NUTRITION_MAX, S_TURN, S_BLOCKED, S_WATER, S_FIRE, S_LAVA, S_CHASM, S_ASKING, S_COUNT };
 static int state[S_COUNT];
 static enum graphicsModes showGraphics = TEXT_GRAPHICS;
 
@@ -203,7 +203,8 @@ static void updateState(enum uiContexts context) {
         [S_NUTRITION_MAX] = STOMACH_SIZE,
         [S_TURN] = rogue.playerTurnNumber,
         [S_BLOCKED] = (inGame && context == UI_PLAY) ? blockedWays() : state[S_BLOCKED],
-        [S_WATER] = nearest[0], [S_FIRE] = nearest[1], [S_LAVA] = nearest[2], [S_CHASM] = nearest[3]
+        [S_WATER] = nearest[0], [S_FIRE] = nearest[1], [S_LAVA] = nearest[2], [S_CHASM] = nearest[3],
+        [S_ASKING] = uiAskText[0] || uiAskItems[0]
     };
     if (memcmp(now, state, sizeof(now))) {
         memcpy(state, now, sizeof(now));

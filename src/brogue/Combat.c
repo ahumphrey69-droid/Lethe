@@ -127,6 +127,10 @@ static boolean isShot(const creature *attacker, const creature *defender) {
     return false;
 }
 
+boolean letheDeep(const creature *monst) { return lettingDown(monst) == 3; }
+
+static short firmChance;        // what the last chance would have been on firm ground
+
 short hitProbability(const creature *attacker, const creature *defender) {
     short accuracy = monsterAccuracyAdjusted(attacker);
     short defense = monsterDefenseAdjusted(defender);
@@ -156,6 +160,7 @@ short hitProbability(const creature *attacker, const creature *defender) {
         hitProbability = 0;
     }
     const short down = lettingDown(defender);
+    firmChance = hitProbability;
     if (down == 3 && isShot(attacker, defender)) return (hitProbability + 2) / 4;       // there is not much of you above deep water
     return hitProbability + (100 - hitProbability) * down / 6;
 }
@@ -169,7 +174,15 @@ boolean attackHit(const creature *attacker, const creature *defender) {
         return true;
     }
 
-    return rand_percent(hitProbability(attacker, defender));
+    firmChance = 100;
+    const short chance = hitProbability(attacker, defender), roll = rand_range(0, 99);
+    static unsigned long told = 0;
+    if (told > rogue.absoluteTurnNumber) told = 0;          // another game
+    if (defender == &player && roll < chance && roll >= firmChance && !rogue.blockCombatText && (!told || rogue.absoluteTurnNumber >= told + 15)) {      // it is your footing that did it, and you should know, now and then
+        told = rogue.absoluteTurnNumber;
+        combatMessage(letheDeep(&player) ? "you flounder in the deep water, too slow to dodge" : pmapAt(player.loc)->layers[LIQUID] == MUD ? "the mud holds you a moment too long" : "the water slows you a moment too long", 0);
+    }
+    return roll < chance;
 }
 
 static void addMonsterToContiguousMonsterGrid(short x, short y, const creature *monst, char grid[DCOLS][DROWS]) {
@@ -1309,7 +1322,8 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
                 }
             } else {
                 uiEvent("miss", attacker->loc, defender->loc, 0, NULL);
-                sprintf(buf, "%s missed %s", attackerName, defenderName);
+                if (letheDeep(defender) && isShot(attacker, defender)) sprintf(buf, "%s shoots, and it hisses into the water beside %s", attackerName, defenderName);
+                else sprintf(buf, "%s missed %s", attackerName, defenderName);
                 combatMessage(buf, 0);
             }
         }

@@ -93,6 +93,7 @@ short letheTally(short what);
 void letheEndingBegins(void);
 void letheMoment(short what, const char *name, short n, const struct creature *who, boolean blind);
 void letheEndingTurn(void);
+boolean letheDeep(const creature *monst);
 void letheEnding(char *buf, const char *how);               // buf holds 700
 void letheThird(char *text);                                // "were robbed" -> "was robbed", "your" -> "his"; text has room for 400
 

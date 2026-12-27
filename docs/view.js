@@ -11,7 +11,7 @@ const $ = id => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 // The game's state, in the order of the enum in wasm-platform.c.
-const game = { context: UI.DIALOG, inGame: 0, x: 0, y: 0, cursorX: -1, cursorY: -1, hp: 0, maxHp: 0, hostiles: 0, seen: 0, depth: 0, food: 0, maxFood: 1, turn: 0, blocked: 0, water: 99, fire: 99, lava: 99, chasm: 99 };
+const game = { context: UI.DIALOG, inGame: 0, x: 0, y: 0, cursorX: -1, cursorY: -1, hp: 0, maxHp: 0, hostiles: 0, seen: 0, depth: 0, food: 0, maxFood: 1, turn: 0, blocked: 0, water: 99, fire: 99, lava: 99, chasm: 99, asking: 0 };
 const FIELDS = Object.keys(game);
 
 const canvas = $('screen'), stage = $('stage');
@@ -274,7 +274,7 @@ const View = {
     this.page = page;
     const asking = !page && game.context === UI.DIALOG && Side.data && Side.data.ask;       // shown as a window of our own instead
     // The game draws its own box under every question; while it is busy answering one, that box is not a new pop-up and stays unseen.
-    const under = !page && game.context === UI.BUSY && !this.panel;
+    const under = !page && (game.asking || game.context === UI.BUSY && !this.panel);
     if (!n && !page || asking || under) this.panel = null;
     else {
       const cols = c1 - c0 + 1, rows = r1 - r0 + 1, m = this.mapArea, pad = page ? 0 : 16;

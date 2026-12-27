@@ -956,6 +956,7 @@ void letheDoor(pos door, const creature *opener) {
         }
         head->heardAt = door;
         head->curious = 20;
+        if (canSeeMonster(head)) uiEvent("heard", head->loc, head->loc, 0, NULL);
 #ifdef LETHE_TEST
         if (lethe_trace) printf("T door (%i,%i) reach %i heard by %s at (%i,%i)\n", door.x, door.y, reach, head->info.monsterName, head->loc.x, head->loc.y);
 #endif

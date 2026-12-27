@@ -38,7 +38,7 @@ const Sheet = {
     if (foot) box.append(foot);
     $('sheet').replaceChildren(box);
     if (!this.open) Sound.play('tap');
-    this.open = kind;
+    this.open = kind; this.since = performance.now();
     document.body.classList.add('sheeted');
     Controls.release();
   },
@@ -67,8 +67,8 @@ const Sheet = {
     if (this.open === 'grave') return;
     const ask = !View.page && game.context === UI.DIALOG && Side.data && Side.data.ask, key = ask ? JSON.stringify(ask) : '';
     if (ask && Input.queue.length) return;                    // the answer is already on its way
-    if (key !== this.asked) {
-      this.asked = key;
+    if (key !== this.asked || ask && this.open !== 'ask' && this.told !== Side.data) {       // the same question again, a moment later, is a new one
+      this.asked = key; this.told = Side.data;
       if (ask) this.ask(ask); else if (this.open === 'ask') this.hide();
     }
     if (this.open && this.open !== 'ask' && !['lives', 'book', 'legend'].includes(this.open) && this.open !== 'confirm' && this.open !== 'passed' && (View.page || game.context === UI.ACK || game.context === UI.TARGET)) this.hide();
@@ -168,7 +168,7 @@ const Sheet = {
     const body = el('div', 'grave', el('p', 'line', line), rest.length ? el('ul', '', ...rest.map(t => el('li', '', t))) : null, el('p', 'dim', bits), count ? el('p', 'dim', count[0].toUpperCase() + count.slice(1)) : null);
     if (life.gear.length) body.append(el('p', 'dim', 'Carrying ' + life.gear.map(g => bare(g).replace(/\s*[<[][^>\]]*[>\]]\??/g, '')).join(', ')));
     const go = el('button', 'gold', 'Forget, and begin again...'); go.onclick = () => this.leave();
-    this.show('grave', life.won ? 'Back in the light' : life.quit ? 'Gave up' : now ? 'A new life' : bare(life.how), body, el('footer', '', go));
+    this.show('grave', life.won ? 'Back in the light' : life.quit ? 'Gave up' : now ? 'A new life' : bare(life.how), body, el('footer', 'slow', go));
   },
   passed(run) {
     const ok = el('button', 'gold', 'Forget, and begin again...'); ok.onclick = () => this.hide();
@@ -235,6 +235,17 @@ const Sheet = {
   }
 };
 const ORDER = ['Weapons', 'Armor', 'Food', 'Potions', 'Scrolls', 'Staffs and wands', 'Rings', 'Charms', 'Treasures'];
+// A window can open while the thumb that opened it is still down. When that thumb lifts, the browser calls it a tap on
+// whatever lies there now: the window's edge, which would close it, or one of its answers. Only a tap that began on it counts,
+// and a question is not answered in its first moment, by a thumb that was still walking.
+// The end of a life stays for a second at least, and until the tapping pauses; and then only its button or its cross will do.
+let lastDown = 0, downBefore = 0;
+document.addEventListener('pointerdown', e => { downBefore = lastDown; lastDown = e.timeStamp; }, true);      // when it was pressed, however late we hear of it
+const tooSoon = () => {
+  if (Sheet.open === 'grave') return lastDown < Sheet.since + 1000 || lastDown - downBefore < 400;
+  return lastDown < Sheet.since + (Sheet.open === 'ask' ? 400 : 0);
+};
+$('sheet').addEventListener('click', e => { if (e.detail && (tooSoon() || Sheet.open === 'grave' && e.target === $('sheet'))) { e.stopPropagation(); e.preventDefault(); } }, true);
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) Sheet.back(); });
 
 /* ---------- Throwing and zapping straight from a look ---------- */

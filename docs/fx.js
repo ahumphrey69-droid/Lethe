@@ -112,6 +112,7 @@ const Fx = {
       case 'pick': this.word(x1, y1, '·'.repeat(1 + (amount - 1) % 3), '#ffe2a0', 0.5, 340); break;
       case 'toll': this.word(x1, y1, `−${amount} for good`, '#7fd6a0', 0.6, 1600); this.ring(x1, y1, '#7fd6a0', 1.6, 0.1, 900, 4); break;
       case 'door': this.ring(x1, y1, '#cdbb9a', 0.4, amount, amount > 2 ? 620 : 380, amount > 2 ? 2.6 : 1.5); break;       // as far as it was heard
+      case 'heard': this.alarm(x1, y1, '?', '#cfe0ff'); break;
       case 'bell': for (const [r, t] of [[2.6, 420], [7, 900], [14, 1500]]) this.ring(x1, y1, '#ffd98a', 0.3, r, t, 4); break;
       case 'grow': this.ring(x1, y1, '#7fd08a', 0.2, 1.4, 700, 4); this.sparks(x1, y1, '#a9f0b2', 14, 1.1, 700); break;
       case 'grudge': this.ring(x1, y1, '#ff5a3c', 2.4, 0.4, 800, 5); break;
@@ -120,12 +121,12 @@ const Fx = {
     }
   },
 
-  // Someone has just noticed you.
-  alarm(x, y) {
+  // Someone has just noticed you; or, with a question mark, only heard something.
+  alarm(x, y, mark = '!', color = '#ffcf4d') {
     this.add(900, (g, k, at, s) => {
       const [px, py] = at(x, y), up = k < 0.2 ? k / 0.2 : 1, z = Math.max(20, s.h * 0.85);
-      g.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1; g.font = `bold ${z}px Georgia, serif`; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#0a0610'; g.fillStyle = '#ffcf4d';
-      g.strokeText('!', px, py - s.h * 0.3 - up * s.h * 0.3); g.fillText('!', px, py - s.h * 0.3 - up * s.h * 0.3);
+      g.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1; g.font = `bold ${z}px Georgia, serif`; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#0a0610'; g.fillStyle = color;
+      g.strokeText(mark, px, py - s.h * 0.3 - up * s.h * 0.3); g.fillText(mark, px, py - s.h * 0.3 - up * s.h * 0.3);
     });
   }
 };
