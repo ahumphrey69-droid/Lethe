@@ -87,6 +87,8 @@ const bolt boltCatalog_Brogue[] = {
     {"poisoned dart",           "fires a dart",                 "fires strength-sapping darts",             G_WEAPON,&centipedeColor_Brogue,NULL,              BE_ATTACK,      1,              0,          0,          0,                          (BF_TARGET_ENEMIES | BF_NEVER_REFLECTS | BF_NOT_LEARNABLE)},
     {"growing vines",           "releases carnivorous vines into the ground", "conjures carnivorous vines", G_GRASS,&tanColor,      NULL,               BE_NONE,        5,              DF_ANCIENT_SPIRIT_GRASS, DF_ANCIENT_SPIRIT_VINES, (MONST_INANIMATE | MONST_IMMUNE_TO_WEBS),   (BF_TARGET_ENEMIES | BF_NEVER_REFLECTS)},
     {"whip",                    "whips",                        "wields a whip",                            '*',    &tanColor,      NULL,               BE_ATTACK,      1,              0,          0,          MONST_IMMUNE_TO_WEAPONS,    (BF_TARGET_ENEMIES | BF_NEVER_REFLECTS | BF_NOT_LEARNABLE | BF_DISPLAY_CHAR_ALONG_LENGTH)},
+    {"fireball",               "hurls a ball of fire",         "can hurl balls of fire",                   0,      NULL,           &fireBoltColor_Brogue,     BE_FIREBALL,    4,              0,          0,          0,                          (BF_TARGET_ENEMIES | BF_FIERY | BF_NOT_LEARNABLE)},
+    {"chain lightning",        "casts chain lightning",        "can cast chain lightning",                 0,      NULL,           &lightningColor_Brogue,    BE_CHAIN,       10,             0,          0,          0,                          (BF_TARGET_ENEMIES | BF_ELECTRIC | BF_NOT_LEARNABLE)},
 };
 
     //name              feat description                                        initial value
@@ -735,6 +737,7 @@ const meteredItemGenerationTable meteredItemsGenerationTable_Brogue[] = {
     { .category = SCROLL, .kind = SCROLL_SHATTERING },
     { .category = SCROLL, .kind = SCROLL_DISCORD },
     { .category = SCROLL, .kind = SCROLL_BOUNTY },
+    { .category = SCROLL, .kind = SCROLL_ILLUSION },
     { .category = SCROLL, .kind = SCROLL_AGGRAVATE_MONSTER },
     { .category = SCROLL, .kind = SCROLL_SUMMON_MONSTER },
     { .category = POTION, .kind = POTION_LIFE, .initialFrequency = 0, .incrementFrequency = 34, .decrementFrequency = 150, .genMultiplier = 4, .genIncrement = 3, .levelScaling = 1 },
@@ -790,10 +793,11 @@ itemTable scrollTable_Brogue[] = {
     {"protect weapon",      itemTitles[6], "",  10, 400,    0, 0, {0,0,0}, false, false, 1,  false, "This ceremonial shielding magic will permanently proof your equipped weapon against degradation by acid and remove any curses on it."},
     {"sanctuary",           itemTitles[7], "",  10, 500,    0, 0, {0,0,0}, false, false, 1,  false, "This rite draws a square of warding glyphs around you and drives out whatever is standing in it. No enemy will set foot there, though it can still shoot, spit and cast. The peace is a fragile one: the glyphs go out the moment you strike, throw or cast from among them, or step off them."},
     {"magic mapping",       itemTitles[8], "",  12, 500,    0, 0, {0,0,0}, false, false, 1,  false, "This powerful scouting magic will etch a purple-hued image of crystal clarity into your memory, alerting you to the precise layout of the level and revealing all traps, secret doors and hidden levers."},
-    {"negation",            itemTitles[9], "",  8,  400,    0, 0, {0,0,0}, false, false, 1,  false, "When this powerful anti-magic is released, all creatures (including yourself) and all items lying on the ground within your field of view will be exposed to its blast and stripped of magic. Creatures animated purely by magic will die. Potions, scrolls, items being held by other creatures and items in your inventory will not be affected."},
+    {"negation",            itemTitles[9], "",  8,  400,    0, 0, {0,0,0}, false, false, 1,  false, "When this powerful anti-magic is released, all creatures (including yourself) and all items lying on the ground within your field of view will be exposed to its blast and stripped of magic. Creatures animated purely by magic will die. Potions, scrolls, items being held by other creatures and items in your inventory will not be affected, but the rings on your fingers will be burned away."},
     {"shattering",          itemTitles[10],"",  8,  500,    0, 0, {0,0,0}, false, false, 1,  false, "This strange incantation will alter the physical structure of nearby stone, causing it to evaporate into the air over the ensuing minutes."},
     {"discord",             itemTitles[11], "", 8,  400,    0, 0, {0,0,0}, false, false, 1,  false, "This scroll will unleash a powerful blast of mind magic. Any creatures within line of sight will turn against their companions and attack indiscriminately for 30 turns."},
     {"bounty",              itemTitles[14], "", 6,  400,    0, 0, {0,0,0}, false, false, 1,  false, "Whoever wrote this was very hungry. Reading it aloud turns the words into one, two or three things to eat. The dungeon keeps count of such gifts, and will be a little meaner afterwards."},
+    {"illusion",            itemTitles[15], "", 10, 500,    0, 0, {0,0,0}, false, false, 1,  false, "Two, three or four copies of you step out of the air, and nothing in the dungeon can tell them from you. Whatever was after you is after one of them. They move about and do no harm, and any blow ends one. After forty turns they are gone."},
     {"aggravate monsters",  itemTitles[12], "", 15, 50,     0, 0, {0,0,0}, false, false, -1, false, "This scroll will unleash a piercing shriek that will awaken all monsters and alert them to the reader's location."},
     {"summon monsters",     itemTitles[13], "", 10, 50,     0, 0, {0,0,0}, false, false, -1, false, "This summoning incantation will call out to creatures in other planes of existence, drawing them through the fabric of reality to confront the reader."},
 };
@@ -1147,7 +1151,7 @@ const gameConstants brogueGameConst = {
     .numberPotionKinds = sizeof(potionTable_Brogue) / sizeof(itemTable),
     .numberGoodPotionKinds = 8,
     .numberScrollKinds = sizeof(scrollTable_Brogue) / sizeof(itemTable),
-    .numberGoodScrollKinds = 13,
+    .numberGoodScrollKinds = 14,
     .numberWandKinds = sizeof(wandTable_Brogue) / sizeof(itemTable),
     .numberGoodWandKinds = 6,
     .numberCharmKinds = sizeof(charmTable_Brogue) / sizeof(itemTable),

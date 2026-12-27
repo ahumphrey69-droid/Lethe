@@ -1698,6 +1698,14 @@ void itemName(const item *theItem, char *root, boolean includeDetails, boolean i
                 sprintf(buf, "%s%i %s", (theItem->enchant1 < 0 ? "" : "+"), theItem->enchant1, root);
                 strcpy(root, buf);
             }
+            if (includeDetails && theItem->kind == RING_GYGES && ringTable[RING_GYGES].identified && !(theItem->flags & ITEM_CURSED)) {
+                const boolean atWork = (theItem->flags & ITEM_EQUIPPED) && theItem->turnsLeft > 0;
+                if (atWork) sprintf(buf, "%s %s(%i turns left)", root, grayEscapeSequence, theItem->turnsLeft);
+                else if (gygesCharge(theItem) < 100) sprintf(buf, "%s %s(%i%%)", root, grayEscapeSequence, gygesCharge(theItem));
+                else if (theItem->turnsLeft > 0) sprintf(buf, "%s %s(ready, %i turns)", root, grayEscapeSequence, theItem->turnsLeft);
+                else sprintf(buf, "%s %s(ready)", root, grayEscapeSequence);
+                strcpy(root, buf);
+            }
             break;
         case CHARM:
             sprintf(root, "%s charm%s", charmTable[theItem->kind].name, pluralization);
@@ -2576,6 +2584,16 @@ void itemDetails(char *buf, const item *theItem) {
                         sprintf(buf2, "This staff deals damage to any creature that it hits, unless the creature is immune to fire. (If the staff is enchanted, its average damage will increase by %i%%.) It also sets creatures and flammable terrain on fire.",
                                 (int) (100 * (staffDamageLow(enchant + enchantMagnitude() * FP_FACTOR) + staffDamageHigh(enchant + enchantMagnitude() * FP_FACTOR)) / (staffDamageLow(enchant) + staffDamageHigh(enchant)) - 100));
                         break;
+                    case STAFF_FIREBALL:
+                        sprintf(buf2, "Everything within two squares of where it bursts takes %i to %i damage, and catches fire. Being thrown against a wall makes it up to twice that. (If the staff is enchanted, its average damage will increase by %i%%.)",
+                                (int) staffDamageLow(enchant), (int) staffDamageHigh(enchant),
+                                (int) (100 * (staffDamageLow(enchant + enchantMagnitude() * FP_FACTOR) + staffDamageHigh(enchant + enchantMagnitude() * FP_FACTOR)) / (staffDamageLow(enchant) + staffDamageHigh(enchant)) - 100));
+                        break;
+                    case STAFF_CHAIN:
+                        sprintf(buf2, "The first creature takes %i to %i damage, and so does every other of its kind that the lightning can reach, three squares at a time. Two to five of other kinds share as much again. (If the staff is enchanted, its average damage will increase by %i%%.)",
+                                (int) (2 * staffDamageLow(enchant)), (int) (2 * staffDamageHigh(enchant)),
+                                (int) (100 * (staffDamageLow(enchant + enchantMagnitude() * FP_FACTOR) + staffDamageHigh(enchant + enchantMagnitude() * FP_FACTOR)) / (staffDamageLow(enchant) + staffDamageHigh(enchant)) - 100));
+                        break;
                     case STAFF_POISON:
                         sprintf(buf2, "The bolt from this staff will poison any creature that it hits for %i turns. (If the staff is enchanted, this will increase to %i turns.)",
                                 staffPoison(enchant),
@@ -2712,6 +2730,12 @@ void itemDetails(char *buf, const item *theItem) {
                                     (int) (100 * ringWisdomMultiplier(enchant + enchantMagnitude() * FP_FACTOR) / FP_FACTOR));
                             strcat(buf, buf2);
                             break;
+                        case RING_GYGES:
+                            sprintf(buf2, "\n\nOnce used up, it rests for %i turns. (If the ring is enchanted, this will decrease to %i turns.)%s",
+                                    gygesRecharge(theItem->enchant1), gygesRecharge(theItem->enchant1 + enchantMagnitude()),
+                                    (theItem->flags & ITEM_CURSED) ? " While it is cursed it does what it likes, and works for a few turns whenever it feels like it." : "");
+                            strcat(buf, buf2);
+                            break;
                         case RING_REAPING:
                             sprintf(buf2, "\n\nEach blow that you land with a weapon will %s your staffs and charms by 0-%i turns per point of damage dealt. (If the ring is enchanted, this will %s to 0-%i turns per point of damage.)",
                                     (theItem->enchant1 >= 0 ? "recharge" : "drain"),
@@ -2743,7 +2767,7 @@ void itemDetails(char *buf, const item *theItem) {
             if (theItem->flags & ITEM_EQUIPPED) {
                 sprintf(buf2, "\n\nThe %s is on your finger%s. ",
                         theName,
-                        ((theItem->flags & ITEM_CURSED) ? ", and because it is cursed, you are powerless to remove it" : ""));
+                        ((theItem->flags & ITEM_CURSED) ? ", and because it is cursed, it will not come off. The finger could" : ""));
                 strcat(buf, buf2);
             } else if (((theItem->flags & (ITEM_IDENTIFIED | ITEM_MAGIC_DETECTED)) || rogue.playbackOmniscience)
                        && (theItem->flags & ITEM_CURSED)) {
@@ -3357,6 +3381,12 @@ void equip(item *theItem) {
                 confirmMessages();
                 message("you are already wearing that ring.", 0);
                 return;
+            } else if (trickRingSlots() <= 0) {
+                confirmMessages();
+                message("you have no finger left to put it on.", 0);
+                return;
+            } else if (trickRingSlots() == 1 && (rogue.ringLeft || rogue.ringRight)) {
+                theItem2 = rogue.ringLeft ? rogue.ringLeft : rogue.ringRight;       // the one finger there is
             } else if (rogue.ringLeft && rogue.ringRight) {
                 confirmMessages();
                 theItem2 = promptForItemOfType((RING), ITEM_EQUIPPED, 0,
@@ -3591,6 +3621,7 @@ short getLineCoordinates(pos listOfCoordinates[], const pos originLoc, const pos
             creature *caster = monsterAtLoc(originLoc);
             creature *monst = monsterAtLoc((pos){ x, y });
             boolean isMonster = monst
+                && !monst->decoy
                 && !(monst->bookkeepingFlags & MB_SUBMERGED)
                 && !monsterIsHidden(monst, caster);
             boolean isEnemyOfCaster = (monst && caster && monstersAreEnemies(monst, caster));
@@ -3681,6 +3712,7 @@ void getImpactLoc(pos *returnLoc, const pos originLoc, const pos targetLoc,
     for (i=0; i<n; i++) {
         monst = monsterAtLoc(coords[i]);
         if (monst
+            && !(monst->decoy && !posEq(coords[i], targetLoc))         // everything flies through an illusion
             && !monsterIsHidden(monst, monsterAtLoc(originLoc))
             && !(monst->bookkeepingFlags & MB_SUBMERGED)) {
             // Imaginary bolt hit the player or a monster.
@@ -4048,6 +4080,10 @@ void haste(creature *monst, short turns) {
 
 void heal(creature *monst, short percent, boolean panacea) {
     char buf[COLS], monstName[COLS];
+    if (monst == &player && player.status[STATUS_BLEEDING] > 0) {
+        player.status[STATUS_BLEEDING] = 0;
+        message("the bleeding stops.", 0);
+    }
     boolean wasAtFullHealth = (monst->currentHP >= monst->info.maxHP);
     const short better = percent * monst->info.maxHP / 100;
     monst->currentHP = min(monst->info.maxHP, monst->currentHP + (monst == &player ? legendHealed(better) : better));
@@ -4472,10 +4508,22 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
     // Handle collisions with monsters.
 
     monst = monsterAtLoc((pos){ x, y });
+    if (monst && monst->decoy) {        // yours goes through it, theirs too, and theirs is the end of it
+        if (!caster || (caster != &player && caster->creatureState != MONSTER_ALLY)) trickBurst(monst);
+        monst = NULL;
+    }
     if (monst && !(monst->bookkeepingFlags & MB_SUBMERGED) && !letheCaged(monst)) {
         monsterName(monstName, monst, true);
 
         switch(theBolt->boltEffect) {
+            case BE_FIREBALL:
+                if (autoID) *autoID = true;
+                break;                          // it bursts when the flight is over
+            case BE_CHAIN:
+                if (autoID) *autoID = true;
+                trickChain(theBolt, caster, monst, alreadyReflected);
+                if (rogue.gameHasEnded) return true;
+                break;
             case BE_ATTACK:
                 if (!cellHasTerrainFlag((pos){ x, y }, T_OBSTRUCTS_PASSABILITY)
                     || (monst->info.flags & MONST_ATTACKABLE_THRU_WALLS)) {
@@ -5025,6 +5073,7 @@ static boolean zapInner(pos originLoc, pos targetLoc, bolt *theBolt, boolean hid
 
         // Handle bolt reflection off of creatures (reflection off of terrain is handled further down).
         if (monst
+            && !monst->decoy
             && !(theBolt->flags & BF_NEVER_REFLECTS)
             && projectileReflects(shootingMonst, monst)
             && i < MAX_BOLT_LENGTH - max(DCOLS, DROWS)) {
@@ -5147,7 +5196,7 @@ static boolean zapInner(pos originLoc, pos targetLoc, bolt *theBolt, boolean hid
 
             if (!(theBolt->flags & BF_PASSES_THRU_CREATURES)) {
                 monst = monsterAtLoc(listOfCoordinates[i+1]);
-                if (monst && !(monst->bookkeepingFlags & MB_SUBMERGED)) {
+                if (monst && !monst->decoy && !(monst->bookkeepingFlags & MB_SUBMERGED)) {
                     break;
                 }
             }
@@ -5220,6 +5269,16 @@ static boolean zapInner(pos originLoc, pos targetLoc, bolt *theBolt, boolean hid
         monst = NULL;
     }
 
+    if (theBolt->boltEffect == BE_FIREBALL && !rogue.gameHasEnded) {
+        // Against a wall it bursts in front of it.
+        const pos before = i > 0 ? listOfCoordinates[min(i, numCells) - 1] : originLoc;
+        const pos middle = cellHasTerrainFlag((pos){ x, y }, T_OBSTRUCTS_PASSABILITY) ? before : (pos){ x, y };
+        autoID = true;
+        trickFireball(theBolt, shootingMonst, posEq(middle, before) ? originLoc : before, middle, alreadyReflected);
+        if (rogue.gameHasEnded) return true;
+        updateVision(true);
+        backUpLighting(lights);
+    }
     detonateBolt(theBolt, shootingMonst, x, y, &autoID);
 
     updateLighting();
@@ -6257,7 +6316,9 @@ static void throwItem(item *theItem, creature *thrower, pos targetLoc, short max
 
         if (pmap[x][y].flags & (HAS_MONSTER | HAS_PLAYER)) {
             monst = monsterAtLoc((pos){ x, y });
-            if (!(monst->bookkeepingFlags & MB_SUBMERGED)) {
+            if (monst->decoy) {
+                if (thrower != &player && thrower->creatureState != MONSTER_ALLY) trickBurst(monst);
+            } else if (!(monst->bookkeepingFlags & MB_SUBMERGED)) {
 //          if (projectileReflects(thrower, monst) && i < DCOLS*2) {
 //              if (projectileReflects(thrower, monst)) { // if it scores another reflection roll, reflect at caster
 //                  numCells = reflectBolt(originLoc[0], originLoc.y, listOfCoordinates, i, true);
@@ -6734,6 +6795,12 @@ static void zapYourself(item *theItem, const bolt *theBolt, const char *name) {
             case BE_OBSTRUCTION:
                 detonateBolt(&inward, &player, player.loc.x, player.loc.y, NULL);
                 break;
+            case BE_FIREBALL:
+                trickFireball(&inward, &player, player.loc, player.loc, false);
+                break;
+            case BE_CHAIN:
+                trickChain(&inward, &player, &player, false);
+                break;
             case BE_DISCORD:
                 message("you disagree with yourself for a while, and lose.", 0);
                 break;
@@ -6762,6 +6829,7 @@ static void zapYourself(item *theItem, const bolt *theBolt, const char *name) {
             message("you look down, and there is nobody there.", 0);
             break;
         case BE_NEGATION:
+            trickBurnRings();
             message(negate(&player) ? "the magic runs out of you like water." : "there was no magic on you to lose.", 0);
             break;
         case BE_EMPOWERMENT:
@@ -7461,6 +7529,7 @@ boolean readScroll(item *theItem) {
             break;
         case SCROLL_NEGATION:
             negationBlast("the scroll", DCOLS);
+            trickBurnRings();
             break;
         case SCROLL_SHATTERING:
             messageWithColor("the scroll emits a wave of turquoise light that pierces the nearby walls!", &itemMessageColor, 0);
@@ -7468,6 +7537,9 @@ boolean readScroll(item *theItem) {
             break;
         case SCROLL_DISCORD:
             discordBlast("the scroll", DCOLS);
+            break;
+        case SCROLL_ILLUSION:
+            trickIllusion();
             break;
         case SCROLL_BOUNTY: {
             const short many = rand_range(1, 3);
@@ -7796,6 +7868,17 @@ void unequip(item *theItem) {
         messageWithColor(buf, &itemMessageColor, 0);
         return;
     } else {
+        if ((theItem->category & RING) && (theItem->flags & ITEM_CURSED)) {
+            confirmMessages();
+            if (!trickCutAsks()) {
+                message("you leave it where it is.", 0);
+                return;
+            }
+            recordKeystrokeSequence(command);
+            trickCut(theItem);
+            if (!rogue.gameHasEnded) playerTurnEnded();
+            return;
+        }
         if (!unequipItem(theItem, false)) {
             return; // cursed
         }
@@ -8004,7 +8087,7 @@ boolean equipItem(item *theItem, boolean force, item *unequipHint) {
     } else if (theItem->category & ARMOR) {
         previouslyEquippedItem = rogue.armor;
     } else if (theItem->category & RING
-              && unequipHint && rogue.ringLeft && rogue.ringRight
+              && unequipHint && ((rogue.ringLeft != NULL) + (rogue.ringRight != NULL)) >= trickRingSlots()
               && (unequipHint == rogue.ringLeft || unequipHint == rogue.ringRight)) {
         previouslyEquippedItem = unequipHint;
     }
@@ -8023,7 +8106,7 @@ boolean equipItem(item *theItem, boolean force, item *unequipHint) {
         rogue.armor = theItem;
         strengthCheck(theItem, !force);
     } else if (theItem->category & RING) {
-        if (rogue.ringLeft && rogue.ringRight) {
+        if (((rogue.ringLeft != NULL) + (rogue.ringRight != NULL)) >= trickRingSlots()) {
             return false; // no available ring slot and no hint, see equip()
         }
         if (rogue.ringLeft) {
@@ -8076,6 +8159,7 @@ boolean equipItem(item *theItem, boolean force, item *unequipHint) {
             }
             messageWithColor(buf1, &itemMessageColor, 0);
         }
+        if ((theItem->category & RING) && theItem->kind == RING_GYGES) gygesPutOn(theItem);
         // The first step in it gives it away.
         if ((theItem->category & ARMOR) && (theItem->flags & ITEM_RUNIC) && theItem->enchant2 == A_SILENCE && !(theItem->flags & ITEM_RUNIC_IDENTIFIED)) autoIdentify(theItem);
     }
@@ -8125,6 +8209,11 @@ boolean unequipItem(item *theItem, boolean force) {
             updateClairvoyance(); // Yes, we have to call this a second time.
             displayLevel();
         }
+    }
+    if ((theItem->category & RING) && theItem->kind == RING_GYGES) {
+        const boolean was = tr.unseen;
+        gygesUpdate();
+        if (was && !tr.unseen) message("your hands come back.", 0);
     }
     updateEncumbrance();
     return true;

@@ -1067,7 +1067,7 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
     char buf[COLS*2], buf2[COLS*2], attackerName[COLS], defenderName[COLS], verb[DCOLS], explicationClause[DCOLS] = "", armorRunicString[DCOLS*3];
     boolean sneakAttack, defenderWasAsleep, defenderWasParalyzed, degradesAttackerWeapon, sightUnseen;
 
-    if (attacker == &player) letheDesecrate();
+    if (attacker == &player) { letheDesecrate(); trickStruck(defender); }
 
     // Check paladin feat before creatureState is changed
     if (attacker == &player && !(defender->info.flags & MONST_IMMUNE_TO_WEAPONS)) {
@@ -1097,6 +1097,16 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
 
     if ((attacker == &player || defender == &player) && !rogue.blockCombatText) {
         rogue.disturbed = true;
+    }
+
+    // An illusion: a miss is a miss, and any touch is the end of it.
+    if (defender->decoy) {
+        if (attackHit(attacker, defender)) {
+            trickBurst(defender);
+            return true;
+        }
+        if (canSeeMonster(attacker) || canSeeMonster(defender)) uiEvent("miss", attacker->loc, defender->loc, 0, NULL);
+        return false;
     }
 
     defender->status[STATUS_ENTRANCED] = 0;
@@ -1581,6 +1591,7 @@ boolean inflictDamage(creature *attacker, creature *defender,
     dungeonFeature theBlood;
     short transferenceAmount;
 
+    if (attacker == &player) trickStruck(defender);
     if (damage == 0
         || (defender->info.flags & MONST_INVULNERABLE)) {
 

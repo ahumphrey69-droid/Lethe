@@ -159,6 +159,37 @@ boolean legendMayTakeUp(const struct item *theItem);
 
 extern letheState lethe;
 
+/* ---------- Tricks.c ---------- */
+typedef struct trickState {
+    boolean unseen;                     // the ring hides you this very turn
+    boolean mine;                       // and the word "Invisible" comes from it
+    short shown;                        // turns that a blow you struck still shows you
+    short fingers;                      // cut off
+    short decoys;                       // made so far
+    short visitors;
+} trickState;
+extern trickState tr;
+void trickNewGame(void);
+void trickTurn(void);
+boolean trickBlind(const struct creature *m);
+boolean trickSeesThrough(const struct creature *m);
+void trickStruck(struct creature *defender);
+short gygesRecharge(short enchant);
+short gygesCharge(const struct item *r);
+void gygesUpdate(void);
+void gygesPutOn(struct item *r);
+short trickRingSlots(void);
+boolean trickCutAsks(void);
+void trickCut(struct item *r);
+boolean trickBurnRings(void);
+struct creature *trickTarget(struct creature *m);
+void trickBurst(struct creature *d);
+void trickIllusion(void);
+void trickDoubleTurn(struct creature *d);
+boolean trickClear(pos a, pos b);
+void trickFireball(const struct bolt *theBolt, struct creature *caster, pos from, pos middle, boolean reflected);
+void trickChain(const struct bolt *theBolt, struct creature *caster, struct creature *first, boolean reflected);
+
 /* ---------- Beyond.c ---------- */
 #define RIVER 25
 #define HOME 30

@@ -947,6 +947,8 @@ enum staffKind {
     STAFF_OBSTRUCTION,
     STAFF_DISCORD,
     STAFF_CONJURATION,
+    STAFF_FIREBALL,
+    STAFF_CHAIN,
     STAFF_HEALING,
     NUMBER_GOOD_STAFF_KINDS = STAFF_HEALING,
     STAFF_HASTE,
@@ -985,7 +987,9 @@ enum boltType {
     BOLT_DISTANCE_ATTACK,
     BOLT_POISON_DART,
     BOLT_ANCIENT_SPIRIT_VINES,
-    BOLT_WHIP
+    BOLT_WHIP,
+    BOLT_FIREBALL,
+    BOLT_CHAIN
 };
 
 enum ringKind {
@@ -997,6 +1001,7 @@ enum ringKind {
     RING_AWARENESS,
     RING_WISDOM,
     RING_REAPING,
+    RING_GYGES,
     NUMBER_RING_KINDS
 };
 
@@ -1029,6 +1034,7 @@ enum scrollKind {
     SCROLL_SHATTERING,
     SCROLL_DISCORD,
     SCROLL_BOUNTY,
+    SCROLL_ILLUSION,
     SCROLL_AGGRAVATE_MONSTER,
     SCROLL_SUMMON_MONSTER,
 };
@@ -1115,6 +1121,7 @@ enum monsterTypes {
     MK_SERPENT,
     // beyond the river
     MK_SHADE, MK_KER, MK_EURYNOMOS, MK_EMPUSA, MK_LAMPAD, MK_ERINYES, MK_PHOBETOR, MK_EIDOLON, MK_CERBERUS, MK_HECATON, MK_HAND, MK_THANATOS, MK_LOVED,
+    MK_DOUBLE,
 
     NUMBER_MONSTER_KINDS
 };
@@ -1129,7 +1136,7 @@ enum monsterTypes {
 
 // flavors
 
-#define NUMBER_ITEM_TITLES          15
+#define NUMBER_ITEM_TITLES          16
 #define NUMBER_ITEM_COLORS          21
 #define NUMBER_TITLE_PHONEMES       21
 #define NUMBER_ITEM_WOODS           21
@@ -1527,6 +1534,8 @@ typedef struct item {
     char lastDeed[40];
     char past[120];                     // the one thing worth telling about it
     short legend;                       // one of the eighteen in Legends.c, or 0
+    short turnsLeft;                    // a Ring of Gyges: of the use it is in
+    unsigned long spentAt;              // and the turn it was used up, or 0
 } item;
 
 typedef struct itemTable {
@@ -1942,6 +1951,8 @@ enum boltEffects {
     BE_HEALING,
     BE_HASTE,
     BE_SHIELDING,
+    BE_FIREBALL,
+    BE_CHAIN,
 };
 
 enum boltFlags {
@@ -2112,6 +2123,7 @@ enum statusEffects {
     STATUS_SHIELDED,
     STATUS_INVISIBLE,
     STATUS_AGGRAVATING,
+    STATUS_BLEEDING,
     NUMBER_OF_STATUS_EFFECTS,
 };
 
@@ -2417,6 +2429,10 @@ typedef struct creature {
     long joinedTurn;
     short wounds, hurt;                 // damage done to you, and by you
     pos heardAt;                        // a door it heard and has not looked at yet
+    short decoy;                        // the number of this illusion, or 0
+    short fooledBy;                     // the number of the illusion it takes for you, or 0
+    boolean seesYou;                    // came for the Ring of Gyges, and is not fooled by it
+    boolean beenFooled;                 // by a scroll of illusion; a boss is only once
     short curious;                      // for how many more turns it cares
 } creature;
 

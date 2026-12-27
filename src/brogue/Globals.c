@@ -1402,6 +1402,7 @@ creatureType monsterCatalog[NUMBER_MONSTER_KINDS] = {
     {0, "great hand", G_F_HAND, &fshandColor, 34, 15, 170, {6, 11, 2}, 0, 100, 100, DF_RED_BLOOD, 0, false, 0, 0, {0}, (MONST_IMMOBILE | MONST_NO_POLYMORPH | MONST_NEVER_SLEEPS | MONST_ALWAYS_HUNTING | MONST_WILL_NOT_USE_STAIRS), (MA_SEIZES)},
     {0, "Thanatos", G_F_THANATOS, &fsthanatosColor, 1000, 0, 200, {0, 0, 0}, 0, 100, 100, 0, 0, true, 0, 0, {0}, (MONST_MALE | MONST_NO_POLYMORPH | MONST_WILL_NOT_USE_STAIRS | MONST_NEVER_SLEEPS | MONST_INVULNERABLE), (0)},
     {0, "child", G_F_CHILD, &fslovedColor, 100, 0, 0, {0, 0, 0}, 1, 100, 100, 0, 0, false, 0, 0, {0}, (MONST_NO_POLYMORPH | MONST_WILL_NOT_USE_STAIRS | MONST_NEVER_SLEEPS | MONST_INVULNERABLE), (0)},
+    {0, "double", G_PLAYER, &white, 1, 0, 100, {0, 0, 0}, 0, 100, 100, 0, 0, false, 0, 0, {0}, (MONST_INANIMATE | MONST_NEVER_SLEEPS | MONST_WILL_NOT_USE_STAIRS | MONST_DIES_IF_NEGATED | MONST_IMMUNE_TO_WEBS | MONST_NO_POLYMORPH | MONST_NOT_LISTED_IN_SIDEBAR), (0)},
 };
 
 const monsterWords monsterText[NUMBER_MONSTER_KINDS] = {
@@ -1645,6 +1646,9 @@ const monsterWords monsterText[NUMBER_MONSTER_KINDS] = {
     {"A hand as tall as you are, coming up out of the ground. It is feeling around for something.", "eating", "", {"squeezes", "grips", "slaps", "crushes"}, "", "opens"},
     {"He was cutting the hay. He is in no hurry. He has never been in a hurry, and he has never once been late. You cannot fight him.", "eating", "", {"waits for"}, "", "puts down the scythe"},
     {"You came all this way.", "eating", "", {"touches"}, "", "looks up"},
+    {"It has your face, your gear and your way of standing. There is nothing in it. One touch, and it will come apart.",
+        "studying", "Studying",
+        {"swings at", {0}}},
 };
 
 const mutation mutationCatalog[NUMBER_MUTATORS] = {
@@ -1913,20 +1917,23 @@ itemTable staffTable[NUMBER_STAFF_KINDS] = {
     {"obstruction",     itemWoods[7], "",   10, 1000,   0, BOLT_OBSTRUCTION,   {2,4,1}, false, false, 1,  false, "This staff will conjure a mass of impenetrable green crystal, preventing anything from moving through the affected area and temporarily entombing anything that is already there. The crystal will dissolve into the air as time passes. Higher level staffs will create larger obstructions."},
     {"discord",         itemWoods[8], "",   10, 1000,   0, BOLT_DISCORD,       {2,4,1}, false, false, 1,  false, "This staff will alter the perception of a creature and cause it to lash out indiscriminately. Strangers and allies alike will turn on the victim."},
     {"conjuration",     itemWoods[9], "",   8,  1000,   0, BOLT_CONJURATION,   {2,4,1}, false, false, 1,  false, "A flick of this staff will summon a number of phantom blades to fight on your behalf."},
+    {"fireball",        itemWoods[13], "",  6,  1500,   0, BOLT_FIREBALL,      {2,4,1}, false, false, 1,  false, "The fire from this staff bursts on the first thing that it hits. Everything in a small circle is burned and thrown back, and is hurt more if there is a wall in the way. That includes you, and anyone who came with you."},
+    {"chain lightning", itemWoods[14], "",  4,  1500,   0, BOLT_CHAIN,         {2,4,1}, false, false, 1,  false, "The lightning from this staff hits one creature and jumps to others near it, further over water. It always looks for more of the same kind first, and strikes every one of those as hard as the first. Other kinds share a second stroke between them. It never comes back to you, but it does not know your friends. Nothing that it strikes divides."},
     {"healing",         itemWoods[10], "",  5,  1100,   0, BOLT_HEALING,       {2,4,1}, false, false, -1, false, "This staff will heal any creature, friend or foe. You can point it at yourself, but it was made for others: for one use, it takes every charge the staff has, and does only as much as it took."},
     {"haste",           itemWoods[11], "",  5,  900,    0, BOLT_HASTE,         {2,4,1}, false, false, -1, false, "This staff will temporarily double the speed of any creature, friend or foe. You can point it at yourself, but it was made for others: for one use, it takes every charge the staff has, and does only as much as it took."},
     {"protection",      itemWoods[12], "",  5,  900,    0, BOLT_SHIELDING,     {2,4,1}, false, false, -1, false, "This staff will bathe a creature in a protective light that will absorb all damage until it is depleted. You can point it at yourself, but it was made for others: for one use, it takes every charge the staff has, and does only as much as it took."},
 };
 
 itemTable ringTable[NUMBER_RING_KINDS] = {
-    {"clairvoyance",    itemGems[0], "",    1,  900,    0, 0, {1,3,1}, false, false, 1, false, "This ring of eldritch scrying will permit you to see through nearby walls and doors, within a radius determined by the level of the ring. A cursed ring of clairvoyance will blind you to your immediate surroundings."},
-    {"stealth",         itemGems[1], "",    1,  800,    0, 0, {1,3,1}, false, false, 1, false, "This ring of silent passage will make you less visible, so that enemies are less likely to notice you and more likely to lose your trail. Staying motionless and lurking in the shadows will make you even harder to spot. Cursed rings of stealth will make you more visible, easier to spot and to track."},
-    {"regeneration",    itemGems[2], "",    1,  750,    0, 0, {1,3,1}, false, false, 1, false, "This ring of sacred life will allow you to recover lost health at an accelerated rate. Cursed rings will decrease or even halt your natural regeneration."},
-    {"transference",    itemGems[3], "",    1,  750,    0, 0, {1,3,1}, false, false, 1, false, "This ring of blood magic will heal you in proportion to the damage you inflict on others. Cursed rings will cause you to lose health when inflicting damage."},
-    {"light",           itemGems[4], "",    1,  600,    0, 0, {1,3,1}, false, false, 1, false, "This ring of preternatural vision will allow you to see farther in the dimming light of the deeper dungeon levels. It will not make you more noticeable to enemies."},
-    {"awareness",       itemGems[5], "",    1,  700,    0, 0, {1,3,1}, false, false, 1, false, "This ring of effortless vigilance will enable you to notice traps, secret doors and hidden levers more often and from a greater distance. Cursed rings of awareness will dull your senses, making it harder to notice secrets without actively searching for them."},
-    {"wisdom",          itemGems[6], "",    1,  700,    0, 0, {1,3,1}, false, false, 1, false, "This ring of arcane power will cause your staffs to recharge at an accelerated rate. Cursed rings of wisdom will cause your staffs to recharge more slowly."},
-    {"reaping",         itemGems[7], "",    1,  700,    0, 0, {1,3,1}, false, false, 1, false, "This ring of blood magic will recharge your staffs and charms every time you hit an enemy. Cursed rings of reaping will drain your staffs and charms with every hit."},
+    {"clairvoyance",    itemGems[0], "",    2,  900,    0, 0, {1,3,1}, false, false, 1, false, "This ring of eldritch scrying will permit you to see through nearby walls and doors, within a radius determined by the level of the ring. A cursed ring of clairvoyance will blind you to your immediate surroundings."},
+    {"stealth",         itemGems[1], "",    2,  800,    0, 0, {1,3,1}, false, false, 1, false, "This ring of silent passage will make you less visible, so that enemies are less likely to notice you and more likely to lose your trail. Staying motionless and lurking in the shadows will make you even harder to spot. Cursed rings of stealth will make you more visible, easier to spot and to track."},
+    {"regeneration",    itemGems[2], "",    2,  750,    0, 0, {1,3,1}, false, false, 1, false, "This ring of sacred life will allow you to recover lost health at an accelerated rate. Cursed rings will decrease or even halt your natural regeneration."},
+    {"transference",    itemGems[3], "",    2,  750,    0, 0, {1,3,1}, false, false, 1, false, "This ring of blood magic will heal you in proportion to the damage you inflict on others. Cursed rings will cause you to lose health when inflicting damage."},
+    {"light",           itemGems[4], "",    2,  600,    0, 0, {1,3,1}, false, false, 1, false, "This ring of preternatural vision will allow you to see farther in the dimming light of the deeper dungeon levels. It will not make you more noticeable to enemies."},
+    {"awareness",       itemGems[5], "",    2,  700,    0, 0, {1,3,1}, false, false, 1, false, "This ring of effortless vigilance will enable you to notice traps, secret doors and hidden levers more often and from a greater distance. Cursed rings of awareness will dull your senses, making it harder to notice secrets without actively searching for them."},
+    {"wisdom",          itemGems[6], "",    2,  700,    0, 0, {1,3,1}, false, false, 1, false, "This ring of arcane power will cause your staffs to recharge at an accelerated rate. Cursed rings of wisdom will cause your staffs to recharge more slowly."},
+    {"reaping",         itemGems[7], "",    2,  700,    0, 0, {1,3,1}, false, false, 1, false, "This ring of blood magic will recharge your staffs and charms every time you hit an enemy. Cursed rings of reaping will drain your staffs and charms with every hit."},
+    {"Gyges",           itemGems[8], "",    1,  1200,   0, 0, {1,3,1}, false, false, 1, false, "A shepherd found this ring on the hand of a dead giant, and by nightfall he was king. Put it on and nothing can see you, not even beside you, for fifty turns at most. Then the ring has to rest for a long time, and it does not start again until you take it off and put it on. Striking somebody shows you for a few turns. The strongest things in the dungeon are not fooled. And something from much further down may feel the ring, and come to look. That one can see you."},
 };
 
 const monsterBehavior monsterBehaviorCatalog[32] = {
@@ -2082,4 +2089,6 @@ const statusEffect statusEffectCatalog[NUMBER_OF_STATUS_EFFECTS] = {
     {"Lifespan",        false, 0}, // STATUS_LIFESPAN_REMAINING
     {"Shielded",        true,  0}, // STATUS_SHIELDED
     {"Invisible",       true,  0}, // STATUS_INVISIBLE
+    {"",                false, 0}, // STATUS_AGGRAVATING
+    {"Bleeding",        false, 0}, // STATUS_BLEEDING
 };

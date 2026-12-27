@@ -223,6 +223,7 @@ boolean monsterIsHidden(const creature *monst, const creature *observer) {
         // Teammates can always see each other.
         return false;
     }
+    if (monst == &player && trickSeesThrough(observer)) return false;
     if ((monst->status[STATUS_INVISIBLE] && !pmapAt(monst->loc)->layers[GAS]) && !beyondTruth(monst->loc)) {
         // invisible and not in gas
         return true;
@@ -340,6 +341,7 @@ static boolean attackWouldBeFutile(const creature *attacker, const creature *def
 /// @param defender the defending creature
 /// @return true if the attacker is willing to attack the defender
 boolean monsterWillAttackTarget(const creature *attacker, const creature *defender) {
+    if (defender == &player && trickBlind(attacker)) return false;      // it does not know that you are there
     if (attacker == defender || (defender->bookkeepingFlags & MB_IS_DYING)) {
         return false;
     }
@@ -1678,6 +1680,9 @@ static boolean awareOfTarget(creature *observer, creature *target) {
     short awareness = rogue.stealthRange * 2;
     boolean retval;
 
+    if (target == &player && trickBlind(observer)) return false;
+    if (target == &player && trickSeesThrough(observer)) awareness = 14 * 2;
+
     brogueAssert(perceivedDistance >= 0 && awareness >= 0);
 
     if (observer->info.flags & MONST_ALWAYS_HUNTING) {
@@ -1743,7 +1748,20 @@ void updateMonsterState(creature *monst) {
     x = monst->loc.x;
     y = monst->loc.y;
 
+    // After an illusion.
+    if (monst->fooledBy && monst->creatureState != MONSTER_ALLY && monst->creatureState != MONSTER_FLEEING) {
+        if (trickTarget(monst)) {
+            monst->creatureState = (monst->info.flags & MONST_IMMOBILE) ? MONSTER_TRACKING_SCENT : MONSTER_WANDERING;
+            return;
+        }
+    }
+    if ((monst->info.flags & MONST_ALWAYS_HUNTING) && !(monst->info.flags & MONST_IMMOBILE) && trickBlind(monst)) {
+        monst->creatureState = MONSTER_WANDERING;
+        return;
+    }
+
     if ((monst->info.flags & MONST_ALWAYS_HUNTING)
+        && !trickBlind(monst)
         && monst->creatureState != MONSTER_ALLY) {
 
         monst->creatureState = MONSTER_TRACKING_SCENT;
@@ -1775,6 +1793,7 @@ void updateMonsterState(creature *monst) {
     for (creatureIterator it = iterateCreatures(monsters); !handledPlayer || hasNextCreature(it);) {
         creature *monst2 = !handledPlayer ? &player : nextCreature(&it);
         handledPlayer = true;
+        if (monst2 == &player && trickBlind(monst)) continue;
         if (monsterFleesFrom(monst, monst2)
             && distanceBetween((pos){x, y}, monst2->loc) < closestFearedEnemy
             && traversiblePathBetween(monst2, x, y)
@@ -2550,6 +2569,7 @@ static boolean generallyValidBoltTarget(creature *caster, creature *target) {
         // Can't target yourself; that's the fundamental theorem of Brogue bolts.
         return false;
     }
+    if (target == &player && trickBlind(caster)) return false;
     if (caster->status[STATUS_DISCORDANT]
         && caster->creatureState == MONSTER_WANDERING
         && target == &player) {
@@ -3339,6 +3359,28 @@ static boolean updateMonsterCorpseAbsorption(creature *monst) {
     return false;
 }
 
+// After the illusion it takes for you. False if it goes about its business instead.
+static boolean chaseIllusion(creature *monst) {
+    creature *d = trickTarget(monst);
+    if (!d) return false;
+    if (monstUseMagic(monst)) {
+        monst->ticksUntilTurn = monst->attackSpeed * (monst->info.flags & MONST_CAST_SPELLS_SLOWLY ? 2 : 1);
+        return true;
+    }
+    if (monst->info.flags & MONST_IMMOBILE) {
+        monst->ticksUntilTurn = monst->attackSpeed;
+        return true;
+    }
+    if (monst->info.flags & MONST_RESTRICTED_TO_LIQUID) return false;
+    if ((monst->info.flags & MONST_MAINTAINS_DISTANCE) && distanceBetween(monst->loc, d->loc) < 3) {
+        monst->ticksUntilTurn = monst->movementSpeed;
+        return true;
+    }
+    pathTowardCreature(monst, d);
+    if (monst->ticksUntilTurn < 25) monst->ticksUntilTurn = monst->movementSpeed;
+    return true;
+}
+
 void monstersTurn(creature *monst) {
     short x, y, dir, shortestDistance;
     boolean alreadyAtBestScent;
@@ -3374,6 +3416,11 @@ void monstersTurn(creature *monst) {
         return;
     }
 
+    if (monst->decoy) {
+        trickDoubleTurn(monst);
+        return;
+    }
+
     // #855: a kraken or eel beached on dry land writhes helplessly -- it cannot seize, attack, or
     // move. The info box already describes this state; enforce it here. Any seize it was holding is
     // released in applyInstantTileEffectsToCreature above.
@@ -3405,6 +3452,8 @@ void monstersTurn(creature *monst) {
     }
 
     // and move the monster.
+
+    if (monst->fooledBy && !monst->status[STATUS_DISCORDANT] && monst->creatureState != MONSTER_FLEEING && chaseIllusion(monst)) return;
 
     // immobile monsters can only use special abilities:
     if (monst->info.flags & MONST_IMMOBILE) {

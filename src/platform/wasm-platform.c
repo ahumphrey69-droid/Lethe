@@ -322,6 +322,7 @@ static void putStatuses(const creature *monst) {
 
 static const char *mood(const creature *monst) {
     if (letheCaged(monst)) return "caged";
+    if (monst->fooledBy) return "fooled";
     if (monst->bookkeepingFlags & MB_CAPTIVE) return "captive";
     if (monst->info.flags & MONST_INANIMATE) return "";
     if ((monst->info.flags & MONST_RESTRICTED_TO_LIQUID) && !cellHasTMFlag(monst->loc, TM_ALLOWS_SUBMERGING)) return "helpless";
@@ -896,6 +897,13 @@ EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
         case 68: { for (short x = a; x < a + 9; x++) { const pos p = { x, b }; printf("%i:%i/%i/%i/%i v%i %s%s ", x, pmapAt(p)->layers[0], pmapAt(p)->layers[1], pmapAt(p)->layers[2], pmapAt(p)->layers[3], pmapAt(p)->volume, monsterAvoids(&player, p) ? "avoid " : "", tileCatalog[pmapAt(p)->layers[highestPriorityLayer(x, b, false)]].description); } printf("\n"); return 1; }
         case 69: { item *it = generateItem(RING, RING_LIGHT); it->enchant1 = -3; it->flags |= ITEM_CURSED | ITEM_IDENTIFIED; addItemToPack(it); equipItem(it, true, NULL); return 1; }
         case 70: for (item *it = packItems->nextItem; it; it = it->nextItem) if (it->category == RING && it->kind == RING_LIGHT) return it->enchant1 * 10 + ((it->flags & ITEM_CURSED) ? -1 : 0); return 99;
+        case 71: { int d = 0, f = 0; for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *m = nextCreature(&it); if (m->decoy) d++; if (m->fooledBy) f++; }
+            const item *r = rogue.ringLeft ? rogue.ringLeft : rogue.ringRight;
+            return a == 0 ? tr.unseen : a == 1 ? tr.visitors : a == 2 ? tr.fingers : a == 3 ? player.status[STATUS_BLEEDING] : a == 4 ? d : a == 5 ? f : a == 6 ? (r ? r->turnsLeft : -1) : a == 7 ? (r ? gygesCharge(r) : -1) : a == 8 ? player.currentHP : a == 9 ? (rogue.ringLeft != NULL) + (rogue.ringRight != NULL) : tr.shown; }
+        case 72: { item *it = generateItem(RING, a); it->enchant1 = b; it->flags &= ~ITEM_CURSED; if (b < 0) it->flags |= ITEM_CURSED; it->flags |= ITEM_IDENTIFIED; addItemToPack(it); return it->inventoryLetter; }
+        case 73: { creature *m = generateMonster(a, false, false); m->loc = (pos){ player.loc.x + b % 100 - 50, player.loc.y + b / 100 - 50 }; if (pmapAt(m->loc)->flags & (HAS_MONSTER | HAS_PLAYER)) return 0; m->creatureState = MONSTER_TRACKING_SCENT; m->ticksUntilTurn = 100; pmapAt(m->loc)->flags |= HAS_MONSTER; return 1; }
+        case 74: for (item *it = packItems->nextItem; it; it = it->nextItem) if (it->inventoryLetter == a) { it->enchant1 = b; it->charges = b; it->flags |= ITEM_IDENTIFIED; tableForItemCategory(it->category)[it->kind].identified = true; } return 1;
+        case 75: { for (short x = a - 7; x <= a + 7; x++) for (short y = b - 5; y <= b + 5; y++) { for (short l = 0; l < NUMBER_TERRAIN_LAYERS; l++) pmap[x][y].layers[l] = l == DUNGEON ? FLOOR : NOTHING; pmap[x][y].flags &= ~(IS_IN_MACHINE | HAS_STAIRS); } updateVision(true); return 1; }
         case 62: by.memory = a; return a;
         case 64: { static char row[DCOLS + 1]; for (short y = 0; y < DROWS; y++) { for (short x = 0; x < DCOLS; x++) { const pos p = { x, y }; const creature *m = monsterAtLoc(p); row[x] = posEq(p, player.loc) ? '@' : m ? 'A' + (m->info.monsterID % 26) : (pmap[x][y].flags & HAS_STAIRS) ? '>' : itemAtLoc(p) ? '!' : cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY) ? '#' : cellHasTerrainFlag(p, T_PATHING_BLOCKER) ? '~' : pmap[x][y].layers[SURFACE] ? '"' : pmap[x][y].layers[LIQUID] ? '-' : '.'; } printf("%s\n", row); } return 1; }
         case 65: { static char row[DCOLS + 1]; for (short y = 0; y < DROWS; y++) { for (short x = 0; x < DCOLS; x++) { const pos p = { x, y }; const creature *m = monsterAtLoc(p); row[x] = posEq(p, player.loc) ? '@' : !(pmap[x][y].flags & (DISCOVERED | MAGIC_MAPPED)) ? '?' : m ? 'A' + (m->info.monsterID % 26) : (pmap[x][y].flags & HAS_STAIRS) ? '>' : itemAtLoc(p) ? '!' : cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY) ? '#' : cellHasTerrainFlag(p, T_PATHING_BLOCKER) ? '~' : pmap[x][y].layers[SURFACE] ? '"' : pmap[x][y].layers[LIQUID] ? '-' : '.'; } printf("%s\n", row); } return 1; }

@@ -240,6 +240,7 @@ void initializeRogue(uint64_t seed) {
 
     initRecording();
     beyondNewGame();
+    trickNewGame();
 
     levels = malloc(sizeof(levelData) * (gameConst->deepestLevel+1));
     levels[0].upStairsLoc.x = (DCOLS - 1) / 2 - 1;
@@ -444,6 +445,17 @@ void initializeRogue(uint64_t seed) {
     player.status[STATUS_DONNING] = 0;
 #ifdef LETHE_TEST
     extern short lethe_force;
+    if (lethe_force == 90) {
+        item *it;
+        for (short n = 0; n < 3; n++) {
+            it = generateItem(RING, RING_GYGES); it->enchant1 = n == 0 ? 6 : n == 1 ? 0 : -3; it->flags &= ~ITEM_CURSED; if (n == 2) it->flags |= ITEM_CURSED; addItemToPack(it);
+        }
+        it = generateItem(RING, RING_LIGHT); it->enchant1 = -2; it->flags |= ITEM_CURSED; addItemToPack(it);
+        it = generateItem(STAFF, STAFF_FIREBALL); it->enchant1 = it->charges = 8; addItemToPack(it);
+        it = generateItem(STAFF, STAFF_CHAIN); it->enchant1 = it->charges = 8; addItemToPack(it);
+        it = generateItem(SCROLL, SCROLL_ILLUSION); it->quantity = 12; addItemToPack(it);
+        it = generateItem(SCROLL, SCROLL_NEGATION); it->quantity = 2; addItemToPack(it);
+    }
     if (lethe_force > 70 && lethe_force < 90) { rogue.depthLevel = 1; theItem = addItemToPack(legendItem(lethe_force - 70)); equipItem(theItem, false, NULL); }
 #endif
 

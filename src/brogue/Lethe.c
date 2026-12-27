@@ -1083,13 +1083,14 @@ boolean letheDescribe(char *buf, pos loc) {
 void letheTurn(void) {
 #ifdef LETHE_TEST
     { extern boolean lethe_trace; if (lethe_trace) { long sum = 0; for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *m = nextCreature(&it); sum = sum * 31 + m->loc.x * 100 + m->loc.y + m->currentHP * 7; } printf("T %lu d%i %i,%i hp%i gold%li mon%li picked%i\n", rogue.absoluteTurnNumber, rogue.depthLevel, player.loc.x, player.loc.y, player.currentHP, rogue.gold, sum, HERE->picked); } }
-    if (lethe_force == 50 || lethe_force == 60 || (lethe_force > 70 && lethe_force < 90)) { player.info.maxHP = max(player.info.maxHP, 300); player.currentHP = player.info.maxHP; player.status[STATUS_NUTRITION] = STOMACH_SIZE; }      // a tester who does not die
+    if (lethe_force == 50 || lethe_force == 60 || (lethe_force > 70 && lethe_force < 91)) { player.info.maxHP = max(player.info.maxHP, 300); player.currentHP = player.info.maxHP; player.status[STATUS_NUTRITION] = STOMACH_SIZE; }      // a tester who does not die
 #endif
     letheLevel *here = HERE;
     if (here->sanctuary && !cellHasTerrainFlag(player.loc, T_SACRED)) letheDesecrate();
     letheEndingTurn();
     letheRemembers();
     beyondTurn();
+    if (!rogue.gameHasEnded) trickTurn();
     if (rogue.gameHasEnded || !here->room || here->met) return;
     for (short i = max(0, player.loc.x - 9); i <= min(DCOLS - 1, player.loc.x + 9); i++) {
         for (short j = max(0, player.loc.y - 9); j <= min(DROWS - 1, player.loc.y + 9); j++) {
