@@ -178,6 +178,9 @@ What Claude decided where nothing was settled:
   - Claude, to make both work: creatures of the same kind as the first do not share the damage. Each takes the full roll, and there is no limit to how many. Only other kinds split it. The roll is twice a bolt of lightning. It never makes a jelly divide.
   - Tried on 20,000 pink jellies cut into five (staff at /2, as found): with a dagger all five die to one charge 46% of the time, to two 87%; with a sword 82% and 98%. Split evenly instead, it would need about 8 times a bolt to do the same, and a lone enemy would take 48.
   - Arthur: all of that is fine, packs of jackals included, but it is clearly potent, so it is rare. Weight 4, where lightning and firebolt have 15 each.
+- [ ] Ring of Gyges (Arthur, 27 December; the name is Claude's, from Plato). True invisibility, for 50 turns at most, then a long recharge. Every turn it works there is a 1.4% chance that a monster from five floors deeper arrives somewhere on the level, never beside you: about every other full use has a bill. An ordinary ring, as rare as the rarest rings and no rarer. New runs only.
+  - Claude: what comes can see you, and heads for where you were when it arrived. Nothing announces it. Recharge about 1,000 turns. Taken off early, it keeps the turns that are left. From about level 20 the visitors are from beyond the river.
+  - To settle: does striking somebody show you for a few turns? Otherwise every first blow is a sneak attack. And what its plus does (a longer use, or a shorter recharge), and what a cursed one does.
 
 ## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
