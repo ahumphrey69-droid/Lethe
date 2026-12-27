@@ -180,7 +180,9 @@ What Claude decided where nothing was settled:
   - Arthur: all of that is fine, packs of jackals included, but it is clearly potent, so it is rare. Weight 4, where lightning and firebolt have 15 each.
 - [ ] Ring of Gyges (Arthur, 27 December; the name is Claude's, from Plato). True invisibility, for 50 turns at most, then a long recharge. Every turn it works there is a 1.4% chance that a monster from five floors deeper arrives somewhere on the level, never beside you: about every other full use has a bill. An ordinary ring, not a unique, but on the rare side: the eight rings there are now are all equally common, so it comes half as often as any one of them (1 ring in 17). New runs only.
   - Claude: what comes can see you, and heads for where you were when it arrived. Nothing announces it. Recharge about 1,000 turns. Taken off early, it keeps the turns that are left. From about level 20 the visitors are from beyond the river.
-  - To settle: does striking somebody show you for a few turns? Otherwise every first blow is a sneak attack. And what its plus does (a longer use, or a shorter recharge), and what a cursed one does.
+  - Arthur: it works by being put on. Enchanting shortens the recharge and nothing else. A cursed one is stuck on, as cursed rings are, and turns itself on and off whenever it feels like it.
+  - Claude: a good one works once each time it is put on, and never starts again by itself while worn. A cursed one comes on for 5 to 20 turns at a time, about every 200, with the same 1.4% a turn: about one visitor a level. It always says so ("you cannot see your own hands."). It takes up a finger until a scroll of remove curse, a scroll of enchanting or the river takes the curse off, and then it is an ordinary Ring of Gyges.
+  - To settle: striking somebody shows you for about five turns (Claude's suggestion).
 
 ## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
