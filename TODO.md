@@ -184,6 +184,9 @@ What Claude decided where nothing was settled:
   - Claude: a good one works once each time it is put on, and never starts again by itself while worn. A cursed one comes on for 5 to 20 turns at a time, with the same 1.4% a turn. How often is its minus: about every 300 turns at -1, 200 at -2, 100 at -3 (about one visitor in two levels, one a level, nearly two a level). Cured, the minus stays and makes the recharge longer, until it is enchanted away; the river sets it to 0. It always says so ("you cannot see your own hands."). It takes up a finger until a scroll of remove curse, a scroll of enchanting or the river takes the curse off, and then it is an ordinary Ring of Gyges.
   - Recharge, first try (Claude; Arthur likes that a cured one is still bad): 1,000 turns at +0, 15% less for each plus (+1 850, +3 610, +5 440, +10 200), 40% more for each minus (-1 1,400, -2 2,000, -3 2,700).
   - To settle: striking somebody shows you for about five turns (Claude's suggestion).
+- [ ] Two more ways out of a cursed ring, any cursed ring (Arthur, 27 December). New runs only.
+  - Cut it off, at any time, no scroll needed. The finger is gone for the rest of the run: one ring instead of two. It costs health and bleeds for a while. The ring falls to the floor, still cursed. The obituary remembers it. Asks first.
+  - Negation, by scroll or by the wand on yourself, burns out rings you are wearing. You are free, and the ring is a plain band with no power left.
 
 ## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
