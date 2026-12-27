@@ -182,6 +182,7 @@ What Claude decided where nothing was settled:
   - Claude: what comes can see you, and heads for where you were when it arrived. Nothing announces it. Recharge about 1,000 turns. Taken off early, it keeps the turns that are left. From about level 20 the visitors are from beyond the river.
   - Arthur: it works by being put on. Enchanting shortens the recharge and nothing else. A cursed one is stuck on, as cursed rings are, and turns itself on and off whenever it feels like it.
   - Claude: a good one works once each time it is put on, and never starts again by itself while worn. A cursed one comes on for 5 to 20 turns at a time, with the same 1.4% a turn. How often is its minus: about every 300 turns at -1, 200 at -2, 100 at -3 (about one visitor in two levels, one a level, nearly two a level). Cured, the minus stays and makes the recharge longer, until it is enchanted away; the river sets it to 0. It always says so ("you cannot see your own hands."). It takes up a finger until a scroll of remove curse, a scroll of enchanting or the river takes the curse off, and then it is an ordinary Ring of Gyges.
+  - Recharge, first try (Claude; Arthur likes that a cured one is still bad): 1,000 turns at +0, 15% less for each plus (+1 850, +3 610, +5 440, +10 200), 40% more for each minus (-1 1,400, -2 2,000, -3 2,700).
   - To settle: striking somebody shows you for about five turns (Claude's suggestion).
 
 ## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
