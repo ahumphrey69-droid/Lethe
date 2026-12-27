@@ -7191,7 +7191,7 @@ void updateIdentifiableItems(void) {
     }
 }
 
-static void magicMapCell(short x, short y) {
+void magicMapCell(short x, short y) {
     pmap[x][y].flags |= MAGIC_MAPPED;
     pmap[x][y].rememberedTerrainFlags = tileCatalog[pmap[x][y].layers[DUNGEON]].flags | tileCatalog[pmap[x][y].layers[LIQUID]].flags;
     pmap[x][y].rememberedTMFlags = tileCatalog[pmap[x][y].layers[DUNGEON]].mechFlags | tileCatalog[pmap[x][y].layers[LIQUID]].mechFlags;

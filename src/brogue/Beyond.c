@@ -10,6 +10,7 @@
 
 beyondState by;
 
+#define SHUNNED (T_PATHING_BLOCKER | T_CAUSES_DAMAGE)
 #define FULL_MEMORY 3000
 #define SPRING_GIVES 800
 #define IN_THE_REALM (rogue.depthLevel > RIVER)
@@ -95,7 +96,7 @@ static pos aNiche(const pos *from, short least) {       // at least so far from 
     short **far = allocGrid();
     pos found = INVALID_POS;
     fillGrid(far, 0);
-    if (from) calculateDistances(far, from->x, from->y, T_PATHING_BLOCKER, NULL, true, false);
+    if (from) calculateDistances(far, from->x, from->y, SHUNNED, NULL, true, false);
     for (; least >= 0 && !isPosInMap(found); least -= 8) {
         short count = 0;
         ALL_CELLS {
@@ -119,7 +120,7 @@ static pos somewhere(short fromUp, short around) {      // open ground, not too 
     short count = 0;
     ALL_CELLS {
         const pos p = { x, y };
-        if (clear(p) && openAround(x, y) >= around && distanceBetween(p, by.in) >= fromUp && !cellHasTerrainFlag(p, T_PATHING_BLOCKER) && rand_range(0, count++) == 0) found = p;
+        if (clear(p) && openAround(x, y) >= around && distanceBetween(p, by.in) >= fromUp && !cellHasTerrainFlag(p, SHUNNED) && rand_range(0, count++) == 0) found = p;
     }
     return found;
 }
@@ -127,10 +128,10 @@ static pos somewhere(short fromUp, short around) {      // open ground, not too 
 static boolean stillWhole(void) {                       // the way down and every dry corner can be reached
     short **far = allocGrid();
     fillGrid(far, 0);
-    calculateDistances(far, by.in.x, by.in.y, T_PATHING_BLOCKER, NULL, true, false);
+    calculateDistances(far, by.in.x, by.in.y, SHUNNED, NULL, true, false);
     const pos out = mouth(by.down);
     short lost = 0;
-    ALL_CELLS if (open(x, y) && !cellHasTerrainFlag((pos){ x, y }, T_PATHING_BLOCKER) && far[x][y] >= 30000) lost++;
+    ALL_CELLS if (open(x, y) && !cellHasTerrainFlag((pos){ x, y }, SHUNNED) && far[x][y] >= 30000) lost++;
     const boolean ok = far[out.x][out.y] < 30000 && lost == 0;
     freeGrid(far);
     return ok;
@@ -280,7 +281,7 @@ static short count(short kind) { short n = 0; EACH(m) if (m->info.monsterID == k
 
 static pos beside(pos where, short least) {
     pos p;
-    if (!getQualifyingLocNear(&p, where, least == 0, 0, T_PATHING_BLOCKER, HAS_PLAYER | HAS_MONSTER | HAS_STAIRS, true, false)) p = INVALID_POS;
+    if (!getQualifyingLocNear(&p, where, least == 0, 0, SHUNNED, HAS_PLAYER | HAS_MONSTER | HAS_STAIRS, true, false)) p = INVALID_POS;
     return p;
 }
 
@@ -327,12 +328,9 @@ static void phobetor(pos where) {
 static void somebody(pos where, short state) {          // whoever this level would send
     const short depth = min(rogue.depthLevel, HOME - 1);
     if (rand_percent(38)) {                             // the original's own, and never more than that
-        static const short who[4][4] = { { MK_PHANTOM, MK_GOLEM, MK_PHANTOM, MK_REVENANT }, { MK_REVENANT, MK_PHANTOM, MK_GOLEM, MK_GOLEM }, { MK_GOLEM, MK_PHANTOM, MK_TENTACLE_HORROR, MK_REVENANT }, { MK_TENTACLE_HORROR, MK_LICH, MK_GOLEM, MK_DRAGON } };
+        static const short who[4][4] = { { MK_PHANTOM, MK_GOLEM, MK_PHANTOM, MK_REVENANT }, { MK_REVENANT, MK_PHANTOM, MK_GOLEM, MK_GOLEM }, { MK_GOLEM, MK_PHANTOM, MK_TENTACLE_HORROR, MK_REVENANT }, { MK_TENTACLE_HORROR, MK_PHANTOM, MK_GOLEM, MK_DRAGON } };
         const short kind = who[clamp(depth - RIVER - 1, 0, 3)][rand_range(0, 3)];
-        if ((kind == MK_LICH || kind == MK_DRAGON || kind == MK_REVENANT) && count(kind)) { put(MK_GOLEM, where, state); return; }
-        if (kind == MK_LICH) {
-            for (short i = 0; i < gameConst->numberHordes; i++) if (hordeCatalog[i].leaderType == MK_LICH && !(hordeCatalog[i].flags & (HORDE_MACHINE_ONLY | HORDE_IS_SUMMONED | HORDE_LEADER_CAPTIVE))) { spawnHorde(i, where, 0, 0); return; }
-        }
+        if ((kind == MK_DRAGON || kind == MK_REVENANT) && count(kind)) { put(MK_GOLEM, where, state); return; }
         put(kind, where, state);
         return;
     }
@@ -530,7 +528,7 @@ static boolean near(short tile, short within) {
 
 static void waitThere(void) {                            // the one you came for
     const pos p = by.who ? TABLE_SPOT : SWING_SPOT;
-    const pos q = pmapAt(p)->flags & (HAS_MONSTER | HAS_PLAYER) || cellHasTerrainFlag(p, T_PATHING_BLOCKER) ? beside(p, 0) : p;
+    const pos q = pmapAt(p)->flags & (HAS_MONSTER | HAS_PLAYER) || cellHasTerrainFlag(p, SHUNNED) ? beside(p, 0) : p;
     creature *m = put(MK_LOVED, q, MONSTER_ALLY);
     strcpy(m->info.monsterName, HIS);
     if (by.who) m->info.displayChar = G_F_WIFE;
@@ -862,7 +860,7 @@ static void underfoot(void) {
         rogue.disturbed = true;
     } else if (moved && AT(p, DUNGEON) == B_ICE && abs(dx) <= 1 && abs(dy) <= 1 && !itemAtLoc(p) && rand_percent(40)) {
         const pos q = { p.x + dx, p.y + dy };
-        if (isPosInMap(q) && AT(q, DUNGEON) == B_ICE && !(pmapAt(q)->flags & (HAS_MONSTER | HAS_STAIRS)) && !diagonalBlocked(p.x, p.y, q.x, q.y, false)) {
+        if (isPosInMap(q) && AT(q, DUNGEON) == B_ICE && !(pmapAt(q)->flags & (HAS_MONSTER | HAS_STAIRS | HAS_ITEM)) && !diagonalBlocked(p.x, p.y, q.x, q.y, false)) {
             pmapAt(p)->flags &= ~HAS_PLAYER; player.loc = q; pmapAt(q)->flags |= HAS_PLAYER;
             by.last = q;
             refreshDungeonCell(p); updateVision(true); refreshDungeonCell(q);
@@ -1013,15 +1011,20 @@ void beyondArrived(short direction) {                    // you are standing on 
         pos p = player.loc, half = INVALID_POS;
         const short whole = far[p.x][p.y];
         for (short steps = 0; steps < 400 && whole < 30000; steps++) {
-            pmapAt(p)->flags |= pmapAt(p)->flags & DISCOVERED ? 0 : MAGIC_MAPPED;
-            for (short d = 0; d < 8; d++) { const pos q = posNeighborInDirection(p, d); if (isPosInMap(q) && !(pmapAt(q)->flags & DISCOVERED)) pmapAt(q)->flags |= MAGIC_MAPPED; }
-            const short dir = nextStep(far, p, NULL, false);
-            if (dir == NO_DIRECTION) break;
-            p = posNeighborInDirection(p, dir);
+            if (!(pmapAt(p)->flags & DISCOVERED)) magicMapCell(p.x, p.y);
+            for (short d = 0; d < 8; d++) { const pos q = posNeighborInDirection(p, d); if (isPosInMap(q) && !(pmapAt(q)->flags & DISCOVERED)) magicMapCell(q.x, q.y); }
+            pos next = p;
+            for (short d = 0; d < 8; d++) {
+                const pos q = posNeighborInDirection(p, d);
+                if (isPosInMap(q) && far[q.x][q.y] < far[next.x][next.y] && far[q.x][q.y] >= 0 && !(d > 3 && (cellHasTerrainFlag((pos){ p.x, q.y }, T_OBSTRUCTS_DIAGONAL_MOVEMENT) || cellHasTerrainFlag((pos){ q.x, p.y }, T_OBSTRUCTS_DIAGONAL_MOVEMENT)))) next = q;
+            }
+            if (posEq(next, p)) break;
+            p = next;
+            if (cellHasTMFlag(p, TM_IS_SECRET)) discover(p.x, p.y);
             if (far[p.x][p.y] <= whole * 45 / 100 && !isPosInMap(half)) half = p;
         }
         freeGrid(far);
-        pmapAt(rogue.upLoc)->flags |= MAGIC_MAPPED;
+        magicMapCell(rogue.upLoc.x, rogue.upLoc.y);
         // One thing waits on the way.
         const pos q = isPosInMap(half) ? beside(half, 0) : INVALID_POS;
         if (depth > 1 && isPosInMap(q) && distanceBetween(q, player.loc) > 7) switch (rand_range(0, 5)) {

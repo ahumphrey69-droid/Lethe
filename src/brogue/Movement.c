@@ -1886,6 +1886,7 @@ void populateCreatureCostMap(short **costMap, const creature *monst) {
                 currentTenant = monsterAtLoc((pos){ i, j });
                 if (currentTenant
                     && (currentTenant->info.flags & (MONST_IMMUNE_TO_WEAPONS | MONST_INVULNERABLE))
+                    && !(monst == &player && currentTenant->creatureState == MONSTER_ALLY)      // the one who holds your hand
                     && !canPass(monst, currentTenant)) {
 
                     costMap[i][j] = PDS_FORBIDDEN;

@@ -3384,6 +3384,7 @@ extern "C" {
     void removeItemAt(pos loc);
     void pickUpItemAt(pos loc);
     item *addItemToPack(item *theItem);
+    void magicMapCell(short x, short y);
     void aggravateMonsters(short distance, short x, short y, const color *flashColor);
     short getLineCoordinates(pos listOfCoordinates[], const pos originLoc, const pos targetLoc, const bolt *theBolt);
     void getImpactLoc(pos *returnLoc, const pos originLoc, const pos targetLoc,
