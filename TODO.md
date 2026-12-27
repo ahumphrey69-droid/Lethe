@@ -175,6 +175,6 @@ Nothing before the endgame.
 
 ## Last: the endgame
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
-- [ ] The endgame: the crossing on level 25 and the ferryman's price; the far side, 26 to 30; its monsters; the Amulet on 30, three bosses, the stolen food and the climb out; more cursed and more powerful gear beyond the river. Released together. New runs only.
+- [ ] The endgame, as written in [ENDGAME.md](ENDGAME.md). Released together. New runs only. Waits for Arthur's go.
 
 Ideas that are not decided yet live in [IDEAS.md](IDEAS.md). They move here only when Arthur says so.
