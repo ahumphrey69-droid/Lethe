@@ -138,6 +138,12 @@ static void _plotChar(
         v %= inputChar == G_F_BANKWALL ? 2 : 3;
         if (v) glyph = fontIndex(more) + v - 1;
     }
+    if (inputChar == G_WALL && glyph == 258) {                                              // four pictures of the same wall: art/walls
+        unsigned int v = x * 374761393u + y * 668265263u; v = (v ^ (v >> 13)) * 1274126177u; v = (v ^ (v >> 16)) >> 3;
+        if (v % 4) glyph = 460 + v % 4;
+    } else if (glyph >= 256 && (inputChar == G_TORCH || inputChar == G_TURRET || inputChar == G_LEVER || inputChar == G_LEVER_PULLED)) {
+        backRed = backRed * 2 / 5; backGreen = backGreen * 2 / 5; backBlue = backBlue * 2 / 5;      // set in a wall, and as dark as the wall is
+    }
     cells[y][x] = (Cell) {
         channel(foreRed), channel(foreGreen), channel(foreBlue), glyph & 255,
         channel(backRed), channel(backGreen), channel(backBlue), glyph >> 8

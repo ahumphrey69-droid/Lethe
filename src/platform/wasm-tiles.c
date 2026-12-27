@@ -35,7 +35,7 @@ static const char TileProcessing[TILE_ROWS][TILE_COLS+1] = {
     "tttttttttttttttt", "ttttttt#tttttttt", "tttttttttttttttt", "ttttttt#tttttttt",
     "ffsfsfsffsssssss", "ssfsfsffffffffff", "fffffffffffffsff", "ffffffffffffffff",
     "fsssfffffffffffs", "fsffffffffffffff", "ffffssssffssffff", "ffffsfffffssssff",
-    "sssfsssssfssssss", "sssfffsfssssssss", "sssfffffffffffff", "ffffsfffffffffff", "ffffffsssssssfff"
+    "sssfsssssfssssss", "sssfffsfssssssss", "sssfffffffffffff", "ffffsfffffffffff", "ffffffssssssssss"
 };
 
 typedef struct Surface { int w; uint8_t *pixels; } Surface;
@@ -116,8 +116,6 @@ static boolean isTileEmpty(int row, int column) {
 /// We also reduce perceived boldness by applying a custom brightness curve;
 /// it makes the text more legible at the smaller sizes.
 ///
-/// Wall tops are diagonal sine waves, approximately 4 pixels apart.
-///
 /// \param surface the target surface
 /// \param tileWidth width (px) of tiles in the target surface
 /// \param tileHeight height (px) of tiles in the target surface
@@ -134,10 +132,6 @@ static double downscaleTile(Surface *surface, int tileWidth, int tileHeight, int
     // Size of the area the glyph must fit into
     int fitWidth = max(1, baseTileWidth);
     int fitHeight = max(1, baseTileHeight);
-
-    // Number of sine waves that can fit in the tile (for wall tops)
-    const int numHorizWaves = max(2, min(6, round(fitWidth * .25)));
-    const int numVertWaves = max(2, min(11, round(fitHeight * .25)));
 
     // Size of the downscaled glyph
     int glyphWidth, glyphHeight;
@@ -184,7 +178,7 @@ static double downscaleTile(Surface *surface, int tileWidth, int tileHeight, int
     stop4 = TILE_WIDTH;
 
     // corresponding coordinates on the target tile, taking into account centering and sub-pixel positioning
-    shifts = (glyphWidth > MAX_TILE_SIZE ? noShifts : tileShifts[row][column][0][glyphWidth - 1]);
+    shifts = (glyphWidth > MAX_TILE_SIZE || (row == 16 && column == 2) ? noShifts : tileShifts[row][column][0][glyphWidth - 1]);
     map0 = (fitWidth - glyphWidth + (shifts[0] + shifts[1] < 0 ? 1 : 0)) / 2;
     map1 = map0 + glyphWidth * (double)(stop1 - stop0) / (stop4 - stop0) + shifts[0] * 0.1;
     map2 = map0 + glyphWidth * (double)(stop2 - stop0) / (stop4 - stop0) + shifts[2] * 0.1;
@@ -231,7 +225,7 @@ static double downscaleTile(Surface *surface, int tileWidth, int tileHeight, int
     }
 
     // now add sub-pixel positioning (for text tiles, we have shifts[1] == shifts[2] == 0)
-    shifts = (glyphHeight > MAX_TILE_SIZE ? noShifts : tileShifts[row][column][1][glyphHeight - 1]);
+    shifts = (glyphHeight > MAX_TILE_SIZE || (row == 16 && column == 2) ? noShifts : tileShifts[row][column][1][glyphHeight - 1]);
     map1 += shifts[0] * 0.1;
     map2 += shifts[2] * 0.1;
     map3 += shifts[1] * 0.1;
@@ -263,18 +257,6 @@ static double downscaleTile(Surface *surface, int tileWidth, int tileHeight, int
         }
     }
     downscaled:
-
-    // procedural wall tops: diagonal sine waves
-    if ((row == 16 && column == 2 || row == 21 && column == 1 || row == 22 && column == 4) && !optimizing) {
-        for (int y = 0; y < tileHeight; y++) {
-            if (row != 21 && (y > tileHeight / 2 || (values[y * tileWidth] & 0xffffffffU))) break;
-            for (int x = 0; x < tileWidth; x++) {
-                double value = sin(2. * PI * ((double)x / tileWidth * numHorizWaves
-                                            + (double)y / tileHeight * numVertWaves)) / 2. + 0.5;
-                values[y * tileWidth + x] = (uint64_t)round(255 * 255 * value * value) | 0x100000000U;
-            }
-        }
-    }
 
     // convert accumulator to image transparency
     for (int y = 0; y < tileHeight; y++) {

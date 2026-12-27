@@ -25,7 +25,7 @@ const WAYS = { equip: ['Equip', 'e'], remove: ['Take off', 'r'], eat: ['Eat', 'a
 const times = n => n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times', some = (n, one, more = one + 's') => `${n} ${n === 1 ? one : more}`;
 const TALLY = [[n => 'nearly died ' + times(n), 9], [n => 'on fire ' + times(n), 5], [n => 'poisoned ' + times(n), 3], [n => 'paralyzed ' + times(n), 6], [n => 'fell ' + times(n), 5], [n => 'robbed ' + times(n), 8],
   [n => some(n, 'thing') + ' lost to the water', 7], [n => 'cursed ' + times(n), 8], [n => some(n, 'bad potion'), 5], [n => some(n, 'bad scroll'), 5], [n => some(n, 'kill'), 4], [n => some(n, 'sneak attack'), 5], [n => n + ' killed by throwing', 6],
-  [n => some(n, 'loud door'), 3], [n => some(n, 'chest') + ' opened', 4], [n => some(n, 'potion or scroll', 'potions and scrolls') + ' tried unknown', 2], [n => some(n, 'secret') + ' found', 5], [n => `hardest blow struck: ${n}`, 0], [n => `hardest blow taken: ${n}`, 0]];
+  null, [n => some(n, 'chest') + ' opened', 4], [n => some(n, 'potion or scroll', 'potions and scrolls') + ' tried unknown', 2], [n => some(n, 'secret') + ' found', 5], [n => `hardest blow struck: ${n}`, 0], [n => `hardest blow taken: ${n}`, 0]];
 const tallied = (t, all) => (t || []).map((n, i) => ({ n, i, worth: TALLY[i] ? TALLY[i][1] + Math.log2(n || 1) : 0 })).filter(x => x.n > 0 && TALLY[x.i] && (all || TALLY[x.i][1])).sort((a, b) => all ? a.i - b.i : b.worth - a.worth)
   .slice(0, all ? 99 : 6).map(x => TALLY[x.i][0](x.n)).join(' \u00b7 ');
 

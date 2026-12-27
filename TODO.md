@@ -202,9 +202,9 @@ What Claude decided where nothing was settled:
   - A finger costs a quarter of your full health at once and about ten points more over twenty turns. A healing potion stops the bleeding. A second finger can go too, and then there are no rings at all.
   - Negation destroying the rings you wear was in v0.36 and is out again in v0.37 (Arthur, 27 December). The finger stays.
 
-- [ ] Walls 4c (Arthur, 27 December): three rows of soft dark bricks, a few a little lighter, a plain dark top instead of the stripes. The present walls look like written music when a piece stands alone. Looks only, so it reaches running games.
+- [x] v0.38: Walls 4c (Arthur, 27 December): three rows of soft dark bricks, a few a little lighter, a plain dark top instead of the stripes. The present walls look like written music when a piece stands alone. Looks only, so it reaches running games.
 - Dropped (Arthur, 27 December): an aura on armor and weapons that are not identified yet. It gives too much away. The auras stay as they are.
-- [ ] The obituary no longer counts loud doors (Arthur, 27 December).
+- [x] v0.38: The obituary no longer counts loud doors (Arthur, 27 December).
 
 ## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
