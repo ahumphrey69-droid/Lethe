@@ -204,26 +204,6 @@ void trickCut(item *r) {
     if (inflictDamage(NULL, &player, cost, &red, true)) gameOver("Bled to death from a missing finger", true);
 }
 
-// Negation, read aloud or turned on yourself, ends every ring you are wearing.
-boolean trickBurnRings(void) {
-    char name[COLS * 3], buf[COLS * 4];
-    item *const worn[] = { rogue.ringLeft, rogue.ringRight };
-    boolean any = false;
-    for (short i = 0; i < 2; i++) {
-        item *r = worn[i];
-        if (!r) continue;
-        itemName(r, name, false, false, NULL);
-        sprintf(buf, "your %s flares white on your finger, and falls apart.", name);
-        messageWithColor(buf, &itemMessageColor, 0);
-        unequipItem(r, true);
-        if (rogue.swappedIn == r || rogue.swappedOut == r) rogue.swappedIn = rogue.swappedOut = NULL;
-        removeItemFromChain(r, packItems);
-        deleteItem(r);
-        any = true;
-    }
-    return any;
-}
-
 /* ---------- illusions ---------- */
 
 static creature *decoyNumber(short n) {

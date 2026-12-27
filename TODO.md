@@ -200,7 +200,7 @@ What Claude decided where nothing was settled:
   - Chain lightning: other kinds, two to five of them, share a second stroke; the first creature and all its kin take the full one.
   - Ring of Gyges: striking somebody, or hurting them in any way, shows you for five turns. The far side's bosses see you anyway. What the ring calls is always something that does not live on your own floor. None come on level 30.
   - A finger costs a quarter of your full health at once and about ten points more over twenty turns. A healing potion stops the bleeding. A second finger can go too, and then there are no rings at all.
-  - Negation destroys the rings on your fingers, good ones too, instead of leaving an empty band to carry. The charm of negation does not.
+  - Negation destroying the rings you wear was in v0.36 and is out again in v0.37 (Arthur, 27 December). The finger stays.
 
 ## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.

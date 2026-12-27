@@ -181,7 +181,6 @@ void gygesPutOn(struct item *r);
 short trickRingSlots(void);
 boolean trickCutAsks(void);
 void trickCut(struct item *r);
-boolean trickBurnRings(void);
 struct creature *trickTarget(struct creature *m);
 void trickBurst(struct creature *d);
 void trickIllusion(void);

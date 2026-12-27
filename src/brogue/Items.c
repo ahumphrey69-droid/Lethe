@@ -6829,7 +6829,6 @@ static void zapYourself(item *theItem, const bolt *theBolt, const char *name) {
             message("you look down, and there is nobody there.", 0);
             break;
         case BE_NEGATION:
-            trickBurnRings();
             message(negate(&player) ? "the magic runs out of you like water." : "there was no magic on you to lose.", 0);
             break;
         case BE_EMPOWERMENT:
@@ -7529,7 +7528,6 @@ boolean readScroll(item *theItem) {
             break;
         case SCROLL_NEGATION:
             negationBlast("the scroll", DCOLS);
-            trickBurnRings();
             break;
         case SCROLL_SHATTERING:
             messageWithColor("the scroll emits a wave of turquoise light that pierces the nearby walls!", &itemMessageColor, 0);
