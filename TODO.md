@@ -187,6 +187,9 @@ What Claude decided where nothing was settled:
 - [ ] Two more ways out of a cursed ring, any cursed ring (Arthur, 27 December). New runs only.
   - Cut it off, at any time, no scroll needed. The finger is gone for the rest of the run: one ring instead of two. It costs health and bleeds for a while. The ring falls to the floor, still cursed. The obituary remembers it. Asks first.
   - Negation, by scroll or by the wand on yourself, burns out rings you are wearing. You are free, and the ring is a plain band with no power left.
+- [ ] Scroll of illusion (Arthur, 27 December). 2 to 4 decoys that look exactly like you step into the fight, move around and distract. Fragile: any hit ends one. They must really draw the monsters, or the scroll is useless: force it, or make everything lose you. New runs only.
+  - Claude: do both. Everything that is after you, or can see you, loses you at once and is given one of the decoys as its target. When that one bursts it takes the next. With none left it has to notice you again, as if you had just come in. Striking something, or bumping into it, gives you away to that one only.
+  - Claude: the decoys look like fighting and do no damage. They keep moving, away from you, and last about 20 turns. A monster cannot tell them from you; you can, by a mark on the map. The river's own, and whatever the Ring of Gyges called, are fooled like the rest. Bosses are fooled once, by the first decoy only.
 
 ## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
