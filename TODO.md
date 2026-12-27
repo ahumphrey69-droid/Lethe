@@ -177,7 +177,7 @@ What Claude decided where nothing was settled:
   - Arthur: it ALWAYS jumps to the same kind first, if it can. It should take out five jellies. Otherwise 3 to 6 creatures (random), one roll of damage split between them, so a lone enemy takes all of it.
   - Claude, to make both work: creatures of the same kind as the first do not share the damage. Each takes the full roll, and there is no limit to how many. Only other kinds split it. The roll is twice a bolt of lightning. It never makes a jelly divide.
   - Tried on 20,000 pink jellies cut into five (staff at /2, as found): with a dagger all five die to one charge 46% of the time, to two 87%; with a sword 82% and 98%. Split evenly instead, it would need about 8 times a bolt to do the same, and a lone enemy would take 48.
-  - To watch: same kind also means packs of jackals, monkeys and goblins. If that is too much, full damage only for things that split.
+  - Arthur: all of that is fine, packs of jackals included, but it is clearly potent, so it is rare. Weight 4, where lightning and firebolt have 15 each.
 
 ## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
