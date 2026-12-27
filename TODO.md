@@ -202,6 +202,10 @@ What Claude decided where nothing was settled:
   - A finger costs a quarter of your full health at once and about ten points more over twenty turns. A healing potion stops the bleeding. A second finger can go too, and then there are no rings at all.
   - Negation destroying the rings you wear was in v0.36 and is out again in v0.37 (Arthur, 27 December). The finger stays.
 
+- [ ] Walls 4c (Arthur, 27 December): three rows of soft dark bricks, a few a little lighter, a plain dark top instead of the stripes. The present walls look like written music when a piece stands alone. Looks only, so it reaches running games.
+- [ ] The aura on the figure shows whether or not the thing is identified (Arthur, 27 December): hiding it is unrealistic. And +1 and +2 must be easy to see; now they are one and two steps out of nine.
+  - Claude: the aura tells good, bad or magic, and roughly how strong; the number and the name of the rune stay unknown. An unknown rune burns in one color of its own until it is known, since the usual colors would name it. The same for weapons and rings. Looks only.
+
 ## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
 - [x] v0.35: the endgame, as written in [ENDGAME.md](ENDGAME.md). New runs only.
