@@ -54,6 +54,19 @@ const Fx = {
       g.globalAlpha = 1 - k; g.strokeStyle = color; g.lineWidth = width; g.beginPath(); g.ellipse(px, py, r * s.w, r * s.h, 0, 0, 7); g.stroke();
     });
   },
+  // A jump of the lightning, crooked, and never twice the same.
+  arc(from, to, n) {
+    const bends = Array.from({ length: 7 }, (_, i) => i && i < 6 ? (Math.random() - 0.5) * 0.55 : 0);
+    this.add(340, (g, k, at, s) => {
+      const a = at(...from), b = at(...to), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+      g.globalAlpha = 1 - k * k; g.lineCap = g.lineJoin = 'round';
+      for (const [color, w] of [['#5a7dff', 7], ['#eef3ff', 2.5]]) {
+        g.strokeStyle = color; g.lineWidth = w * (1 - k * 0.6); g.beginPath();
+        bends.forEach((v, i) => { const x = a[0] + dx * i / 6 - dy / l * v * s.w, y = a[1] + dy * i / 6 + dx / l * v * s.w; i ? g.lineTo(x, y) : g.moveTo(x, y); });
+        g.stroke();
+      }
+    }, Math.min(10, n - 1) * 45);
+  },
   slash(from, to, color) {
     const turn = Math.atan2(to[1] - from[1], to[0] - from[0]), flip = Math.random() < 0.5 ? 1 : -1;
     this.add(170, (g, k, at, s) => {
@@ -109,6 +122,9 @@ const Fx = {
       case 'knock': this.sparks(x1, y1, '#8d8594', 4, 0.4, 260); break;
       case 'unlock': this.ring(x1, y1, '#ffe2a0', 0.2, 1.1, 420, 3); this.sparks(x1, y1, '#ffe2a0', 10, 0.9, 520); break;
       case 'smash': this.sparks(x1, y1, '#b98a52', 22, 1.5, 560); this.ring(x1, y1, '#ffb14d', 0.3, 3.2, 600, 4); break;
+      case 'fireball': this.sparks(x1, y1, '#ff8a2e', 34, 2.6, 620); this.sparks(x1, y1, '#ffe08a', 16, 1.6, 420); this.ring(x1, y1, '#ffb14d', 0.2, 2.5, 420, 7); this.ring(x1, y1, '#ff5a2a', 0.1, 2.9, 620, 3); break;
+      case 'arc': this.arc(from, to, amount); break;
+      case 'burst': this.ring(x1, y1, '#c9d2ff', 0.2, 1, 380, 2.5); this.sparks(x1, y1, '#c9d2ff', 14, 0.9, 520); break;
       case 'pick': this.word(x1, y1, '·'.repeat(1 + (amount - 1) % 3), '#ffe2a0', 0.5, 340); break;
       case 'paid': this.word(x1, y1, `−${amount.toLocaleString()} gold`, '#ffd76a', 0.5, 1500); this.sparks(x1, y1, '#ffd76a', 12, 1); break;
       case 'snap': Snap.flash(); break;
