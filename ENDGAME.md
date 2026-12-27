@@ -1,6 +1,6 @@
 # The endgame: spec
 
-Arthur decides. **[A]** is decided by Arthur. **[C]** is Claude's proposal; Arthur has said to build with these and change them later. Anything found while building that breaks an [A] stops the work on that part and is asked. Pictures: `art/farside`.
+Read and accepted by Arthur on 27 December 2026, without redlining. Arthur decides. **[A]** is decided by Arthur. **[C]** is Claude's proposal; Arthur has said to build with these and change them later. Anything found while building that breaks an [A] stops the work on that part and is asked. Pictures: `art/farside`.
 
 ## 1. The river, level 25
 - [A] A special level: the crossing. No way on except Charon.
@@ -43,6 +43,8 @@ Arthur decides. **[A]** is decided by Arthur. **[C]** is Claude's proposal; Arth
 
 ## 7. Testing
 - [A] A start at the river with balanced gear and stats, found by test runs. Many of them.
+- [A] Every key boss and event can be tested by itself, without grinding up to it.
+- [C] So the test page is a list of places to start, each with any of the three kits: the river with the toll in hand, and short of it; each of 26 to 29; one creature of your choice in an empty room; forgetting, at each stage; the farm; the snap and the Hecatoncheir; the way out with Thanatos behind you; Cerberus; the climb from 24; each of the three endings. "Again" puts you back at the same start with one tap.
 - [C] Three kits, from what levels 1 to 24 hand out on average: sword and armor, staffs, a companion. These runs do not count in Past lives.
 - Must always hold: every level can be crossed both ways; closing rock never closes the last way; Thanatos can always be outrun; the same moves give the same game, after a reload too; levels 1 to 24 play as before.
 
