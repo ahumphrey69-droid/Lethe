@@ -875,19 +875,10 @@ static void underfoot(void) {
             if (!by.slid) { by.slid = true; message("your feet go out from under you, and you slide.", 0); }
         }
     }
-    if (AT(p, LIQUID) == B_LETHE || AT(p, LIQUID) == B_SLEEPER) {
-        for (item *it = packItems->nextItem; it; it = it->nextItem) {
-            if (!(it->flags & ITEM_CURSED) && !((it->category & (WEAPON | ARMOR | RING)) && it->enchant1 < 0)) continue;
-            char name[COLS * 3], buf[COLS * 4];
-            itemName(it, name, false, false, NULL);
-            it->flags &= ~ITEM_CURSED;
-            if (it->enchant1 < 0) it->enchant1 = 0;
-            if (rogue.armor == it) recalculateEquipmentBonuses();
-            by.memory -= 200;
-            sprintf(buf, "the river takes the curse out of your %s, and something out of you.", name);
-            messageWithColor(buf, &goodMessageColor, 0);
-            break;
-        }
+    if (AT(p, LIQUID) == B_LETHE || AT(p, LIQUID) == B_SLEEPER) {        // the same as a scroll of remove curse
+        boolean any = false;
+        for (item *it = packItems->nextItem; it; it = it->nextItem) if (it->flags & ITEM_CURSED) { it->flags &= ~ITEM_CURSED; any = true; }
+        if (any) { message("your pack glows with a cleansing light, and a malevolent energy disperses.", 0); rogue.disturbed = true; }
     }
 }
 

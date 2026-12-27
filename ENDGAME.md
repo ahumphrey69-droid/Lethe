@@ -6,7 +6,7 @@ Read and accepted by Arthur on 27 December 2026, without redlining. Arthur decid
 - [A] A special level: the crossing. No way on except Charon.
 - [A] The toll is 60% of all gold that spawned in the run. Short of it, go back up and find more. No paying in goods.
 - [C] He names the figure. He takes the toll, not the rest. The way back is free.
-- [C] Lethe water: lifts curses from what you carry, costs memory.
+- [A] Lethe water: stepping in is a free scroll of remove curse, with its usual words. No plus is given and no memory taken.
 
 ## 2. Beyond, levels 26 to 30
 - [A] No food, no eating, no hunger. Only forgetting counts. Coming back, hunger goes on from where it stood.
