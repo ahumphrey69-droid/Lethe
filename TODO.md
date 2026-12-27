@@ -171,10 +171,11 @@ What Claude decided where nothing was settled:
 
 ## Still open
 - [ ] After playing: which endings read badly or say something untrue?
-Nothing before the endgame.
+- [ ] Staff of fireball (Arthur, 27 December). Bursts on the first thing it hits: fire and damage in a small circle, and a blast that throws creatures back a square or two, harder against walls. It lights grass and gas like any fire. It catches you and your companions if you are too close. New runs only. To settle: the numbers, and how rare it is beside the staff of firebolt.
 
 ## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
-- [ ] The endgame, as written in [ENDGAME.md](ENDGAME.md). Released together. New runs only. Waits for Arthur's go.
+- [x] v0.35: the endgame, as written in [ENDGAME.md](ENDGAME.md). New runs only.
+- [ ] Test each boss and event on its own, when Arthur asks.
 
 Ideas that are not decided yet live in [IDEAS.md](IDEAS.md). They move here only when Arthur says so.
