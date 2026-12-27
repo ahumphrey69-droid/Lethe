@@ -173,7 +173,11 @@ What Claude decided where nothing was settled:
 ## Still open
 - [ ] After playing: which endings read badly or say something untrue?
 - [ ] Staff of fireball (Arthur, 27 December). Bursts on the first thing it hits: fire and damage in a small circle, and a blast that throws creatures back a square or two, harder against walls. It lights grass and gas like any fire. It catches you and your companions if you are too close. New runs only. To settle: the numbers, and how rare it is beside the staff of firebolt.
-- [ ] Staff of chain lightning (Arthur, 27 December). Beside the staff of lightning, which stays a straight line with full damage to everything in it. Hits one target, then jumps to the nearest within about three squares, 3 to 6 creatures in all (random). The damage is rolled once and split evenly between however many it reaches, so one enemy alone takes all of it: strong on purpose. It never jumps to whoever cast it; it does jump to companions. Over water it reaches further. Enchanting raises the total. New runs only. To settle: the total (first try: twice a bolt of lightning), and whether it belongs only beyond level 25.
+- [ ] Staff of chain lightning (Arthur, 27 December). **What it is for: wiping out jellies and anything else that splits.** Beside the staff of lightning, which stays a straight line. Hits one target, then jumps, about three squares at a time and further over water. Never onto whoever cast it; onto companions, yes. New runs only.
+  - Arthur: it ALWAYS jumps to the same kind first, if it can. It should take out five jellies. Otherwise 3 to 6 creatures (random), one roll of damage split between them, so a lone enemy takes all of it.
+  - Claude, to make both work: creatures of the same kind as the first do not share the damage. Each takes the full roll, and there is no limit to how many. Only other kinds split it. The roll is twice a bolt of lightning. It never makes a jelly divide.
+  - Tried on 20,000 pink jellies cut into five (staff at /2, as found): with a dagger all five die to one charge 46% of the time, to two 87%; with a sword 82% and 98%. Split evenly instead, it would need about 8 times a bolt to do the same, and a lone enemy would take 48.
+  - To watch: same kind also means packs of jackals, monkeys and goblins. If that is too much, full damage only for things that split.
 
 ## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
