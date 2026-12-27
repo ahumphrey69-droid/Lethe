@@ -6,6 +6,7 @@ Each round is tested at both Duo sizes and uploaded on its own, so a problem in 
 Rules for every round: a run in progress must survive the update; add sideways, not upward (new ways to play, not bigger numbers);
 no levels or experience; the game must be fully playable muted, on a phone, with one thumb.
 Everything applies to everything, whenever it is possible, makes sense and is not undue work (Arthur). A new thing should use the numbers and systems that already exist before it gets a rule of its own.
+An item that turns out too strong is not weakened first: it can be moved beyond level 25, where it is only found late (Arthur, 27 December).
 
 ## Round 1, v0.6: fighting feels right (done)
 - [x] Throw button beside Go when looking at an enemy: "Throw dart (15)". Remembers the last choice; hold to pick another.
@@ -172,6 +173,7 @@ What Claude decided where nothing was settled:
 ## Still open
 - [ ] After playing: which endings read badly or say something untrue?
 - [ ] Staff of fireball (Arthur, 27 December). Bursts on the first thing it hits: fire and damage in a small circle, and a blast that throws creatures back a square or two, harder against walls. It lights grass and gas like any fire. It catches you and your companions if you are too close. New runs only. To settle: the numbers, and how rare it is beside the staff of firebolt.
+- [ ] Staff of chain lightning (Arthur, 27 December). Beside the staff of lightning, which stays a straight line with full damage to everything in it. Hits one target, then jumps to the nearest within about three squares, 3 to 6 creatures in all (random). The damage is rolled once and split evenly between however many it reaches, so one enemy alone takes all of it: strong on purpose. It never jumps to whoever cast it; it does jump to companions. Over water it reaches further. Enchanting raises the total. New runs only. To settle: the total (first try: twice a bolt of lightning), and whether it belongs only beyond level 25.
 
 ## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
