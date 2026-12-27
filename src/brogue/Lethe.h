@@ -158,6 +158,52 @@ boolean legendMayLetGo(const struct item *theItem);
 boolean legendMayTakeUp(const struct item *theItem);
 
 extern letheState lethe;
+
+/* ---------- Beyond.c ---------- */
+#define RIVER 25
+#define HOME 30
+enum cerberusMoods { CERB_LETS_IN, CERB_EATS, CERB_FIGHTS };
+typedef struct beyondState {
+    pos up, down, in;                   // while a level is dug
+    pos last, cameFrom, burst;
+    short lastDepth, deepest;
+    boolean paid, crossed, back, snapped, taken, giantDead, phobetor, erinyes, slid, horse, begun, passed;
+    short who;                          // 0 a child, 1 a wife
+    short memory, stage, finds, noticed, homeTurns, song, home;
+    unsigned long nextHint, nextHand, nextKeres, nextMadness, nextTouch;
+    short thanatosIn, burstIn, fear, fearLeft;
+    short cerb, stolen[8], eatAll, eatLeft;
+    struct creature *loved, *thanatos, *cerberus, *giant;
+    boolean saidDepth[50], climbed[50];
+} beyondState;
+extern beyondState by;
+boolean beyondHere(void);
+void beyondNewGame(void);
+void beyondDig(void);
+pos beyondStairsPlaced(void);
+void beyondPopulate(void);
+boolean beyondWander(void);
+boolean beyondPeace(const struct creature *a, const struct creature *b);
+boolean beyondTruth(pos loc);
+void beyondGone(const struct creature *monst);
+boolean beyondFreed(struct creature *monst);
+boolean beyondStory(char *buf, const struct creature *monst);
+void beyondForget(short amount);
+boolean beyondMeets(struct creature *monst, boolean *acted);
+void beyondHurt(struct creature *attacker, struct creature *defender, short damage);
+void beyondDied(struct creature *monst);
+boolean beyondMayGo(short direction);
+boolean beyondOut(void);
+void beyondLeaving(void);
+boolean beyondFollows(const struct creature *monst, short from, short to);
+void beyondArrived(short direction);
+void beyondTurn(void);
+boolean beyondBumps(pos loc);
+void beyondBump(pos loc, boolean *acted);
+boolean beyondSolid(void);
+boolean beyondNoHunger(void);
+const short *beyondLight(void);
+boolean beyondEnding(char *buf, const char *how);
 extern boolean letheThrown;
 extern const color tellingColor;
 

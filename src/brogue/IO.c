@@ -1100,7 +1100,7 @@ static enum monsterTypes randomAnimateMonster(void) {
     static enum monsterTypes animate[NUMBER_MONSTER_KINDS];
 
     if (listLength == 0) {
-        for (int i=0; i < NUMBER_MONSTER_KINDS; i++) {
+        for (int i=0; i < KINDS_THIS_SIDE; i++) {
             if (!(monsterCatalog[i].flags & (MONST_INANIMATE | MONST_INVULNERABLE))) {
                 animate[listLength++] = i;
             }
@@ -3513,6 +3513,9 @@ void message(const char *msg, unsigned long flags) {
     if (msg == NULL || !msg[0]) {
         return;
     }
+#ifdef LETHE_TEST
+    { extern boolean lethe_trace; if (lethe_trace && !rogue.playbackMode) printf("MSG %s\n", msg[0] == COLOR_ESCAPE ? msg + 4 : msg); }
+#endif
 
     assureCosmeticRNG;
 

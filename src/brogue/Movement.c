@@ -541,6 +541,8 @@ void becomeAllyWith(creature *monst) {
 void freeCaptive(creature *monst) {
     char buf[COLS * 3], monstName[COLS];
 
+    if (beyondFreed(monst)) return;
+
     becomeAllyWith(monst);
     monsterName(monstName, monst, false);
     sprintf(buf, monst->given[0] ? "you free %s, who will go with you." : "you free the grateful %s and gain a faithful ally.", monstName);
@@ -921,6 +923,13 @@ boolean playerMoves(short direction) {
         defender = monsterAtLoc((pos){ newX, newY });
     }
 
+    if (defender && !player.status[STATUS_CONFUSED] && !diagonalBlocked(x, y, newX, newY, false)) {
+        boolean acted;
+        if (beyondMeets(defender, &acted)) {
+            if (!acted) cancelKeystroke();
+            return acted;
+        }
+    }
     if (!player.status[STATUS_CONFUSED] && !defender && !diagonalBlocked(x, y, newX, newY, false)) {
         boolean acted;
         if (letheBump((pos){ newX, newY }, &acted)) {
@@ -2316,6 +2325,7 @@ boolean proposeOrConfirmLocation(pos target, char *failureMessage) {
 
 boolean useStairs(short stairDirection) {
     boolean succeeded = false;
+    if (!beyondMayGo(stairDirection)) return false;
     //screenDisplayBuffer fromBuf, toBuf;
 
     if (stairDirection == 1) {
@@ -2338,8 +2348,12 @@ boolean useStairs(short stairDirection) {
         }
         succeeded = true;
     } else {
-        if (rogue.depthLevel > 1 || numberOfMatchingPackItems(AMULET, 0, 0, false)) {
+        if (rogue.depthLevel > 1 || beyondOut()) {
             rogue.cursorLoc = INVALID_POS;
+            if (by.home) {
+                gameOver(by.home == 2 ? (by.who ? "Brought his wife home" : "Brought his child home") : "Came home alone", true);
+                return true;
+            }
             rogue.depthLevel--;
             if (rogue.depthLevel == 0) {
                 victory(false);
@@ -2350,9 +2364,6 @@ boolean useStairs(short stairDirection) {
             }
             succeeded = true;
         } else {
-            confirmMessages();
-            messageWithColor("The dungeon exit is magically sealed!", &lightBlue, 0);
-            messageWithColor("(Only the bearer of the Amulet of Yendor may pass.)", &backgroundMessageColor, 0);
         }
     }
 

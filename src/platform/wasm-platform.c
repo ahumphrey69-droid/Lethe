@@ -68,6 +68,7 @@ static int fontIndex(enum displayGlyph glyph) {
     if (glyph == G_ROPE) return 0x9e;
     if (glyph == G_COUNTERWEIGHT) return 0x9f;
     if (glyph >= G_FUNGUS && glyph <= G_JUNK) return floorPicture(glyph, 0, 0);
+    if (glyph >= G_F_SHINGLE) return 384 + glyph - G_F_SHINGLE;
 
     if (glyph < 128) {
         // ASCII characters map directly
@@ -131,6 +132,12 @@ static void _plotChar(
     short backRed, short backGreen, short backBlue
 ) {
     int glyph = inputChar >= G_FUNGUS && inputChar <= G_JUNK ? floorPicture(inputChar, x, y) : fontIndex(inputChar);
+    if (inputChar == G_F_SHINGLE || inputChar == G_F_ASH || inputChar == G_F_GRASSY || inputChar == G_F_BANKWALL) {     // these have more than one picture
+        unsigned int v = x * 374761393u + y * 668265263u; v = (v ^ (v >> 13)) * 1274126177u; v = (v ^ (v >> 16)) >> 3;
+        const enum displayGlyph more = inputChar == G_F_SHINGLE ? G_F_SHINGLE2 : inputChar == G_F_ASH ? G_F_ASH2 : inputChar == G_F_GRASSY ? G_F_GRASSY2 : G_F_BANKWALL2;
+        v %= inputChar == G_F_BANKWALL ? 2 : 3;
+        if (v) glyph = fontIndex(more) + v - 1;
+    }
     cells[y][x] = (Cell) {
         channel(foreRed), channel(foreGreen), channel(foreBlue), glyph & 255,
         channel(backRed), channel(backGreen), channel(backBlue), glyph >> 8
@@ -669,7 +676,7 @@ void uiRunEnded(const char *how, int won) {
     put("{\"how\":");
     putText(how);
     put(",\"won\":%i,\"quit\":%s,\"depth\":%i,\"deepest\":%i,\"turns\":%lu,\"gold\":%li,\"seed\":\"%llu\",\"gear\":[", won, rogue.quit ? "true" : "false",
-        rogue.depthLevel, rogue.deepestLevel, rogue.absoluteTurnNumber, rogue.gold, (unsigned long long) rogue.seed);
+        won ? rogue.deepestLevel : rogue.depthLevel, rogue.deepestLevel, rogue.absoluteTurnNumber, rogue.gold, (unsigned long long) rogue.seed);
     item *const worn[] = { rogue.weapon, rogue.armor, rogue.ringLeft, rogue.ringRight };
     int count = 0;
     for (int i = 0; i < 4; i++) {
@@ -878,6 +885,12 @@ EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
         case 13: { pmapAt(player.loc)->flags &= ~HAS_PLAYER; player.loc = (pos){ a, b }; pmapAt(player.loc)->flags |= HAS_PLAYER; updateVision(true); return 1; }
         case 14: return player.loc.x * 100 + player.loc.y;
         case 15: lethe.levels[rogue.depthLevel].secret = a; return a;
+        case 60: { extern short lethe_begin; lethe_begin = a; return a; }
+        case 61: return a == 0 ? by.memory : a == 1 ? by.homeTurns : a == 2 ? by.taken * 100 + by.snapped * 10 + by.giantDead : a == 3 ? (by.loved ? by.loved->loc.x * 100 + by.loved->loc.y : -1) : a == 4 ? (by.thanatos ? by.thanatos->loc.x * 100 + by.thanatos->loc.y : -1) : a == 5 ? by.cerb : a == 6 ? (by.giant ? by.giant->currentHP : -1) : a == 7 ? (by.cerberus ? by.cerberus->loc.x * 100 + by.cerberus->loc.y : -1) : a == 8 ? by.noticed : a == 9 ? by.who : a == 10 ? by.eatLeft : a == 11 ? by.song : a == 12 ? (by.back * 10 + by.crossed) : by.stage;
+        case 62: by.memory = a; return a;
+        case 64: { static char row[DCOLS + 1]; for (short y = 0; y < DROWS; y++) { for (short x = 0; x < DCOLS; x++) { const pos p = { x, y }; const creature *m = monsterAtLoc(p); row[x] = posEq(p, player.loc) ? '@' : m ? 'A' + (m->info.monsterID % 26) : (pmap[x][y].flags & HAS_STAIRS) ? '>' : itemAtLoc(p) ? '!' : cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY) ? '#' : cellHasTerrainFlag(p, T_PATHING_BLOCKER) ? '~' : pmap[x][y].layers[SURFACE] ? '"' : pmap[x][y].layers[LIQUID] ? '-' : '.'; } printf("%s\n", row); } return 1; }
+        case 65: { static char row[DCOLS + 1]; for (short y = 0; y < DROWS; y++) { for (short x = 0; x < DCOLS; x++) { const pos p = { x, y }; const creature *m = monsterAtLoc(p); row[x] = posEq(p, player.loc) ? '@' : !(pmap[x][y].flags & (DISCOVERED | MAGIC_MAPPED)) ? '?' : m ? 'A' + (m->info.monsterID % 26) : (pmap[x][y].flags & HAS_STAIRS) ? '>' : itemAtLoc(p) ? '!' : cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY) ? '#' : cellHasTerrainFlag(p, T_PATHING_BLOCKER) ? '~' : pmap[x][y].layers[SURFACE] ? '"' : pmap[x][y].layers[LIQUID] ? '-' : '.'; } printf("%s\n", row); } return 1; }
+        case 63: { int n = 0; for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *m = nextCreature(&it); if (a < 0) { printf("  %s hp %i at %i,%i state %i\n", m->info.monsterName, m->currentHP, m->loc.x, m->loc.y, m->creatureState); n++; } else if (m->info.monsterID == a) n++; } return n; }
         case 1: pmapAt(east)->layers[DUNGEON] = SECRET_DOOR; pmapAt(east)->flags |= DISCOVERED; return 1;
         case 2: { creature *m = generateMonster(a, false, false); pos p; getQualifyingLocNear(&p, player.loc, true, 0, T_PATHING_BLOCKER, HAS_PLAYER | HAS_MONSTER, false, false); m->loc = p; pmapAt(p)->flags |= HAS_MONSTER; m->creatureState = b == 9 ? MONSTER_WANDERING : b; if (b == 9) { m->bookkeepingFlags |= MB_CAPTIVE; letheChristen(m); } return p.x * 100 + p.y; }
         case 3: return pmapAt(east)->layers[DUNGEON];

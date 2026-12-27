@@ -111,7 +111,7 @@ static short lettingDown(const creature *monst) {
     const pcell *cell = pmapAt(monst->loc);
     if (cellHasTerrainFlag(monst->loc, T_IS_DEEP_WATER)) return swims ? 0 : 3;
     if (cell->layers[LIQUID] == SHALLOW_WATER || cell->layers[SURFACE] == FLOOD_WATER_SHALLOW) return swims ? 0 : 2;
-    if (cell->layers[LIQUID] == MUD) return swims && monst != &player ? 0 : 2;
+    if (cell->layers[LIQUID] == MUD || cell->layers[LIQUID] == B_MIRE) return swims && monst != &player ? 0 : 2;
     return 0;
 }
 
@@ -180,7 +180,7 @@ boolean attackHit(const creature *attacker, const creature *defender) {
     if (told > rogue.absoluteTurnNumber) told = 0;          // another game
     if (defender == &player && roll < chance && roll >= firmChance && !rogue.blockCombatText && (!told || rogue.absoluteTurnNumber >= told + 15)) {      // it is your footing that did it, and you should know, now and then
         told = rogue.absoluteTurnNumber;
-        combatMessage(letheDeep(&player) ? "you flounder in the deep water, too slow to dodge" : pmapAt(player.loc)->layers[LIQUID] == MUD ? "the mud holds you a moment too long" : "the water slows you a moment too long", 0);
+        combatMessage(letheDeep(&player) ? "you flounder in the deep water, too slow to dodge" : pmapAt(player.loc)->layers[LIQUID] == MUD || pmapAt(player.loc)->layers[LIQUID] == B_MIRE ? "the mud holds you a moment too long" : "the water slows you a moment too long", 0);
     }
     return roll < chance;
 }

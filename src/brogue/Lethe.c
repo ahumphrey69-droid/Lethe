@@ -344,6 +344,7 @@ void letheStashChest(void) {
 
 // Someone is gone for good. Forget them, or a stranger who happens to be put in the same place in memory would be taken for them.
 void letheGone(const creature *monst) {
+    beyondGone(monst);
     for (short i = 0; i < 50; i++) if (lethe.levels[i].owner == monst) lethe.levels[i].owner = NULL;
     if (lethe.grudge == monst) lethe.grudge = NULL;
 }
@@ -721,6 +722,7 @@ static void openChest(short how) {
 /* ---------- Walking into things ---------- */
 
 // Up to two things to do about it, or neither. The answer goes into the recording, so that a replay gives the same one.
+static const char *thirdChoice = "Leave it";
 static short choose(char *prompt, const char *first, const char *second) {
     if (rogue.playbackMode) {
         rogueEvent theEvent;
@@ -728,7 +730,7 @@ static short choose(char *prompt, const char *first, const char *second) {
         return theEvent.param1 == '2' ? 2 : 1;
     }
     if (rogue.autoPlayingLevel) return 0;
-    const char *const labels[3] = { first, second, "Leave it" };
+    const char *const labels[3] = { first, second, thirdChoice };
     brogueButton buttons[3] = {{{0}}};
     short count = 0;
     for (short i = 0; i < 3; i++) {
@@ -752,6 +754,13 @@ static short choose(char *prompt, const char *first, const char *second) {
     if (answer < 0 || answer == count - 1) return 0;
     recordKeystroke('1' + answer, false, false);
     return answer + 1;
+}
+
+short letheChoose(char *prompt, const char *first, const char *second, const char *third) {
+    thirdChoice = third;
+    const short answer = choose(prompt, first, second);
+    thirdChoice = "Leave it";
+    return answer;
 }
 
 static void bumpChest(boolean *acted) {
@@ -839,7 +848,7 @@ static void bumpVoice(pos door, boolean *acted) {
     playerTurnEnded();
 }
 
-boolean letheCanBump(pos loc) { return IS_CHEST(pmapAt(loc)->layers[DUNGEON]) || cellHasTerrainType(loc, VOICE_DOOR); }
+boolean letheCanBump(pos loc) { return IS_CHEST(pmapAt(loc)->layers[DUNGEON]) || cellHasTerrainType(loc, VOICE_DOOR) || beyondBumps(loc); }
 
 boolean letheForceChest(pos loc) {
     if (!IS_CHEST(pmapAt(loc)->layers[DUNGEON]) || !posEq(HERE->chest, loc)) return false;
@@ -968,7 +977,7 @@ boolean letheBump(pos loc, boolean *acted) {
     extern short letheHold;
     if (!letheCanBump(loc)) return false;
     letheHold++;                    // one answer, up to eight turns
-    if (IS_CHEST(pmapAt(loc)->layers[DUNGEON])) bumpChest(acted); else bumpVoice(loc, acted);
+    if (beyondBumps(loc)) beyondBump(loc, acted); else if (IS_CHEST(pmapAt(loc)->layers[DUNGEON])) bumpChest(acted); else bumpVoice(loc, acted);
     letheHold--;
     return true;
 }
@@ -1080,6 +1089,7 @@ void letheTurn(void) {
     if (here->sanctuary && !cellHasTerrainFlag(player.loc, T_SACRED)) letheDesecrate();
     letheEndingTurn();
     letheRemembers();
+    beyondTurn();
     if (rogue.gameHasEnded || !here->room || here->met) return;
     for (short i = max(0, player.loc.x - 9); i <= min(DCOLS - 1, player.loc.x + 9); i++) {
         for (short j = max(0, player.loc.y - 9); j <= min(DROWS - 1, player.loc.y + 9); j++) {

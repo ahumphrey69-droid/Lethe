@@ -313,6 +313,154 @@ color *dynamicColors[NUMBER_DYNAMIC_COLORS] = {
     &chasmEdgeBackColor
 };
 
+// beyond the river
+const color fsb_shoreFore = {46, 49, 53, 8, 8, 8, 4, false};
+const color fsb_shoreBack = {8, 9, 11, 5, 5, 5, 2, false};
+const color fsb_bankwallFore = {37, 40, 45, 8, 8, 8, 4, false};
+const color fsb_bankwallBack = {14, 15, 18, 5, 5, 5, 2, false};
+const color fsb_letheFore = {73, 81, 84, 8, 8, 8, 4, true};
+const color fsb_letheBack = {15, 20, 24, 5, 5, 5, 2, false};
+const color fsb_sleeperFore = {73, 81, 84, 8, 8, 8, 4, true};
+const color fsb_sleeperBack = {15, 20, 24, 5, 5, 5, 2, false};
+const color fsb_lethe_deepFore = {36, 44, 47, 8, 8, 8, 4, true};
+const color fsb_lethe_deepBack = {8, 12, 15, 5, 5, 5, 2, false};
+const color fsb_jettyFore = {63, 52, 38, 8, 8, 8, 4, false};
+const color fsb_jettyBack = {10, 8, 5, 5, 5, 5, 2, false};
+const color fsb_stoneFore = {60, 63, 68, 8, 8, 8, 4, false};
+const color fsb_stoneBack = {8, 9, 11, 5, 5, 5, 2, false};
+const color fsb_boat_downFore = {85, 77, 54, 8, 8, 8, 4, false};
+const color fsb_boat_downBack = {15, 20, 24, 5, 5, 5, 2, false};
+const color fsb_boat_upFore = {85, 77, 54, 8, 8, 8, 4, false};
+const color fsb_boat_upBack = {15, 20, 24, 5, 5, 5, 2, false};
+const color fsb_earthFore = {35, 38, 32, 8, 8, 8, 4, false};
+const color fsb_earthBack = {11, 13, 10, 8, 8, 8, 4, false};
+const color fsb_rootwallFore = {49, 45, 40, 8, 8, 8, 4, false};
+const color fsb_rootwallBack = {11, 10, 9, 5, 5, 5, 2, false};
+const color fsb_asphodelFore = {91, 90, 81, 8, 8, 8, 4, false};
+const color fsb_asphodel_lowFore = {72, 71, 61, 8, 8, 8, 4, false};
+const color fsb_mireFore = {54, 56, 33, 8, 8, 8, 4, false};
+const color fsb_mireBack = {14, 15, 6, 5, 5, 5, 2, false};
+const color fsb_poplarFore = {79, 77, 71, 8, 8, 8, 4, false};
+const color fsb_poplarBack = {11, 13, 10, 5, 5, 5, 2, false};
+const color fsb_well_downFore = {66, 71, 82, 8, 8, 8, 4, false};
+const color fsb_well_downBack = {4, 5, 7, 5, 5, 5, 2, false};
+const color fsb_well_upFore = {85, 77, 54, 8, 8, 8, 4, false};
+const color fsb_well_upBack = {4, 5, 7, 5, 5, 5, 2, false};
+const color fsb_frostFore = {30, 42, 50, 8, 8, 8, 4, false};
+const color fsb_frostBack = {8, 13, 18, 8, 8, 8, 4, false};
+const color fsb_icewallFore = {62, 77, 88, 8, 8, 8, 4, false};
+const color fsb_icewallBack = {11, 20, 27, 5, 5, 5, 2, false};
+const color fsb_iceFore = {56, 76, 90, 8, 8, 8, 4, false};
+const color fsb_iceBack = {11, 23, 32, 5, 5, 5, 2, false};
+const color fsb_wailFore = {66, 84, 95, 8, 8, 8, 4, false};
+const color fsb_wailBack = {11, 23, 32, 5, 5, 5, 2, false};
+const color fsb_ashFore = {56, 54, 59, 8, 8, 8, 4, false};
+const color fsb_ashBack = {11, 9, 13, 5, 5, 5, 2, false};
+const color fsb_ashprintFore = {78, 75, 80, 8, 8, 8, 4, false};
+const color fsb_ashprintBack = {11, 9, 13, 5, 5, 5, 2, false};
+const color fsb_basaltFore = {36, 33, 44, 8, 8, 8, 4, false};
+const color fsb_basaltBack = {5, 4, 8, 5, 5, 5, 2, false};
+const color fsb_coldfireFore = {50, 71, 100, 8, 8, 8, 4, true};
+const color fsb_coldfireBack = {5, 8, 19, 5, 5, 5, 2, false};
+const color fsb_mudshoreFore = {37, 35, 32, 8, 8, 8, 4, false};
+const color fsb_mudshoreBack = {7, 7, 6, 5, 5, 5, 2, false};
+const color fsb_skullwallFore = {65, 62, 55, 8, 8, 8, 4, false};
+const color fsb_skullwallBack = {8, 7, 6, 5, 5, 5, 2, false};
+const color fsb_styxFore = {54, 58, 64, 8, 8, 8, 4, false};
+const color fsb_styxBack = {3, 3, 5, 5, 5, 5, 2, false};
+const color fsb_rockFore = {56, 29, 30, 8, 8, 8, 4, false};
+const color fsb_rockBack = {17, 8, 9, 5, 5, 5, 2, false};
+const color fsb_rock2Fore = {56, 29, 30, 8, 8, 8, 4, false};
+const color fsb_rock2Back = {14, 7, 8, 5, 5, 5, 2, false};
+const color fsb_ribwallFore = {69, 39, 37, 8, 8, 8, 4, false};
+const color fsb_ribwallBack = {18, 6, 8, 5, 5, 5, 2, false};
+const color fsb_springFore = {85, 91, 100, 8, 8, 8, 4, false};
+const color fsb_springBack = {6, 8, 11, 5, 5, 5, 2, false};
+const color fsb_spring_dryFore = {35, 39, 45, 8, 8, 8, 4, false};
+const color fsb_spring_dryBack = {6, 8, 11, 5, 5, 5, 2, false};
+const color fsb_toyFore = {88, 63, 35, 8, 8, 8, 4, false};
+const color fsb_ribbonFore = {88, 48, 54, 8, 8, 8, 4, false};
+const color fsb_grassFore = {47, 69, 31, 6, 6, 6, 3, false};
+const color fsb_grassBack = {17, 29, 13, 5, 5, 5, 2, false};
+const color fsb_daisyFore = {100, 96, 88, 3, 3, 3, 1, false};
+const color fsb_daisyBack = {17, 29, 13, 5, 5, 5, 2, false};
+const color fsb_hayFore = {94, 80, 38, 8, 8, 8, 4, false};
+const color fsb_hayBack = {42, 31, 11, 5, 5, 5, 2, false};
+const color fsb_mownFore = {85, 75, 45, 8, 8, 8, 4, false};
+const color fsb_mownBack = {34, 32, 12, 5, 5, 5, 2, false};
+const color fsb_pathFore = {80, 71, 55, 8, 8, 8, 4, false};
+const color fsb_pathBack = {30, 24, 16, 5, 5, 5, 2, false};
+const color fsb_plankFore = {60, 42, 26, 8, 8, 8, 4, false};
+const color fsb_plankBack = {29, 19, 11, 5, 5, 5, 2, false};
+const color fsb_hwallFore = {85, 78, 64, 8, 8, 8, 4, false};
+const color fsb_hwallBack = {42, 34, 24, 5, 5, 5, 2, false};
+const color fsb_windowFore = {100, 91, 65, 8, 8, 8, 4, false};
+const color fsb_windowBack = {48, 39, 27, 5, 5, 5, 2, false};
+const color fsb_hdoorFore = {73, 44, 25, 8, 8, 8, 4, false};
+const color fsb_hdoorBack = {16, 10, 6, 5, 5, 5, 2, false};
+const color fsb_fenceFore = {95, 92, 84, 8, 8, 8, 4, false};
+const color fsb_fenceBack = {18, 31, 13, 5, 5, 5, 2, false};
+const color fsb_gateFore = {95, 92, 84, 8, 8, 8, 4, false};
+const color fsb_gateBack = {30, 24, 16, 5, 5, 5, 2, false};
+const color fsb_appleFore = {44, 67, 32, 8, 8, 8, 4, false};
+const color fsb_appleBack = {17, 29, 13, 5, 5, 5, 2, false};
+const color fsb_swingFore = {78, 60, 41, 2, 2, 2, 1, false};
+const color fsb_swingBack = {17, 29, 13, 5, 5, 5, 2, false};
+const color fsb_washingFore = {100, 100, 100, 2, 2, 2, 1, false};
+const color fsb_washingBack = {17, 29, 13, 5, 5, 5, 2, false};
+const color fsb_wellhouseFore = {81, 77, 69, 2, 2, 2, 1, false};
+const color fsb_wellhouseBack = {17, 29, 13, 5, 5, 5, 2, false};
+const color fsb_tableFore = {94, 86, 71, 2, 2, 2, 1, false};
+const color fsb_tableBack = {29, 19, 11, 5, 5, 5, 2, false};
+const color fsb_hearthFore = {100, 71, 35, 2, 2, 2, 1, false};
+const color fsb_hearthBack = {29, 19, 11, 5, 5, 5, 2, false};
+const color fsb_bedFore = {79, 84, 94, 2, 2, 2, 1, false};
+const color fsb_bedBack = {29, 19, 11, 5, 5, 5, 2, false};
+const color fsb_cotFore = {66, 82, 77, 2, 2, 2, 1, false};
+const color fsb_cotBack = {29, 19, 11, 5, 5, 5, 2, false};
+const color fsb_horseFore = {88, 63, 35, 2, 2, 2, 1, false};
+const color fsb_horseBack = {29, 19, 11, 5, 5, 5, 2, false};
+const color fsb_henFore = {96, 89, 77, 10, 10, 10, 5, false};
+const color fsb_goatFore = {95, 94, 92, 2, 2, 2, 1, false};
+const color fsb_catFore = {91, 64, 31, 2, 2, 2, 1, false};
+const color fsb_dogFore = {79, 55, 33, 2, 2, 2, 1, false};
+const color fsb_mowerFore = {23, 19, 25, 0, 0, 0, 0, false};
+const color fsb_bhenFore = {85, 81, 75, 3, 3, 3, 1, false};
+const color fsb_bgoatFore = {85, 81, 75, 3, 3, 3, 1, false};
+const color fsb_bcatFore = {85, 81, 75, 3, 3, 3, 1, false};
+const color fsb_bdogFore = {85, 81, 75, 3, 3, 3, 1, false};
+const color fsb_ruinFore = {55, 50, 47, 8, 8, 8, 4, false};
+const color fsb_ruinBack = {14, 7, 8, 5, 5, 5, 2, false};
+const color fsb_ragsFore = {63, 60, 63, 8, 8, 8, 4, false};
+const color fsb_ragsBack = {17, 8, 9, 5, 5, 5, 2, false};
+const color fsb_deadfenceFore = {43, 39, 38, 8, 8, 8, 4, false};
+const color fsb_deadfenceBack = {17, 8, 9, 5, 5, 5, 2, false};
+const color fsb_deadtreeFore = {66, 61, 58, 8, 8, 8, 4, false};
+const color fsb_deadtreeBack = {17, 8, 9, 5, 5, 5, 2, false};
+const color fsb_deadtableFore = {48, 42, 41, 8, 8, 8, 4, false};
+const color fsb_deadtableBack = {14, 7, 8, 5, 5, 5, 2, false};
+const color fsb_deadhorseFore = {88, 63, 35, 8, 8, 8, 4, false};
+const color fsb_deadhorseBack = {14, 7, 8, 5, 5, 5, 2, false};
+const color fsb_door_homeFore = {73, 44, 25, 8, 8, 8, 4, false};
+const color fsb_door_homeBack = {16, 10, 6, 5, 5, 5, 2, false};
+const color coldFireLightColor = {23, 42, 78, 10, 10, 10, 5, true};
+const color springLightColor = {42, 56, 78, 6, 6, 6, 3, false};
+const color hearthLightColor = {78, 48, 19, 10, 10, 10, 5, true};
+const color lampadLightColor = {85, 52, 17, 12, 12, 12, 6, true};
+const color fsshadeColor = {67, 71, 80, 4, 4, 4, 2, false};
+const color fskerColor = {85, 35, 39, 4, 4, 4, 2, false};
+const color fseurynomosColor = {50, 58, 84, 4, 4, 4, 2, false};
+const color fsempusaColor = {88, 54, 38, 4, 4, 4, 2, false};
+const color fslampadColor = {100, 69, 35, 4, 4, 4, 2, false};
+const color fserinyesColor = {88, 31, 24, 4, 4, 4, 2, false};
+const color fsphobetorColor = {71, 54, 88, 4, 4, 4, 2, false};
+const color fseidolonColor = {91, 93, 100, 4, 4, 4, 2, false};
+const color fscerberusColor = {91, 35, 24, 4, 4, 4, 2, false};
+const color fshecatonColor = {88, 66, 47, 4, 4, 4, 2, false};
+const color fshandColor = {88, 66, 47, 4, 4, 4, 2, false};
+const color fsthanatosColor = {78, 77, 91, 4, 4, 4, 2, false};
+const color fslovedColor = {100, 88, 54, 4, 4, 4, 2, false};
+
 const floorTileType tileCatalog[NUMBER_TILETYPES] = {
 
  // promoteChance is in hundredths of a percent per turn
@@ -590,6 +738,78 @@ const floorTileType tileCatalog[NUMBER_TILETYPES] = {
  /*CELL_CLOSED*/  {G_CLOSED_CAGE, &gray,           &darkGray,          17, 0,  0,0,DF_MONSTER_CAGE_OPENS, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_SURFACE_EFFECTS | T_OBSTRUCTS_GAS | T_OBSTRUCTS_ITEMS), (TM_STAND_IN_TILE | TM_VANISHES_UPON_PROMOTION | TM_IS_WIRED | TM_VISUALLY_DISTINCT), "a barred cell", "the bars do not give, and there is no lock to pick."},
  /*WOODEN_BOX*/   {G_CHEST,       &doorForeColor,  &floorBackColor,    12, 0,  0,0,0, 0, NO_LIGHT,     (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE | TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT), "a wooden box", "the box is locked."},
  /*FINE_CHEST*/   {G_CHEST,       &yellow,         &goldAltarBackColor,12, 0,  0,0,0, 0, CANDLE_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE | TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT), "a fine chest", "the chest is locked."},
+    // beyond the river
+    /*B_SHORE*/ {G_F_SHINGLE, &fsb_shoreFore, &fsb_shoreBack, 95, 0, 0,0,0, 0, NO_LIGHT, 0, (TM_STAND_IN_TILE), "black shingle", "the stones are wet, and worn quite smooth."},
+    /*B_BANKWALL*/ {G_F_BANKWALL, &fsb_bankwallFore, &fsb_bankwallBack, 0, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_EVERYTHING), (TM_STAND_IN_TILE), "the bank", "The bank is packed earth and stone, and very old."},
+    /*B_LETHE*/ {G_F_LETHE, &fsb_letheFore, &fsb_letheBack, 40, 0, 0,0,0, 0, NO_LIGHT, 0, (TM_STAND_IN_TILE | TM_EXTINGUISHES_FIRE | TM_VISUALLY_DISTINCT), "the river Lethe", "the water is warm. You had something to do here."},
+    /*B_SLEEPER*/ {G_F_SLEEPER, &fsb_sleeperFore, &fsb_sleeperBack, 40, 0, 0,0,0, 0, NO_LIGHT, 0, (TM_STAND_IN_TILE | TM_EXTINGUISHES_FIRE | TM_VISUALLY_DISTINCT), "a sleeper in the river", "somebody is asleep just under the surface."},
+    /*B_LETHE_DEEP*/ {G_F_LETHE, &fsb_lethe_deepFore, &fsb_lethe_deepBack, 40, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS | T_OBSTRUCTS_DIAGONAL_MOVEMENT), (TM_STAND_IN_TILE | TM_EXTINGUISHES_FIRE | TM_VISUALLY_DISTINCT), "the river Lethe", "There is no other side to be seen from here. Nobody has ever swum it."},
+    /*B_JETTY*/ {G_F_JETTY, &fsb_jettyFore, &fsb_jettyBack, 50, 0, 0,0,0, 0, CANDLE_LIGHT, 0, (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT), "the landing", "the boards are worn down the middle, all in one direction."},
+    /*B_STONE*/ {G_F_STONES, &fsb_stoneFore, &fsb_stoneBack, 10, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "a waiting stone", "There are names on it, scratched with whatever was at hand. They are the ones who could not pay."},
+    /*B_BOAT_DOWN*/ {G_F_CHARON, &fsb_boat_downFore, &fsb_boat_downBack, 5, 0, 0,0,0, 0, CANDLE_LIGHT, (T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_PROMOTES_ON_STEP | TM_STAND_IN_TILE | TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT | TM_BRIGHT_MEMORY | TM_INTERRUPT_EXPLORATION_WHEN_SEEN | TM_INVERT_WHEN_HIGHLIGHTED), "the ferryman", "an old man in a boat. He is holding out his hand."},
+    /*B_BOAT_UP*/ {G_F_CHARON, &fsb_boat_upFore, &fsb_boat_upBack, 5, 0, 0,0,0, 0, CANDLE_LIGHT, (T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_PROMOTES_ON_STEP | TM_STAND_IN_TILE | TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT | TM_BRIGHT_MEMORY | TM_INTERRUPT_EXPLORATION_WHEN_SEEN | TM_INVERT_WHEN_HIGHLIGHTED), "the ferryman", "an old man in a boat. He knows the way back. He does not look surprised."},
+    /*B_EARTH*/ {G_FLOOR, &fsb_earthFore, &fsb_earthBack, 95, 0, 0,0,0, 0, NO_LIGHT, 0, 0, "pale earth", "nothing has ever been buried here. There was no need."},
+    /*B_ROOTWALL*/ {G_F_ROOTWALL, &fsb_rootwallFore, &fsb_rootwallBack, 0, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_EVERYTHING), (TM_STAND_IN_TILE), "a wall of roots", "They are the roots of everything that grows in the world above, and they have come a long way down."},
+    /*B_ASPHODEL*/ {G_F_ASPHODEL, &fsb_asphodelFore, 0, 45, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_VISION | T_IS_FLAMMABLE), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT), "asphodel", "the flowers whisper as you push through them."},
+    /*B_ASPHODEL_LOW*/ {G_TRAMPLED, &fsb_asphodel_lowFore, 0, 60, 0, 0,0,0, 0, NO_LIGHT, (T_IS_FLAMMABLE), 0, "trodden asphodel", "the flowers are getting up again behind you."},
+    /*B_MIRE*/ {G_F_MIRE, &fsb_mireFore, &fsb_mireBack, 55, 0, 0,0,0, 0, NO_LIGHT, 0, (TM_STAND_IN_TILE | TM_ALLOWS_SUBMERGING | TM_VISUALLY_DISTINCT), "the mire", "the mire has you by the ankles."},
+    /*B_POPLAR*/ {G_F_POPLAR, &fsb_poplarFore, &fsb_poplarBack, 12, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_VISION | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE), "a white poplar", "A white poplar without a single leaf. Something has been counting on the bark."},
+    /*B_WELL_DOWN*/ {G_F_WELL, &fsb_well_downFore, &fsb_well_downBack, 5, 0, 0,0,0, 0, CANDLE_LIGHT, (T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_PROMOTES_ON_STEP | TM_STAND_IN_TILE | TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT | TM_BRIGHT_MEMORY | TM_INTERRUPT_EXPLORATION_WHEN_SEEN | TM_INVERT_WHEN_HIGHLIGHTED), "a well", "a dry well with steps cut into the side, going down."},
+    /*B_WELL_UP*/ {G_F_WELL, &fsb_well_upFore, &fsb_well_upBack, 5, 0, 0,0,0, 0, CANDLE_LIGHT, (T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_PROMOTES_ON_STEP | TM_STAND_IN_TILE | TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT | TM_BRIGHT_MEMORY | TM_INTERRUPT_EXPLORATION_WHEN_SEEN | TM_INVERT_WHEN_HIGHLIGHTED), "the way back up", "the steps go up toward something that is nearly light."},
+    /*B_FROST*/ {G_FLOOR, &fsb_frostFore, &fsb_frostBack, 95, 0, 0,0,0, 0, NO_LIGHT, 0, 0, "frozen ground", "the ground is as hard as iron."},
+    /*B_ICEWALL*/ {G_F_ICEWALL, &fsb_icewallFore, &fsb_icewallBack, 0, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_EVERYTHING), (TM_STAND_IN_TILE), "columns of ice", "There are shapes inside the ice. Some of them are looking out."},
+    /*B_ICE*/ {G_F_ICE, &fsb_iceFore, &fsb_iceBack, 56, 0, 0,0,0, 0, NO_LIGHT, 0, (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT), "black ice", "your feet go on a little after you have stopped."},
+    /*B_WAIL*/ {G_F_WAIL, &fsb_wailFore, &fsb_wailBack, 54, 0, 0,0,0, 0, NO_LIGHT, 0, (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT), "a face in the ice", "it opens its mouth."},
+    /*B_ASH*/ {G_F_ASH, &fsb_ashFore, &fsb_ashBack, 95, 0, 0,0,0, 0, NO_LIGHT, 0, 0, "ash", "the ash is deep, and as soft as snow."},
+    /*B_ASHPRINT*/ {G_F_PRINTS, &fsb_ashprintFore, &fsb_ashprintBack, 90, 0, 0,0,0, 0, NO_LIGHT, 0, 0, "footprints in the ash", "somebody has been this way."},
+    /*B_BASALT*/ {G_F_BASALT, &fsb_basaltFore, &fsb_basaltBack, 0, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_EVERYTHING), (TM_STAND_IN_TILE), "basalt", "The rock stands in columns, and all of them have six sides."},
+    /*B_COLDFIRE*/ {G_F_COLDFIRE, &fsb_coldfireFore, &fsb_coldfireBack, 20, 0, 0,0,0, 0, COLD_FIRE_LIGHT, (T_CAUSES_DAMAGE), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "cold fire", "the flames are bitterly cold, and they do not want your skin. They want what is behind it."},
+    /*B_MUDSHORE*/ {G_F_SHINGLE, &fsb_mudshoreFore, &fsb_mudshoreBack, 95, 0, 0,0,0, 0, NO_LIGHT, 0, 0, "a grey shore", "nothing lives in the mud here."},
+    /*B_SKULLWALL*/ {G_F_SKULLWALL, &fsb_skullwallFore, &fsb_skullwallBack, 0, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_EVERYTHING), (TM_STAND_IN_TILE), "a wall of skulls", "Somebody has laid them in courses, like bricks, with great care."},
+    /*B_STYX*/ {G_F_STYX, &fsb_styxFore, &fsb_styxBack, 40, 0, 0,0,0, 0, NO_LIGHT, (T_IS_DEEP_WATER), (TM_ALLOWS_SUBMERGING | TM_STAND_IN_TILE | TM_EXTINGUISHES_FIRE | TM_VISUALLY_DISTINCT), "the Styx", "the water does not move at all. It shows you as you are."},
+    /*B_ROCK*/ {G_F_SPONGE, &fsb_rockFore, &fsb_rockBack, 95, 0, 0,0,0, 0, NO_LIGHT, 0, 0, "living rock", "the rock gives a little underfoot, and is warm."},
+    /*B_ROCK2*/ {G_F_BREATH, &fsb_rock2Fore, &fsb_rock2Back, 95, 0, 0,0,0, 0, NO_LIGHT, 0, 0, "living rock", "the rock breathes out."},
+    /*B_RIBWALL*/ {G_F_RIBWALL, &fsb_ribwallFore, &fsb_ribwallBack, 0, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_EVERYTHING), (TM_STAND_IN_TILE), "a wall of ribs", "It goes in and out, very slowly."},
+    /*B_SPRING*/ {G_F_SPRING, &fsb_springFore, &fsb_springBack, 12, 0, 0,0,0, 0, SPRING_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "a spring", "Clear water, so cold that it hurts to look at. Somebody has cut one word into the rim: REMEMBER."},
+    /*B_SPRING_DRY*/ {G_F_SPRING, &fsb_spring_dryFore, &fsb_spring_dryBack, 12, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT), "a dry spring", "You have drunk it dry."},
+    /*B_TOY*/ {G_F_HORSE, &fsb_toyFore, 0, 30, 0, 0,0,0, 0, CANDLE_LIGHT, 0, (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "a small wooden horse", "a small wooden horse. You know every scratch on it."},
+    /*B_RIBBON*/ {G_RING, &fsb_ribbonFore, 0, 30, 0, 0,0,0, 0, CANDLE_LIGHT, 0, (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "a ribbon", "a red ribbon, tied in a bow by somebody who was in a hurry."},
+    /*B_GRASS*/ {G_F_GRASSY, &fsb_grassFore, &fsb_grassBack, 95, 0, 0,0,0, 0, NO_LIGHT, 0, 0, "the grass", "the grass is warm."},
+    /*B_DAISY*/ {G_F_DAISY, &fsb_daisyFore, &fsb_daisyBack, 94, 0, 0,0,0, 0, NO_LIGHT, 0, 0, "daisies", "daisies."},
+    /*B_HAY*/ {G_F_HAYFIELD, &fsb_hayFore, &fsb_hayBack, 60, 0, 0,0,0, 0, NO_LIGHT, 0, (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT), "standing hay", "the hay comes up to your chest."},
+    /*B_MOWN*/ {G_F_MOWN, &fsb_mownFore, &fsb_mownBack, 90, 0, 0,0,0, 0, NO_LIGHT, 0, 0, "mown hay", "it smells of every summer there ever was."},
+    /*B_PATH*/ {G_F_PATH, &fsb_pathFore, &fsb_pathBack, 92, 0, 0,0,0, 0, NO_LIGHT, 0, 0, "the garden path", "you laid these stones yourself, badly."},
+    /*B_PLANK*/ {G_F_PLANK, &fsb_plankFore, &fsb_plankBack, 93, 0, 0,0,0, 0, NO_LIGHT, 0, 0, "the kitchen floor", "the third board always creaked."},
+    /*B_HWALL*/ {G_F_HOUSEWALL, &fsb_hwallFore, &fsb_hwallBack, 0, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_EVERYTHING), (TM_STAND_IN_TILE), "the house", "The wall is warm from the sun."},
+    /*B_WINDOW*/ {G_F_WINDOW, &fsb_windowFore, &fsb_windowBack, 0, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_GAS | T_OBSTRUCTS_SURFACE_EFFECTS | T_OBSTRUCTS_DIAGONAL_MOVEMENT), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT), "a window", "Somebody has washed the glass."},
+    /*B_HDOOR*/ {G_F_HOUSEDOOR, &fsb_hdoorFore, &fsb_hdoorBack, 8, 0, 0,0,0, 0, NO_LIGHT, 0, (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT), "the front door", "the door is open. It was always open."},
+    /*B_FENCE*/ {G_F_FENCE, &fsb_fenceFore, &fsb_fenceBack, 10, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE), "a white fence", "You were going to paint it again this year."},
+    /*B_GATE*/ {G_F_GATE, &fsb_gateFore, &fsb_gateBack, 50, 0, 0,0,0, 0, NO_LIGHT, 0, (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT), "a garden gate", "the gate still sticks."},
+    /*B_APPLE*/ {G_F_APPLE, &fsb_appleFore, &fsb_appleBack, 12, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE), "an apple tree", "The apples will be ready in a week or two."},
+    /*B_SWING*/ {G_F_SWING, &fsb_swingFore, &fsb_swingBack, 12, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "a swing", "The swing hangs quite still."},
+    /*B_WASHING*/ {G_F_WASHING, &fsb_washingFore, &fsb_washingBack, 12, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "the washing", "Two sizes of everything, and one very small."},
+    /*B_WELLHOUSE*/ {G_F_WELLHOUSE, &fsb_wellhouseFore, &fsb_wellhouseBack, 12, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "the well", "The bucket is full. The water is only water."},
+    /*B_TABLE*/ {G_F_TABLE, &fsb_tableFore, &fsb_tableBack, 12, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "the kitchen table", "Three plates. Somebody has put out the good ones."},
+    /*B_HEARTH*/ {G_F_HEARTH, &fsb_hearthFore, &fsb_hearthBack, 12, 0, 0,0,0, 0, HEARTH_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "the fire", "The fire has been lit for some time. There is something in the pot."},
+    /*B_BED*/ {G_F_BED, &fsb_bedFore, &fsb_bedBack, 12, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "the big bed", "Your side, and the other side."},
+    /*B_COT*/ {G_F_COT, &fsb_cotFore, &fsb_cotBack, 12, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "a small bed", "The small bed is made. It was never made."},
+    /*B_HORSE*/ {G_F_HORSE, &fsb_horseFore, &fsb_horseBack, 12, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "a wooden horse", "You made it out of a fence post, one winter."},
+    /*B_HEN*/ {G_F_HEN, &fsb_henFore, 0, 30, 0, 0,0,0, 0, NO_LIGHT, 0, (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT), "a hen", "the hen gets out of your way, eventually."},
+    /*B_GOAT*/ {G_F_GOAT, &fsb_goatFore, 0, 30, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "the goat", "She looks at you sideways, and goes on eating."},
+    /*B_CAT*/ {G_F_CAT, &fsb_catFore, 0, 30, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "the cat", "The cat opens one eye, and closes it."},
+    /*B_DOG*/ {G_F_DOG, &fsb_dogFore, 0, 30, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "the dog", "He is asleep. He would hear you coming from the bottom of the lane. He does not wake; it is only you."},
+    /*B_MOWER*/ {G_F_MOWER, &fsb_mowerFore, 0, 30, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "a man cutting hay", "He has been at it all day. There is not much left to cut."},
+    /*B_BHEN*/ {G_F_BHEN, &fsb_bhenFore, 0, 30, 0, 0,0,0, 0, NO_LIGHT, 0, (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "small bones", "the bones of a hen."},
+    /*B_BGOAT*/ {G_F_BGOAT, &fsb_bgoatFore, 0, 30, 0, 0,0,0, 0, NO_LIGHT, 0, (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "bones", "the bones of a goat, in the place where she stood."},
+    /*B_BCAT*/ {G_F_BCAT, &fsb_bcatFore, 0, 30, 0, 0,0,0, 0, NO_LIGHT, 0, (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "small bones", "a cat, sitting up. It has been sitting there for a very long time."},
+    /*B_BDOG*/ {G_F_BDOG, &fsb_bdogFore, 0, 30, 0, 0,0,0, 0, NO_LIGHT, 0, (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "the dog", "He is still curled up. He did not wake."},
+    /*B_RUIN*/ {G_F_RUIN, &fsb_ruinFore, &fsb_ruinBack, 10, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE), "a heap of stones", "There was a wall here."},
+    /*B_RAGS*/ {G_F_RAGS, &fsb_ragsFore, &fsb_ragsBack, 40, 0, 0,0,0, 0, NO_LIGHT, 0, (TM_STAND_IN_TILE), "rags", "they fall apart as you touch them."},
+    /*B_DEADFENCE*/ {G_F_FENCE, &fsb_deadfenceFore, &fsb_deadfenceBack, 10, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE), "a rotten fence", "It would not keep anything out."},
+    /*B_DEADTREE*/ {G_F_POPLAR, &fsb_deadtreeFore, &fsb_deadtreeBack, 12, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE), "a dead tree", "It has not carried an apple in a hundred years."},
+    /*B_DEADTABLE*/ {G_F_TABLE, &fsb_deadtableFore, &fsb_deadtableBack, 12, 0, 0,0,0, 0, NO_LIGHT, (T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "a table", "There are three plates on it, thick with dust."},
+    /*B_DEADHORSE*/ {G_F_HORSE, &fsb_deadhorseFore, &fsb_deadhorseBack, 50, 0, 0,0,0, 0, CANDLE_LIGHT, 0, (TM_STAND_IN_TILE | TM_VISUALLY_DISTINCT | TM_LIST_IN_SIDEBAR), "a small wooden horse", "it is the only thing here that still has any color."},
+    /*B_DOOR_HOME*/ {G_F_HOUSEDOOR, &fsb_door_homeFore, &fsb_door_homeBack, 5, 0, 0,0,0, 0, CANDLE_LIGHT, (T_OBSTRUCTS_ITEMS | T_OBSTRUCTS_SURFACE_EFFECTS), (TM_PROMOTES_ON_STEP | TM_STAND_IN_TILE | TM_LIST_IN_SIDEBAR | TM_VISUALLY_DISTINCT | TM_BRIGHT_MEMORY | TM_INTERRUPT_EXPLORATION_WHEN_SEEN | TM_INVERT_WHEN_HIGHLIGHTED), "the door", "an ordinary wooden door."},
 };
 
 unsigned long terrainFlags(pos p) {
@@ -1021,6 +1241,7 @@ const lightSource lightCatalog[NUMBER_LIGHT_KINDS] = {
     {&sacredGlyphColor,     {300, 300, 1},          0,      false},     // sacred glyph light
     {&descentLightColor,    {600, 600, 1},          0,      false},     // magical pit light
     {&sacrificeTargetColor, {800, 1200, 1},          0,      true},      // demonic statue light
+    {&coldFireLightColor, {250, 350, 1}, 0, false}, {&springLightColor, {400, 500, 1}, 0, false}, {&hearthLightColor, {400, 500, 1}, 0, false}, {&lampadLightColor, {550, 650, 1}, 0, false},
 };
 
 // Defines all creatures, which include monsters and the player:
@@ -1167,6 +1388,20 @@ creatureType monsterCatalog[NUMBER_MONSTER_KINDS] = {
         (MONST_NO_POLYMORPH | MONST_NEVER_SLEEPS), (0)},
     {0, "serpent of Cadmus", G_EEL, &goblinConjurerColor, 54,  35,     125,    {6, 14, 2},     8,  100,    100,    DF_RED_BLOOD,   0,    false,      0,      0,              {0},
         (MONST_NO_POLYMORPH | MONST_NEVER_SLEEPS | MONST_IMMUNE_TO_WATER), (0)},
+    // beyond the river
+    {0, "shade", G_F_SHADE, &fsshadeColor, 36, 40, 170, {5, 9, 2}, 20, 100, 100, 0, 0, false, 0, 0, {0}, (MONST_IMMUNE_TO_WEBS), (0)},
+    {0, "ker", G_F_KER, &fskerColor, 38, 75, 190, {8, 14, 2}, 20, 50, 100, DF_RED_BLOOD, 0, false, 0, 0, {0}, (MONST_FLIES | MONST_NEVER_SLEEPS), (0)},
+    {0, "eurynomos", G_F_EURYNOMOS, &fseurynomosColor, 110, 50, 180, {15, 24, 3}, 20, 100, 100, DF_PURPLE_BLOOD, 0, true, 0, 0, {0}, (0), (0)},
+    {0, "empusa", G_F_EMPUSA, &fsempusaColor, 88, 70, 190, {12, 20, 3}, 20, 100, 100, DF_RED_BLOOD, 0, false, 0, 0, {0}, (MONST_FEMALE), (0)},
+    {0, "lampad", G_F_LAMPAD, &fslampadColor, 58, 60, 150, {6, 10, 2}, 20, 100, 100, DF_RED_BLOOD, LAMPAD_LIGHT, false, 0, 0, {0}, (MONST_FEMALE | MONST_CARRY_ITEM_25), (0)},
+    {0, "Erinyes", G_F_ERINYES, &fserinyesColor, 190, 80, 220, {14, 22, 3}, 20, 100, 100, DF_RED_BLOOD, 0, true, 0, 0, {0}, (MONST_FEMALE | MONST_NEVER_SLEEPS | MONST_ALWAYS_HUNTING | MONST_NO_POLYMORPH), (MA_ATTACKS_EXTEND)},
+    {0, "Phobetor", G_F_PHOBETOR, &fsphobetorColor, 130, 70, 200, {14, 22, 3}, 20, 100, 100, DF_PURPLE_BLOOD, 0, true, 0, 0, {0}, (MONST_MALE | MONST_NO_POLYMORPH), (0)},
+    {0, "eidolon", G_F_EIDOLON, &fseidolonColor, 90, 60, 130, {8, 16, 2}, 20, 100, 100, 0, 0, false, 0, 0, {0}, (MONST_NO_POLYMORPH), (0)},
+    {0, "Cerberus", G_F_CERBERUS, &fscerberusColor, 200, 70, 200, {12, 20, 3}, 20, 100, 50, DF_RED_BLOOD, 0, true, 0, 0, {0}, (MONST_MALE | MONST_NO_POLYMORPH | MONST_WILL_NOT_USE_STAIRS | MONST_NEVER_SLEEPS), (0)},
+    {0, "Hecatoncheir", G_F_HECATON, &fshecatonColor, 300, 55, 190, {14, 22, 3}, 0, 100, 100, DF_RED_BLOOD, 0, true, 0, 0, {0}, (MONST_MALE | MONST_NO_POLYMORPH | MONST_WILL_NOT_USE_STAIRS | MONST_NEVER_SLEEPS | MONST_ALWAYS_HUNTING), (MA_ATTACKS_ALL_ADJACENT)},
+    {0, "great hand", G_F_HAND, &fshandColor, 34, 15, 170, {6, 11, 2}, 0, 100, 100, DF_RED_BLOOD, 0, false, 0, 0, {0}, (MONST_IMMOBILE | MONST_NO_POLYMORPH | MONST_NEVER_SLEEPS | MONST_ALWAYS_HUNTING | MONST_WILL_NOT_USE_STAIRS), (MA_SEIZES)},
+    {0, "Thanatos", G_F_THANATOS, &fsthanatosColor, 1000, 0, 200, {0, 0, 0}, 0, 100, 100, 0, 0, true, 0, 0, {0}, (MONST_MALE | MONST_NO_POLYMORPH | MONST_WILL_NOT_USE_STAIRS | MONST_NEVER_SLEEPS | MONST_INVULNERABLE), (0)},
+    {0, "child", G_F_CHILD, &fslovedColor, 100, 0, 0, {0, 0, 0}, 1, 100, 100, 0, 0, false, 0, 0, {0}, (MONST_NO_POLYMORPH | MONST_WILL_NOT_USE_STAIRS | MONST_NEVER_SLEEPS | MONST_INVULNERABLE), (0)},
 };
 
 const monsterWords monsterText[NUMBER_MONSTER_KINDS] = {
@@ -1397,6 +1632,19 @@ const monsterWords monsterText[NUMBER_MONSTER_KINDS] = {
     {"It has the color of bronze and the patience of a spear on a wall. Now and then it looks back, to see whether you are still a person.",
         "swallowing", "Swallowing",
         {"strikes at", "bites", "coils around", "crushes", {0}}},
+    {"A thin grey shape that has forgotten whose it was. Its touch does not hurt much. It takes something else.", "eating", "", {"touches", "brushes", "holds", "clings to"}, "", "reaches for"},
+    {"One of the Keres, who go to battlefields. She can smell that you are bleeding, and she has come to see about it.", "eating", "", {"claws", "bites", "tears", "opens"}, "", "opens her wings"},
+    {"The color of a fly on meat. He eats the dead down to the bone, sitting on them, and shows his teeth to anybody who comes near.", "eating", "", {"bites", "chews on", "rips", "crushes"}, "", "grins"},
+    {"Hair like a fire, and two legs that do not match: one is a donkey's, and the other is bronze.", "eating", "", {"kicks", "slashes", "bites", "burns"}, "", "laughs"},
+    {"She carries a torch in each hand for the queen of this place. Whoever stands in that light too long does not know any more what is there.", "eating", "", {"scorches", "burns", "strikes", "sears"}, "", "lifts her torches"},
+    {"Three sisters with snakes in their hair, who move as one. They have come about what you did. They weep blood, and they do not tire.", "eating", "", {"whips", "lashes", "flays", "scourges"}, "", "speak your crime"},
+    {"He has the shape of whatever you were most afraid of. It is not quite right. The face in the middle of it is his own, and it is asleep.", "eating", "", {"bites", "claws", "strikes", "mauls"}, "", "remembers you"},
+    {"It is you. It has your armor on, and your weapon in its hand, and it holds it better than you do.", "eating", "", {"cuts", "strikes", "stabs", "hits"}, "", "lifts your weapon"},
+    {"Three heads, one body, and one job. He lets anybody in.", "eating", "", {"bites", "mauls", "savages", "shakes"}, "", "growls three times"},
+    {"Fifty heads and a hundred hands. The house was standing in one of them.", "eating", "", {"strikes", "pounds", "crushes", "hammers"}, "", "roars with every mouth"},
+    {"A hand as tall as you are, coming up out of the ground. It is feeling around for something.", "eating", "", {"squeezes", "grips", "slaps", "crushes"}, "", "opens"},
+    {"He was cutting the hay. He is in no hurry. He has never been in a hurry, and he has never once been late. You cannot fight him.", "eating", "", {"waits for"}, "", "puts down the scythe"},
+    {"You came all this way.", "eating", "", {"touches"}, "", "looks up"},
 };
 
 const mutation mutationCatalog[NUMBER_MUTATORS] = {

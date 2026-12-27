@@ -3969,7 +3969,7 @@ static boolean polymorph(creature *monst) {
     previousDamageTaken = monst->info.maxHP - monst->currentHP;
 
     do {
-        newMonsterIndex = rand_range(1, NUMBER_MONSTER_KINDS - 1);
+        newMonsterIndex = rand_range(1, KINDS_THIS_SIDE - 1);
     } while (monsterCatalog[newMonsterIndex].flags & (MONST_INANIMATE | MONST_NO_POLYMORPH) // Can't turn something into an inanimate object or lich/phoenix/warden.
              || newMonsterIndex == monst->info.monsterID); // Can't stay the same monster.
     monst->info = monsterCatalog[newMonsterIndex]; // Presto change-o!
@@ -6781,7 +6781,7 @@ static void zapYourself(item *theItem, const bolt *theBolt, const char *name) {
             break;
         case BE_POLYMORPH: {
             short kind;
-            do kind = rand_range(1, NUMBER_MONSTER_KINDS - 1);
+            do kind = rand_range(1, KINDS_THIS_SIDE - 1);
             while (monsterCatalog[kind].flags & (MONST_INANIMATE | MONST_INVULNERABLE));
             const char *what = monsterCatalog[kind].monsterName;
             sprintf(buf, "Became %s %s", isVowelish((char *) what) ? "an" : "a", what);
@@ -6940,6 +6940,11 @@ static void consumePackItem(item *theItem) {
 /// @return true if the player ate the item
 boolean eat(item *theItem, boolean recordCommands) {
     if (!(theItem->category & FOOD)) {
+        return false;
+    }
+
+    if (beyondNoHunger()) {
+        message("you hold it in your hand, and cannot think what it is for. Nobody eats here.", 0);
         return false;
     }
 

@@ -98,7 +98,7 @@ const View = {
     if (a) { this.atlases.delete(key); this.atlases.set(key, a); return a; }
     const at = M._wasmBuildAtlas(w, h);
     a = { t: this.texture(), w, h };
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w * 16, h * 24, 0, gl.RED, gl.UNSIGNED_BYTE, M.HEAPU8.subarray(at, at + w * 16 * h * 24));
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w * 16, h * 29, 0, gl.RED, gl.UNSIGNED_BYTE, M.HEAPU8.subarray(at, at + w * 16 * h * 29));
     this.atlases.set(key, a);
     if (this.atlases.size > 10) { const [k, old] = this.atlases.entries().next().value; gl.deleteTexture(old.t); this.atlases.delete(k); }
     return a;
@@ -337,7 +337,7 @@ const Sprite = {
       if (this.cache.size > 200) this.cache.clear();
       const size = W + 'x' + H;
       this.sheets = this.sheets || {};
-      if (!this.sheets[size]) { const at = M._wasmBuildAtlas(W, H); this.sheets[size] = M.HEAPU8.slice(at, at + W * 16 * H * 24); }
+      if (!this.sheets[size]) { const at = M._wasmBuildAtlas(W, H); this.sheets[size] = M.HEAPU8.slice(at, at + W * 16 * H * 29); }
       const sheet = this.sheets[size], px = new ImageData(W, H), x0 = glyph % 16 * W, y0 = Math.floor(glyph / 16) * H;
       for (let y = 0, k = 0; y < H; y++) for (let x = 0; x < W; x++, k += 4) {
         px.data[k] = color[0]; px.data[k + 1] = color[1]; px.data[k + 2] = color[2];

@@ -2957,6 +2957,8 @@ void digDungeon(void) {
     // Clear level and fill with granite
     clearLevel();
 
+    if (beyondHere()) { beyondDig(); return; }
+
     grid = allocGrid();
     carveDungeon(grid);
     addLoops(grid, 20);
@@ -3764,6 +3766,7 @@ static void prepareForStairs(short x, short y, char grid[DCOLS][DROWS]) {
 }
 
 boolean placeStairs(pos *upStairsLoc) {
+    if (beyondHere()) { *upStairsLoc = beyondStairsPlaced(); return true; }
     char grid[DCOLS][DROWS];
     short n = rogue.depthLevel - 1;
 
@@ -3863,10 +3866,13 @@ void initializeLevel(pos upStairsLoc) {
                 }
             }
         }
+        if (beyondHere()) beyondPopulate();
+        else {
         populateItems(upLoc);
         letheStashChest();
         populateMonsters();
         letheLevelReady();
+        }
     }
 
     // Restore items that fell from the previous depth.

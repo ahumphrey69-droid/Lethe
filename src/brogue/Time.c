@@ -1020,6 +1020,13 @@ static void playerFalls(void) {
     short damage;
     short layer;
 
+    if (beyondSolid()) {            // the river bank, the Styx and the house stay where they are
+        for (layer = 0; layer < NUMBER_TERRAIN_LAYERS; layer++) if (layer != DUNGEON && (tileCatalog[pmapAt(player.loc)->layers[layer]].flags & T_AUTO_DESCENT)) pmapAt(player.loc)->layers[layer] = NOTHING;
+        player.bookkeepingFlags &= ~MB_IS_FALLING;
+        message("the ground opens, thinks better of it, and closes again.", 0);
+        return;
+    }
+
     if (cellHasTMFlag(player.loc, TM_IS_SECRET)
         && playerCanSee(player.loc.x, player.loc.y)) {
 
@@ -2034,7 +2041,9 @@ static void monstersApproachStairs(void) {
 static void decrementPlayerStatus(void) {
 
     // Handle hunger. Paralysis consumes hunger at a 20% rate to ward against potential food clock abuses.
-    if (player.status[STATUS_NUTRITION] > 0) {
+    if (beyondNoHunger()) {
+        // nobody is hungry there
+    } else if (player.status[STATUS_NUTRITION] > 0) {
         if (!(numberOfMatchingPackItems(AMULET, 0, 0, false) || player.status[STATUS_PARALYZED]) 
             || rand_percent(20)) {
             player.status[STATUS_NUTRITION]--;
@@ -2620,9 +2629,9 @@ void playerTurnEnded(void) {
                         rogue.RNG = RNG_COSMETIC;
                         //assureCosmeticRNG;
                         monsterName(buf2, monst, false);
-                        sprintf(buf, "you %s a%s %s",
+                        sprintf(buf, "you %s %s%s",
                                 playerCanDirectlySee(monst->loc.x, monst->loc.y) ? "see" : "sense",
-                                (isVowelish(buf2) ? "n" : ""),
+                                buf2[0] >= 'A' && buf2[0] <= 'Z' ? "" : isVowelish(buf2) ? "an " : "a ",
                                 buf2);
                         if (rogue.cautiousMode) {
                             strcat(buf, ".");

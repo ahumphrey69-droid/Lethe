@@ -239,6 +239,7 @@ void initializeRogue(uint64_t seed) {
 #endif
 
     initRecording();
+    beyondNewGame();
 
     levels = malloc(sizeof(levelData) * (gameConst->deepestLevel+1));
     levels[0].upStairsLoc.x = (DCOLS - 1) / 2 - 1;
@@ -605,6 +606,7 @@ void startLevel(short oldLevelNumber, short stairDirection) {
                                           || cellHasTerrainFlag((pos){ x, y }, T_PATHING_BLOCKER)
                                           || cellHasTerrainFlag((pos){ px, py }, T_AUTO_DESCENT)))
                     && !(monst->bookkeepingFlags & MB_CAPTIVE)
+                    && beyondFollows(monst, oldLevelNumber, rogue.depthLevel)
                     && monst != lg.serpent && !(monst->creatureState == MONSTER_ALLY && WEARS(L_COAT))
                     && !(monst->info.flags & (MONST_WILL_NOT_USE_STAIRS | MONST_RESTRICTED_TO_LIQUID))
                     && !(cellHasTerrainFlag((pos){ x, y }, T_OBSTRUCTS_PASSABILITY))
@@ -644,6 +646,7 @@ void startLevel(short oldLevelNumber, short stairDirection) {
         rogue.depthLevel = oldLevelNumber;
         legendsLeave();
         letheLeaving();
+        beyondLeaving();
         rogue.depthLevel = to;
     }
     levels[oldLevelNumber-1].items = floorItems->nextItem;
@@ -753,7 +756,7 @@ void startLevel(short oldLevelNumber, short stairDirection) {
         // If we somehow failed to generate the amulet altar,
         // just toss an amulet in there somewhere.
         // It'll be fiiine!
-        if (rogue.depthLevel == gameConst->amuletLevel
+        if (gameVariant != VARIANT_BROGUE && rogue.depthLevel == gameConst->amuletLevel
             && !numberOfMatchingPackItems(AMULET, 0, 0, false)
             && levels[rogue.depthLevel-1].visited == false) {
 
@@ -849,7 +852,7 @@ void startLevel(short oldLevelNumber, short stairDirection) {
 
     if (!levels[rogue.depthLevel-1].visited) {
         levels[rogue.depthLevel-1].visited = true;
-        if (rogue.depthLevel == gameConst->amuletLevel) {
+        if (gameVariant != VARIANT_BROGUE && rogue.depthLevel == gameConst->amuletLevel) {
             messageWithColor(levelFeelings[0].message, levelFeelings[0].color, 0);
         } else if (rogue.depthLevel == gameConst->deepestLevel) {
             messageWithColor(levelFeelings[1].message, levelFeelings[1].color, 0);
@@ -947,6 +950,7 @@ void startLevel(short oldLevelNumber, short stairDirection) {
     }
 
     updateMapToShore();
+    beyondArrived(stairDirection);
     updateVision(true);
     rogue.stealthRange = currentStealthRange();
 
@@ -1093,7 +1097,7 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
         else if (useCustomPhrasing) strcpy(buf, killedBy);
         else if (isupper(killedBy[0])) sprintf(buf, "Killed by %s", killedBy);
         else sprintf(buf, "Killed by a%s %s", (isVowelish(killedBy) ? "n" : ""), killedBy);
-        uiRunEnded(buf, 0);
+        uiRunEnded(buf, by.home);
     }
     rogue.autoPlayingLevel = false;
     rogue.gameInProgress = false;
@@ -1115,12 +1119,12 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
         if (!D_IMMORTAL && !nonInteractivePlayback) {
             rogue.playbackMode = false;
         }
-        strcpy(buf, useCustomPhrasing && !strncmp(killedBy, "Became", 6) ? "You are not yourself..." : "You die...");
+        strcpy(buf, by.home ? "Daylight." : useCustomPhrasing && !strncmp(killedBy, "Became", 6) ? "You are not yourself..." : useCustomPhrasing && !strncmp(killedBy, "Forgot", 6) ? "You sit down..." : "You die...");
         if (KEYBOARD_LABELS) {
             encodeMessageColor(buf, strlen(buf), &gray);
             strcat(buf, " (press 'i' to view your inventory)");
         }
-        player.currentHP = 0; // So it shows up empty in the side bar.
+        if (!by.home) player.currentHP = 0; // So it shows up empty in the side bar.
         refreshSideBar(-1, -1, false);
         messageWithColor(buf, &badMessageColor, 0);
         displayMoreSignWithoutWaitingForAcknowledgment();

@@ -14,10 +14,10 @@
 
 #define PI  3.14159265358979323846
 #define PNG_WIDTH    2048
-#define PNG_HEIGHT   5568
+#define PNG_HEIGHT   6728
 #define TILE_WIDTH    128
 #define TILE_HEIGHT   232
-#define TILE_ROWS      24
+#define TILE_ROWS      29
 #define TILE_COLS      16
 #define TEXT_X_HEIGHT 100
 #define TEXT_BASELINE  46
@@ -34,7 +34,8 @@ static const char TileProcessing[TILE_ROWS][TILE_COLS+1] = {
     "################", "############ffff", "################", "################",
     "tttttttttttttttt", "ttttttt#tttttttt", "tttttttttttttttt", "ttttttt#tttttttt",
     "ffsfsfsffsssssss", "ssfsfsffffffffff", "fffffffffffffsff", "ffffffffffffffff",
-    "fsssfffffffffffs", "fsffffffffffffff", "ffffssssffssffff", "ffffsfffffssssff"
+    "fsssfffffffffffs", "fsffffffffffffff", "ffffssssffssffff", "ffffsfffffssssff",
+    "sssfsssssfssssss", "sssfffsfssssssss", "sssfffffffffffff", "ffffsfffffffffff", "ffffffsssssssfff"
 };
 
 typedef struct Surface { int w; uint8_t *pixels; } Surface;

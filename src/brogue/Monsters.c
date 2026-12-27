@@ -223,7 +223,7 @@ boolean monsterIsHidden(const creature *monst, const creature *observer) {
         // Teammates can always see each other.
         return false;
     }
-    if ((monst->status[STATUS_INVISIBLE] && !pmapAt(monst->loc)->layers[GAS])) {
+    if ((monst->status[STATUS_INVISIBLE] && !pmapAt(monst->loc)->layers[GAS]) && !beyondTruth(monst->loc)) {
         // invisible and not in gas
         return true;
     }
@@ -281,12 +281,12 @@ void monsterName(char *buf, const creature *monst, boolean includeArticle) {
             rogue.RNG = RNG_COSMETIC;
             //assureCosmeticRNG;
             sprintf(buf, "%s%s", (includeArticle ? "the " : ""),
-                    monsterCatalog[rand_range(1, NUMBER_MONSTER_KINDS - 1)].monsterName);
+                    monsterCatalog[rand_range(1, KINDS_THIS_SIDE - 1)].monsterName);
             restoreRNG;
 
             return;
         }
-        sprintf(buf, "%s%s", (includeArticle && !monst->given[0] ? (monst->creatureState == MONSTER_ALLY ? "your " : "the ") : ""),
+        sprintf(buf, "%s%s", (includeArticle && !monst->given[0] && !IS_NAMED(monst->info.monsterID) ? (monst->creatureState == MONSTER_ALLY ? "your " : "the ") : ""),
                 monst->info.monsterName);
         //monsterText[monst->info.monsterID].name);
         return;
@@ -393,6 +393,7 @@ boolean monstersAreEnemies(const creature *monst1, const creature *monst2) {
     if (monst1 == monst2) {
         return false; // Can't be enemies with yourself, even if discordant.
     }
+    if (beyondPeace(monst1, monst2)) return false;
     if (monst1->status[STATUS_DISCORDANT] || monst2->status[STATUS_DISCORDANT]) {
         return true;
     }
@@ -1143,6 +1144,8 @@ void spawnPeriodicHorde(void) {
     if (!MONSTERS_ENABLED) {
         return;
     }
+
+    if (beyondWander()) return;
 
     if (getRandomMonsterSpawnLocation(&x, &y)) {
         monst = spawnHorde(0, (pos){ x, y }, (HORDE_IS_SUMMONED | HORDE_LEADER_CAPTIVE | HORDE_NO_PERIODIC_SPAWN | HORDE_MACHINE_ONLY), 0);
@@ -4558,6 +4561,7 @@ void monsterDetails(char buf[], const creature *monst) {
     }
 
     letheCreatureStory(newText, monst);
+    if (beyondStory(newText, monst)) buf[0] = '\0';
     if (newText[0]) {
         encodeMessageColor(buf, strlen(buf), &tellingColor);
         strcat(buf, newText);

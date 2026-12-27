@@ -198,6 +198,7 @@ static boolean whatCameBefore(unsigned long now, unsigned long since, const crow
 }
 
 void letheEnding(char *buf, const char *how) {
+    if (beyondEnding(buf, how)) return;
     char a[240], b[120];
     const unsigned long now = rogue.absoluteTurnNumber;
     const short full = max(1, player.info.maxHP), first = max(0, total - KEPT);

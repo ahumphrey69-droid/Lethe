@@ -1,6 +1,6 @@
 from pen import *
 R=math.radians
-sheet=Image.open('/home/claude/brogue/bin/assets/tiles.png').convert('L')
+sheet=Image.open('../../bin/assets/tiles.png').convert('L')
 def glyph(i): return sheet.crop((i%16*128,i//16*232,i%16*128+128,i//16*232+232))
 B={}
 def shade():

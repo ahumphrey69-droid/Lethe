@@ -189,7 +189,7 @@ async function loadTiles() {
   const image = await createImageBitmap(blob, { colorSpaceConversion: 'none' });
   const W = 2048, STRIP = 232, strip = new OffscreenCanvas(W, STRIP), c = strip.getContext('2d', { willReadFrequently: true });
   const to = M._wasmTileSource();
-  for (let y = 0; y < 5568; y += STRIP) {
+  for (let y = 0; y < 6728; y += STRIP) {
     c.drawImage(image, 0, -y);
     const px = c.getImageData(0, 0, W, STRIP).data, out = M.HEAPU8.subarray(to + y * W, to + (y + STRIP) * W);
     for (let i = 0, j = 2; i < out.length; i++, j += 4) out[i] = px[j];

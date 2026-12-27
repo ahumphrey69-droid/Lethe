@@ -24,6 +24,7 @@
 #include "Rogue.h"
 #include "GlobalsBase.h"
 #include "Globals.h"
+#include "Lethe.h"
 
 void logLights(void) {
     short i, j;
@@ -210,6 +211,8 @@ void updateLighting(void) {
     enum dungeonLayers layer;
     enum tileType tile;
 
+    const short *ambient = beyondLight();
+
     // Copy Light over oldLight
     recordOldLights();
 
@@ -217,7 +220,7 @@ void updateLighting(void) {
     for (i = 0; i < DCOLS; i++) {
         for (j = 0; j < DROWS; j++) {
             for (k=0; k<3; k++) {
-                tmap[i][j].light[k] = 0;
+                tmap[i][j].light[k] = ambient ? ambient[k] : 0;
             }
             pmap[i][j].flags |= IS_IN_SHADOW;
         }
