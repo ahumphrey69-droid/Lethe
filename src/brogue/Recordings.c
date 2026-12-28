@@ -1479,7 +1479,9 @@ boolean regretRead(void) {
     regretKinds(regret.known, false);
     regret.pending = true;
     regret.failed = false;
+#ifdef LETHE_TEST
     { extern boolean lethe_trace; if (lethe_trace) printf("T RESET %lu %lu\n", now, marks[at % REGRET_MARKS].turn); }
+#endif
 
     remove(currentFilePath);
     currentFilePath[0] = '\0';                      // nothing more is written about what did not happen
