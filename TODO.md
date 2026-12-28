@@ -218,10 +218,10 @@ What Claude decided where nothing was settled:
   - What really happened, from Arthur: he drank all his unknown potions while the ogre was on him, confusion took them both, incineration set him on fire, he killed the ogre with a staff of lightning while he burned, and then burned to death. The obituary says that he killed it first and "then drank". `won` in `letheEnding` assumes that a kill with nobody left near came before the potions. Tell the last fight in the order of the turns, and say what the killing was done with when it was a staff or a wand. Something like: "He drank whatever was left: two unknown potions, the last of them incineration. Burning, and no longer knowing which way was which, he killed the ogre with lightning. The fire did not go out."
   - Make this run a test, with the others like it: potion before the kill, kill before the potion, fall before and after.
 
-- [ ] Potion of healing (Arthur, 28 December): heals 15 to 35. Common, but nothing else may become rarer because of it. Rate still to be settled by Arthur. Changes the rules: new runs only.
+- [ ] Potion of healing (Arthur, 28 December): heals 15 to 35. Common, but nothing else may become rarer because of it. About one every three levels (Arthur); keep some for the messes. Changes the rules: new runs only.
   - Arthur: it also stops any bleeding, and cures poison.
   - Raising the potion rate does not do it: a level has about 4.5 items whatever they are, so more potions means fewer scrolls, weapons and armor (a weight of 30 needs potions at 52 -> 60, and costs everything else about 6%).
-  - Claude: lay it down as an extra item, outside the draw, as gold is. Then every other item is exactly as common as before. Suggested rate: about one every two levels, random, never two droughts of four levels.
+  - Claude: lay it down as an extra item, outside the draw, as gold is. Then every other item is exactly as common as before. One in every three levels (1-3, 4-6, ...), on a random one of the three: three by depth 9, eight by depth 24.
   - Claude: it makes the game easier, most at depths 3 to 10. The amount is flat, so it fades by itself lower down. Watch how it feels before anything else is made easier.
 
 ## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
