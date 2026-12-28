@@ -211,7 +211,7 @@ What Claude decided where nothing was settled:
 - [ ] Scroll of illusion (Arthur, 28 December): the copies stay within 5 squares of you; now each one walks off on its own, up to 8 squares and more. They still keep moving. Changes the rules: new runs only.
   - Claude, not decided: 5 squares from where you read the scroll instead, so that you can slip away while they hold the crowd there. If they follow you, whatever chases them follows too.
 
-- [ ] Turn the rune aura down a bit (Arthur, 28 December): +1 barely visible, +2 more easily, and what +3 looks like now is right for about +5. Now `level` in web/avatar.js is 5 + 0.6 per plus: 6.8 at +3. Aim: +1 2.5, +2 3.6, +3 4.6, +5 6.8, +8 10. Show him a row of pictures before it goes in. Looks only, so it reaches running games.
+- [ ] Turn the rune aura down a bit (Arthur, 28 December): +1 barely visible, +2 more easily, and what +3 looks like now is right for about +5. Now `level` in web/avatar.js is 5 + 0.6 per plus: 6.8 at +3. Aim: +1 2.2, +2 3.2, +3 4.1, +5 5.8, +8 7.4, +10 8.3, +15 10. His main concern: there must be somewhere left to go at +8 and beyond. So past about +5 the light on the armor itself stops growing, and the plates stay readable; the flames, the halo and the sparks around him grow instead. Show him a row of pictures before it goes in. Looks only, so it reaches running games.
   - The plain white gleam (its level is the plus, 3 at +3): he still has to see it. Leave it alone until then.
 
 ## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
