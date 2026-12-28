@@ -206,6 +206,8 @@ What Claude decided where nothing was settled:
 - Dropped (Arthur, 27 December): an aura on armor and weapons that are not identified yet. It gives too much away. The auras stay as they are.
 - [x] v0.38: The obituary no longer counts loud doors (Arthur, 27 December).
 
+- [ ] The honest dead, TAKE ONE (Arthur, 28 December): four items for a little gas is too generous. All 3 or 4 stay on show; the first is free; taking the second lets out the gas and the altars with what is left sink into the floor. The bell and the hunters go. Changes the rules: new runs only.
+
 ## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
 - [x] v0.35: the endgame, as written in [ENDGAME.md](ENDGAME.md). New runs only.
