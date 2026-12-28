@@ -21,7 +21,9 @@ const Avatar = (() => {
     if (!plus && g.runic < 0) return null;
     // White means well made, and only gleams. A color means magic, and burns.
     // A rune shows from the moment it is known, whatever the plus, and grows from there.
-    if (g.runic >= 0) return { color: runes[g.runic] || PLAIN, plain: false, level: (5 + (runes === A_RUNE && FAINT[g.runic] || 0) + .6 * Math.min(8, plus)) * (g.charge < 100 ? .08 + .62 * g.charge / 100 : 1) };      // a famous thing that has just been used goes out, and comes back
+    // Barely there at +1, plain at +3, and still growing at +15. The famous ones burn as they always did.
+    const rune = g.legend ? 5 + .6 * Math.min(8, plus) : 1.2 + 10.6 * (1 - Math.exp(-Math.max(1, plus) / 9));
+    if (g.runic >= 0) return { color: runes[g.runic] || PLAIN, plain: false, level: (rune + (runes === A_RUNE && FAINT[g.runic] || 0) * (g.legend ? 1 : .5)) * (g.charge < 100 ? .08 + .62 * g.charge / 100 : 1) };      // a famous thing that has just been used goes out, and comes back
     return { color: PLAIN, plain: true, level: Math.min(9, plus) };
   }
 
@@ -117,13 +119,14 @@ const Avatar = (() => {
       float far = 2.2 * wide(k, p, 6.2) + 1.1 * wide(k, p + vec2(0., .06), 6.8);
       c = 1. - (1. - min(c, 1.)) * exp(-col * far * (1. - body * .85) * bricks * (.05 + (k == 0 ? 1.1 : .62) * pow(l, 1.8)) * b);
       // the piece itself keeps its paint at the middle strengths; only a strong one is washed in its color
-      float edge = pow(1. - clamp(n.z, 0., 1.), 2.2) * m.r, wash = (k == 0 ? .10 + .5 * l : .02 + .30 * smoothstep(.55, 1.05, l)) * mine * (k == 2 ? 0. : 1.) * (k < 2 && famous[k] > 0. ? .22 : 1.);     // a famous thing has to be recognized
+      float self = min(l, k == 1 ? .72 : 9.);      // light on the armor itself stops growing at about +5, so that it can still be read; the rest goes on around him
+      float edge = pow(1. - clamp(n.z, 0., 1.), 2.2) * m.r, wash = (k == 0 ? .10 + .5 * l : .02 + .30 * smoothstep(.55, 1.05, self)) * mine * (k == 2 ? 0. : 1.) * (k < 2 && famous[k] > 0. ? .22 : 1.);     // a famous thing has to be recognized
       c = c * (1. - wash * .55) + wash * (lum * 1.25 + .02) * (col * .85 + .15) * 1.6;
       vec4 a = aura(k, l, sick, float(k) * 4. + 1.);
       float open = 1. - shape * (k == 0 && famous.x == 0. ? .40 : .90); if (k == 2) open = 1. - shape * .72;
       float rim = k == 0 ? w.a * (famous.x > 0. ? .03 : .16) : edge * mine;
       vec3 add = col * a.z * (.10 + .50 * pow(l, 1.3)) * (1. - shape * (k == 1 ? .90 : .7)) + col * a.x * (.35 + 1.05 * l) * open + hot * max(0., a.x - .45) * (.2 + .9 * l) * open
-        + hot * a.y * (.15 + .75 * l) * open + (col * .75 + hot * .25) * rim * (.45 + 1.5 * l) + hot * a.w * (.5 + l) * (1. - shape * .5);
+        + hot * a.y * (.15 + .75 * l) * open + (col * .75 + hot * .25) * rim * (.45 + 1.5 * self) * smoothstep(0., .5, l) + hot * a.w * (.5 + l) * (1. - shape * .5);
       c = 1. - (1. - min(c, 1.)) * exp(-add * b);
       if (k < 2) c += touch[k] * mine * .35 * (col + .4);
     }
