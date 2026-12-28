@@ -215,6 +215,8 @@ What Claude decided where nothing was settled:
   - The plain white gleam (its level is the plus, 3 at +3): he still has to see it. Leave it alone until then.
 
 - [ ] The obituary tells a fall in the wrong place (seen by Claude in Arthur's run to depth 9, 28 December): "He fell to depth 9. He killed it." In `whatCameBefore` (Ending.c) the fall is always told before the kill, whichever came first. Tell them in the order in which they happened, and say "the ogre" when "it" is a sentence away. Check too that "killed it" means the one that hurt him: an ogre was still standing beside the obituary.
+  - What really happened, from Arthur: he drank all his unknown potions while the ogre was on him, confusion took them both, incineration set him on fire, he killed the ogre with a staff of lightning while he burned, and then burned to death. The obituary says that he killed it first and "then drank". `won` in `letheEnding` assumes that a kill with nobody left near came before the potions. Tell the last fight in the order of the turns, and say what the killing was done with when it was a staff or a wand. Something like: "He drank whatever was left: two unknown potions, the last of them incineration. Burning, and no longer knowing which way was which, he killed the ogre with lightning. The fire did not go out."
+  - Make this run a test, with the others like it: potion before the kill, kill before the potion, fall before and after.
 
 ## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
