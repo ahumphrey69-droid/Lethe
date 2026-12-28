@@ -91,6 +91,7 @@ void letheCount(short what);
 void letheMost(short what, short n);
 short letheTally(short what);
 void letheEndingBegins(void);
+void letheUsing(const char *what);
 void letheMoment(short what, const char *name, short n, const struct creature *who, boolean blind);
 void letheEndingTurn(void);
 boolean letheDeep(const creature *monst);

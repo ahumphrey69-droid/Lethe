@@ -15,7 +15,7 @@
 #define KEPT 300
 #define LOOK_BACK 50                            // turns, always
 
-typedef struct moment { unsigned long turn; short what, hp, n; boolean blind, wet; const creature *who; char name[48]; } moment;
+typedef struct moment { unsigned long turn; short what, hp, n; boolean blind, wet; const creature *who; char name[48], with[32]; } moment;
 static moment kept[KEPT];
 static short total;                             // ever noted; the last KEPT of them are here
 static short healthOn[64];                      // by turn
@@ -34,11 +34,15 @@ short letheTally(short what) { return tally[what]; }
 
 void letheEndingBegins(void) { memset(tally, 0, sizeof(tally)); memset(kept, 0, sizeof(kept)); memset(healthOn, 0, sizeof(healthOn)); memset(healthTurn, 0, sizeof(healthTurn)); memset(was, 0, sizeof(was)); total = 0; lastDepth = 0; }
 
+static char hand[32];                           // the staff or wand that is doing its work right now
+void letheUsing(const char *what) { strncpy(hand, what ? what : "", sizeof(hand) - 1); }
+
 void letheMoment(short what, const char *name, short n, const creature *who, boolean blind) {
     moment *m = &kept[total++ % KEPT];
     if (total >= 30000) total = KEPT + total % KEPT;
     m->turn = rogue.absoluteTurnNumber; m->what = what; m->hp = player.currentHP; m->n = n; m->who = who; m->blind = blind;
     m->wet = cellHasTerrainFlag(player.loc, T_IS_DEEP_WATER) ? 2 : pmapAt(player.loc)->layers[LIQUID] == SHALLOW_WATER || pmapAt(player.loc)->layers[SURFACE] == FLOOD_WATER_SHALLOW ? 1 : 0;
+    strcpy(m->with, what == M_KILLED ? hand : "");
     if (what == M_KILLED) letheCount(T_KILLS);
     if (what == M_HIT) letheMost(T_WORST, n);
     if (what == M_DRANK || what == M_READ) {
@@ -217,6 +221,7 @@ void letheEnding(char *buf, const char *how) {
     const unsigned long since = now > (unsigned long) calm ? now - calm : 0;
 
     crowd hitters = {0}, dead = {0};
+    short killAt = -1, triedAt = -1, movedAt = -1, burnedAt = -1, confusedAt = -1;      // in the order in which they happened
     const moment *lastHit = NULL, *hole = NULL, *cloud = NULL, *flask = NULL, *lastKill = NULL, *tries[8];
     short hits = 0, potions = 0, scrolls = 0, tried = 0, blind = 0, began[NUMBER_OF_STATUS_EFFECTS], over[NUMBER_OF_STATUS_EFFECTS];
     for (short i = 0; i < NUMBER_OF_STATUS_EFFECTS; i++) began[i] = over[i] = -1;
@@ -225,16 +230,17 @@ void letheEnding(char *buf, const char *how) {
         if (m->turn < since) continue;
         switch (m->what) {
             case M_HIT: joins(&hitters, m); lastHit = m; hits++; break;
-            case M_KILLED: joins(&dead, m); lastKill = m; break;
+            case M_KILLED: joins(&dead, m); lastKill = m; killAt = i; break;
             case M_DRANK: case M_READ:
                 if (tried == 8) { memmove(tries, tries + 1, sizeof(*tries) * 7); tried--; }
-                tries[tried++] = m;
+                tries[tried++] = m; triedAt = i;
                 if (m->blind) { blind++; if (m->what == M_DRANK) potions++; else scrolls++; }
                 if (m->what == M_DRANK && m->n == POTION_DESCENT) hole = m;
                 if (m->what == M_DRANK && m->n == POTION_POISON) cloud = m;
                 if (m->what == M_DRANK && m->n == POTION_INCINERATION) flask = m;
                 break;
-            case M_BEGAN: began[m->n] = now - m->turn; over[m->n] = -1; break;
+            case M_BEGAN: began[m->n] = now - m->turn; over[m->n] = -1; if (m->n == STATUS_BURNING) burnedAt = i; if (m->n == STATUS_CONFUSED) confusedAt = i; break;
+            case M_FELL: case M_ARRIVED: movedAt = i; break;
             case M_OVER: over[m->n] = now - m->turn; break;
         }
     }
@@ -267,29 +273,45 @@ void letheEnding(char *buf, const char *how) {
         }
     }
 
-    if (!earlier) whatCameBefore(now, since, &hitters, false);
-
-    // 2. what he did about it
-    if (dead.heads) {
+    // 2. what he did about it, in the order in which he did it
+    const boolean triedFirst = tried && dead.heads && triedAt < killAt, movedLast = dead.heads && movedAt > killAt;
+    const boolean aflame = triedFirst && byFire && burnedAt >= 0 && burnedAt < killAt && over[STATUS_BURNING] < 0;
+    const boolean astray = triedFirst && confusedAt >= 0 && confusedAt < killAt && player.status[STATUS_CONFUSED];
+    const short toldSoFar = said;
+    if (!earlier && !movedLast) whatCameBefore(now, since, &hitters, false);
+    for (short part = 0; part < 2; part++) {
+    if (part == (triedFirst ? 1 : 0) && dead.heads) {
+        const boolean between = said > toldSoFar;                 // something else has been told since "it" was named
+        char with[60] = "", state[120] = "";
+        if (lastKill->with[0]) sprintf(with, " with %s", lastKill->with);
+        if (aflame) sprintf(state, "burning%s, ", astray ? ", and no longer knowing which way was which" : "");
+        else if (astray) strcpy(state, "no longer knowing which way was which, ");
         const char *who = He();
+        if (state[0] && !strcmp(who, "He")) who = "he";
         if (among && among == hitters.heads) {
-            strcpy(a, among == 1 ? "it" : among == 2 ? "both" : "all "); if (among > 2) strcat(a, word(among));
-            say("%s killed %s.", who, a);
-        } else if (among) say("%s killed %s of them.", who, word(among));
-        else { listed(a, &dead); say("%s killed %s.", who, a); }
+            if (among == 1 && between) the(a, lastKill->name);
+            else { strcpy(a, among == 1 ? "it" : among == 2 ? "both" : "all "); if (among > 2) strcat(a, word(among)); }
+            say("%s%s killed %s%s.", state, who, a, among == 1 ? with : "");
+        } else if (among) say("%s%s killed %s of them.", state, who, word(among));
+        else { listed(a, &dead); say("%s%s killed %s%s.", state, who, a, dead.heads == 1 ? with : ""); }
+        if (!earlier && movedLast) whatCameBefore(now, since, &hitters, false);
     }
+    if (part == (triedFirst ? 0 : 1)) {
     if (blind >= 2) {
         a[0] = b[0] = '\0';
         if (potions) sprintf(a, "%s unknown potion%s", potions == 1 ? "an" : word(potions), s(potions));
         if (scrolls) sprintf(b, "%s %sscroll%s", scrolls == 1 ? "a" : word(scrolls), potions ? "" : "unknown ", s(scrolls));
         const moment *last = tries[tried - 1];
         sprintf(a + strlen(a), "%s%s", potions && scrolls ? " and " : "", b);
-        say("%s %s%s whatever was left: %s%s%s.", He(), won ? "then " : "", potions && scrolls ? "drank and read" : potions ? "drank" : "read", a, last->blind ? ", the last of them " : "", last->blind ? last->name : "");
+        say("%s %s%s whatever was left: %s%s%s.", He(), won && !triedFirst ? "then " : "", potions && scrolls ? "drank and read" : potions ? "drank" : "read", a, last->blind ? ", the last of them " : "", last->blind ? last->name : "");
     } else if (tried) {
         const moment *m = tries[tried - 1];
         const char *did = m->what == M_DRANK ? "drank" : "read", *thing = m->what == M_DRANK ? "potion" : "scroll";
-        if (m->blind) say("%s %s%s an unknown %s, and it was %s.", He(), won ? "then " : "", did, thing, m->name);
-        else say("%s %s%s a %s of %s.", He(), won ? "then " : "", did, thing, m->name);
+        if (m->blind) say("%s %s%s an unknown %s, and it was %s.", He(), won && !triedFirst ? "then " : "", did, thing, m->name);
+        else say("%s %s%s a %s of %s.", He(), won && !triedFirst ? "then " : "", did, thing, m->name);
+    }
+
+    }
     }
 
     // 3. the state he was in
@@ -297,7 +319,7 @@ void letheEnding(char *buf, const char *how) {
     if (player.status[STATUS_BURNING] && !byFire && !byFall) say("%s was on fire.", He());
     if (began[STATUS_PARALYZED] >= 0 && (player.status[STATUS_PARALYZED] || (over[STATUS_PARALYZED] >= 0 && over[STATUS_PARALYZED] <= 3))) say("%s could not move.", He());
     else if (player.status[STATUS_STUCK] && !byPoison) say("%s was stuck fast.", He());
-    else if (player.status[STATUS_CONFUSED]) say("%s no longer knew which way was which.", He());
+    else if (player.status[STATUS_CONFUSED] && !astray) say("%s no longer knew which way was which.", He());
     else if (player.status[STATUS_DARKNESS] && began[STATUS_DARKNESS] >= 0) say("It was too dark for %s to see what was coming.", him());
 
     // 4. what killed him
@@ -308,7 +330,7 @@ void letheEnding(char *buf, const char *how) {
     } else if (byPoison) {
         if (hitters.heads || dead.heads) say(near ? "The poison got there first." : "The poison was still in him."); else say("Poison took %s from %i health to nothing.", him(), then);
     } else if (byFire) {
-        if (flask) say("%s burned in it.", He()); else if (began[STATUS_BURNING] > 0) say("%s burned for %s turn%s.", He(), word(began[STATUS_BURNING]), s(began[STATUS_BURNING])); else say("The fire was quick.");
+        if (aflame) say("The fire did not go out."); else if (flask) say("%s burned in it.", He()); else if (began[STATUS_BURNING] > 0) say("%s burned for %s turn%s.", He(), word(began[STATUS_BURNING]), s(began[STATUS_BURNING])); else say("The fire was quick.");
     } else if (starved) {
         if (rogue.gold > 0) say("%s starved with %li gold in his pocket.", He(), rogue.gold); else say("%s starved.", He());
     } else if (byBlow && !struck) {

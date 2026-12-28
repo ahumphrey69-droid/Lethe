@@ -274,7 +274,7 @@ void letheAddRooms(void) {
 
 static boolean fitsInChest(const item *theItem) {
     return !(theItem->category & (FOOD | GOLD | KEY | AMULET | GEM))
-        && !((theItem->category & POTION) && (theItem->kind == POTION_STRENGTH || theItem->kind == POTION_LIFE))
+        && !((theItem->category & POTION) && (theItem->kind == POTION_STRENGTH || theItem->kind == POTION_LIFE || theItem->kind == POTION_HEALING))
         && theItem->originDepth == rogue.depthLevel
         && !(pmapAt(theItem->loc)->flags & IS_IN_MACHINE);
 }

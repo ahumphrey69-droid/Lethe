@@ -568,7 +568,7 @@ void populateItems(pos upstairs) {
         return;
     }
     unsigned short itemSpawnHeatMap[DCOLS][DROWS];
-    short numberOfItems, numberOfGoldPiles, goldBonusProbability;
+    short numberOfItems, numberOfGoldPiles, goldBonusProbability, healing = -1;
     unsigned long totalHeat;
 
     const int POW_GOLD[] = {
@@ -617,6 +617,13 @@ void populateItems(pos upstairs) {
         }
 
         numberOfItems += gameConst->extraItemsPerLevel;
+
+        // One potion of healing in every three levels, on top of everything else, so that nothing is rarer for it.
+        const unsigned int third = (rogue.depthLevel - 1) / 3;
+        unsigned int v = (unsigned int) rogue.seed * 668265263u + (unsigned int) (rogue.seed >> 32) * 374761393u + third * 2246822519u;
+        v = (v ^ (v >> 13)) * 1274126177u;
+        v = (v ^ (v >> 16)) >> 4;
+        if (v % 3 == (unsigned int) (rogue.depthLevel - 1) % 3) healing = numberOfItems++;
 
         numberOfGoldPiles = min(5, rogue.depthLevel * gameConst->depthAccelerator / 4);
         for (goldBonusProbability = 60;
@@ -743,6 +750,11 @@ void populateItems(pos upstairs) {
                         break;
                     }
             }
+        }
+
+        if (i == healing) {
+            theCategory = POTION;
+            theKind = POTION_HEALING;
         }
 
         // Generate the item.
@@ -6914,6 +6926,9 @@ static boolean useStaffOrWand(item *theItem) {
         rogue.featRecord[FEAT_PURE_WARRIOR] = false;
         if (!atYourself) letheDesecrate();
 
+        char using[32];
+        snprintf(using, sizeof(using), "a %s of %s", theItem->category & STAFF ? "staff" : "wand", tableForItemCategory(theItem->category)[theItem->kind].name);
+        letheUsing(using);
         if (theItem->charges > 0 && atYourself) zapYourself(theItem, &theBolt, buf2);
         else if (theItem->charges > 0) {
 
@@ -6929,6 +6944,7 @@ static boolean useStaffOrWand(item *theItem) {
             autoID = zap(originLoc, zapTarget,
                          &theBolt,
                          !boltKnown);   // hide bolt details
+            letheUsing(NULL);
             if (autoID) {
                 if (!tableForItemCategory(theItem->category)[theItem->kind].identified) {
                     sprintf(buf, "(Your %s must be ", buf2);
@@ -7733,6 +7749,19 @@ boolean drinkPotion(item *theItem) {
             }
             message("a comforting breeze envelops you, and you no longer fear fire.", 0);
             break;
+        case POTION_HEALING: {
+            const boolean poisoned = player.status[STATUS_POISONED] > 0, hurt = player.currentHP < player.info.maxHP;
+            const short given = legendHealed(rand_range(15, 35));      // never a rand_ inside min or max
+            player.currentHP = min(player.info.maxHP, player.currentHP + given);
+            player.status[STATUS_POISONED] = 0;
+            player.poisonAmount = 0;
+            message(poisoned ? "the poison goes out of you, and your wounds close." : hurt ? "your wounds close." : "you feel very well indeed.", 0);
+            if (player.status[STATUS_BLEEDING] > 0) {
+                player.status[STATUS_BLEEDING] = 0;
+                message("the bleeding stops.", 0);
+            }
+            break;
+        }
         case POTION_INVISIBILITY:
             player.status[STATUS_INVISIBLE] = player.maxStatus[STATUS_INVISIBLE] = magnitude;
             message("you shiver as a chill runs up your spine.", 0);

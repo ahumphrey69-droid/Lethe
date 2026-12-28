@@ -282,7 +282,7 @@ void trickIllusion(void) {
     messageWithColor(made == 1 ? "and there are two of you." : made == 2 ? "and there are three of you." : made == 3 ? "and there are four of you." : "and there are five of you.", &itemMessageColor, 0);
 }
 
-// It keeps moving, away from you, and makes a show of fighting.
+// It keeps moving about, near you, and makes a show of fighting.
 void trickDoubleTurn(creature *d) {
     d->ticksUntilTurn = 100;
     if (rand_percent(35)) {
@@ -298,7 +298,8 @@ void trickDoubleTurn(creature *d) {
         const pos p = posNeighborInDirection(d->loc, dir);
         if (!isPosInMap(p) || (pmapAt(p)->flags & (HAS_PLAYER | HAS_MONSTER | HAS_STAIRS)) || cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY)
             || diagonalBlocked(d->loc.x, d->loc.y, p.x, p.y, false) || monsterAvoids(d, p)) continue;
-        const short score = min(8, distanceBetween(p, player.loc)) * 3 + rand_range(0, 8);
+        const short far = distanceBetween(p, player.loc);           // about you, and never more than five squares off
+        const short score = 100 + (far > 5 ? (5 - far) * 12 : min(3, far) * 3) + rand_range(0, 9);
         if (score > bestScore) { bestScore = score; best = dir; }
     }
     if (best >= 0) setMonsterLocation(d, posNeighborInDirection(d->loc, best));
