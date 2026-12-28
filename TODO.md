@@ -230,3 +230,5 @@ Arthur, 25 December: no rush, and it may still need more discussion and balancin
 - [ ] Test each boss and event on its own, when Arthur asks.
 
 Ideas that are not decided yet live in [IDEAS.md](IDEAS.md). They move here only when Arthur says so.
+
+- [ ] Potion of petrification (Arthur, 28 Dec; not built, wait for "go"): turns you to stone for 25 turns, invulnerable but unable to act, cannot be ended early. Puts out fire on you, clears poison and bleeding. Two uses: the trap (throw caustic, fire or methane first, then drink) and the pinch (burning to death, dying of poison). Medium rare, about like descent or fire immunity. Proposed by Claude, not yet confirmed: monsters do not lose interest; acid cannot eat the armor; no health back while stone; counts as a good potion; grey stone figure; an obituary line. Test first whether monsters back out of the gas.
