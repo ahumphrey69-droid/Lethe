@@ -58,6 +58,7 @@ typedef struct letheState {
     unsigned long killedKinds[4];       // kinds of monster killed so far
     long usedNames[2];
     unsigned long usedPasts;
+    short regretOwed;                   // scrolls of regret already used, on levels that are not made yet
 } letheState;
 
 void remember(short weight, const char *format, ...);
@@ -159,6 +160,11 @@ boolean legendMayLetGo(const struct item *theItem);
 boolean legendMayTakeUp(const struct item *theItem);
 
 extern letheState lethe;
+
+/* ---------- Recordings.c: the scroll of regret ---------- */
+boolean regretRead(void);
+void regretReplay(void);
+void regretArrive(void);
 
 /* ---------- Tricks.c ---------- */
 typedef struct trickState {

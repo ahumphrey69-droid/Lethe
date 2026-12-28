@@ -329,7 +329,11 @@ simply be the result of a bug.\n\n\
 If this is a different computer from the one on which the recording was saved, the recording \
 might succeed on the original computer."
 
+static boolean regretWaits(void);
+static void regretForget(void);
+static void regretMark(void);
 static void playbackPanic(void) {
+    if (regretWaits()) { rogue.playbackOOS = rogue.gameHasEnded = true; return; }     // see regretRebuilt
 
     if (!rogue.playbackOOS) {
         rogue.playbackFastForward = false;
@@ -518,6 +522,7 @@ void initRecording(void) {
     rogue.nextAnnotation[0]     = '\0';
     rogue.locationInAnnotationFile  = 0;
     rogue.patchVersion          = 0;
+    regretForget();
 
     if (!rogue.playbackMode) lg.found = legendsFound;
     if (rogue.playbackMode) {
@@ -631,6 +636,7 @@ void RNGCheck(void) {
     randomNumber = (unsigned long) rand_range(0, 255);
     OOSCheck(randomNumber, 1);
     if (!rogue.playbackMode && !letheHold) letheMarkSafe();
+    if (!letheHold) regretMark();
 
     rogue.RNG = oldRNG;
 }
@@ -1328,6 +1334,189 @@ static void copyFile(char *fromFilePath, char *toFilePath, unsigned long fromFil
     fclose(toFile);
 }
 
+
+/* ---------- The scroll of regret ----------
+   The world goes back ten turns: the recording is cut off where it stood then, the run is rebuilt from what is left, exactly as
+   when a save is opened, and one event is written after it that takes the scroll away and leaves you what you had learned. */
+
+#define REGRET_TURNS    10
+#define REGRET_MARKS    128
+#define REGRET_BYTES    12
+static struct { unsigned long turn, location; } marks[REGRET_MARKS];    // where each of the last turns ended in the recording
+static unsigned long markCount = 0;
+static struct { unsigned long location; short scrolls; } regrets[64];   // the ones already in this recording
+static short regretCount = 0;
+static struct {
+    boolean pending, failed;
+    short scrolls;
+    unsigned char known[REGRET_BYTES];
+    unsigned char *before;                          // the run as it was, in case the other one cannot be rebuilt
+    unsigned long beforeLength;
+} regret;
+#ifdef LETHE_TEST
+short lethe_breakRegret = 0;
+#endif
+#define REGRET_FILE "Regret" GAME_SUFFIX
+
+static boolean regretWaits(void) { return regret.pending; }
+static void regretForget(void) { markCount = 0; regretCount = 0; }
+
+static void regretMark(void) {
+    marks[markCount % REGRET_MARKS].turn = rogue.absoluteTurnNumber;
+    marks[markCount % REGRET_MARKS].location = recordingLocation;
+    markCount++;
+}
+
+static const unsigned short regretCategories[] = { POTION, SCROLL, WAND, STAFF, RING };
+
+// Every kind that has a name you may know, in a fixed order: one bit each.
+static void regretKinds(unsigned char *bits, boolean learn) {
+    short n = 0;
+    for (short c = 0; c < 5; c++) {
+        itemTable *table = tableForItemCategory(regretCategories[c]);
+        const short many = itemKindCount(regretCategories[c], 0);
+        for (short k = 0; k < many && n < REGRET_BYTES * 8; k++, n++) {
+            if (learn) { if (bits[n / 8] >> (n % 8) & 1) table[k].identified = true; }
+            else if (table[k].identified) bits[n / 8] |= 1 << (n % 8);
+        }
+    }
+}
+
+static boolean regretIn(item *it) { return it && it->category == SCROLL && it->kind == SCROLL_REGRET; }
+
+// One out of a list of things lying about or carried. The first of the list may be the one, so its owner is told.
+static boolean regretFrom(item **first, pcell (*map)[DROWS]) {
+    item *last = NULL;
+    for (item *it = *first; it; last = it, it = it->nextItem) {
+        if (!regretIn(it)) continue;
+        if (--it->quantity > 0) return true;
+        if (last) last->nextItem = it->nextItem; else *first = it->nextItem;
+        if (map && isPosInMap(it->loc)) { map[it->loc.x][it->loc.y].flags &= ~(HAS_ITEM | ITEM_DETECTED); if (map == pmap) refreshDungeonCell(it->loc); }
+        deleteItem(it);
+        return true;
+    }
+    return false;
+}
+static boolean regretOff(creatureList *list) {
+    for (creatureIterator it = iterateCreatures(list); hasNextCreature(it);) {
+        creature *m = nextCreature(&it);
+        if (!regretIn(m->carriedItem)) continue;
+        deleteItem(m->carriedItem);
+        m->carriedItem = NULL;
+        return true;
+    }
+    return false;
+}
+
+// The scroll is gone, wherever it was at the time.
+static boolean regretTake(boolean pack) {
+    if (pack && regretFrom(&packItems->nextItem, NULL)) return true;
+    if (regretFrom(&floorItems->nextItem, pmap) || regretOff(monsters)) return true;
+    for (short n = 0; n <= gameConst->deepestLevel; n++) {
+        for (short i = 0; i < CHEST_MAX_ITEMS; i++) if (regretIn(lethe.levels[n].inside[i])) { deleteItem(lethe.levels[n].inside[i]); lethe.levels[n].inside[i] = NULL; return true; }
+        if (n >= gameConst->deepestLevel || n == rogue.depthLevel - 1) continue;
+        if (regretFrom(&levels[n].items, levels[n].visited ? levels[n].mapStorage : NULL) || regretOff(&levels[n].monsters)) return true;
+    }
+    return false;
+}
+
+// It was on a level that has not been made yet. When it has, the scroll must not be there.
+void regretArrive(void) {
+    while (lethe.regretOwed > 0 && regretTake(false)) lethe.regretOwed--;
+}
+
+static void regretHappens(short scrolls, unsigned char *known) {
+    if (regretCount < 64) { regrets[regretCount].location = recordingLocation; regrets[regretCount++].scrolls = scrolls; }
+    for (short i = 0; i < scrolls; i++) if (!regretTake(true)) lethe.regretOwed++;
+    regretKinds(known, true);
+    remember(4, "took back ten turns on depth %i", rogue.depthLevel);
+    rogue.disturbed = true;
+    messageWithColor(rogue.absoluteTurnNumber < 2 ? "you regret all of it, and none of it has happened." : "you regret the last ten turns, and they have not happened.", &itemMessageColor, 0);
+}
+
+void regretReplay(void) {
+    unsigned char known[REGRET_BYTES];
+    const short scrolls = recallChar();
+    for (short i = 0; i < REGRET_BYTES; i++) known[i] = recallChar();
+    regretHappens(scrolls, known);
+}
+
+static void regretWrite(const unsigned char *data, unsigned long length) {
+    FILE *f = fopen(REGRET_FILE, "wb");
+    if (f) { fwrite(data, 1, length, f); fclose(f); }
+    rogue.nextGame = NG_OPEN_GAME;
+    strcpy(rogue.nextGamePath, REGRET_FILE);
+}
+
+// Read just now. True if the game is about to be put back; the caller must do nothing more.
+boolean regretRead(void) {
+    if (rogue.playbackMode || !rogue.recording || !currentFilePath[0]) return false;
+    const unsigned long now = rogue.absoluteTurnNumber, target = now > REGRET_TURNS ? now - REGRET_TURNS : 0, header = RECORDING_HEADER_LENGTH;
+    if (!markCount) return false;
+    unsigned long at = markCount > REGRET_MARKS ? markCount - REGRET_MARKS : 0;
+    for (unsigned long i = at; i < markCount; i++) if (marks[i % REGRET_MARKS].turn <= target) at = i;
+    const unsigned long cut = marks[at % REGRET_MARKS].location;
+
+    FILE *f = fopen(currentFilePath, "rb");
+    if (!f) return false;
+    unsigned char *data = malloc(saveFileLength + recordingBufferIdx + header);
+    unsigned long length = fread(data, 1, saveFileLength, f);
+    fclose(f);
+    if (length < header) { free(data); return false; }
+    memcpy(data + length, recordingBuffer, recordingBufferIdx);
+    length += recordingBufferIdx;
+    const unsigned long loose = recordingLocation - cut, unread = recordingLocation - letheSafeLocation;
+    if (loose > length - header || unread > length - header) { free(data); return false; }
+
+    free(regret.before);
+    regret.beforeLength = length - unread;
+    regret.before = malloc(regret.beforeLength);
+    memcpy(regret.before, data, regret.beforeLength);
+    numberToString(regret.beforeLength, 4, regret.before + 32);
+    regret.scrolls = 1;
+    for (short i = 0; i < regretCount; i++) if (regrets[i].location > cut) regret.scrolls += regrets[i].scrolls;     // a regret that is itself undone still costs its scroll
+    memset(regret.known, 0, REGRET_BYTES);
+    regretKinds(regret.known, false);
+    regret.pending = true;
+    regret.failed = false;
+    { extern boolean lethe_trace; if (lethe_trace) printf("T RESET %lu %lu\n", now, marks[at % REGRET_MARKS].turn); }
+
+    remove(currentFilePath);
+    currentFilePath[0] = '\0';                      // nothing more is written about what did not happen
+    numberToString(length - loose, 4, data + 32);
+    regretWrite(data, length - loose);
+    free(data);
+    rogue.gameHasEnded = true;
+    return true;
+}
+
+// The rebuilding is over. True if the run can go on.
+static boolean regretRebuilt(void) {
+    if (regret.pending) {
+        regret.pending = false;
+#ifdef LETHE_TEST
+        if (lethe_breakRegret) { lethe_breakRegret = 0; rogue.playbackOOS = true; }
+#endif
+        if (rogue.gameHasEnded || rogue.playbackOOS) {          // it should never come to this; but then the run is as it was before
+            printf("Regret could not be rebuilt.\n");
+            regret.failed = true;
+            regretWrite(regret.before, regret.beforeLength);
+            rogue.gameHasEnded = true;
+            return false;
+        }
+        recordKeystroke(REGRET_KEY, false, false);
+        recordChar((unsigned char) regret.scrolls);
+        for (short i = 0; i < REGRET_BYTES; i++) recordChar(regret.known[i]);
+        regretHappens(regret.scrolls, regret.known);
+    } else if (regret.failed) {
+        regret.failed = false;
+        message("you regret it, but nothing changes. The page is still in your hand.", 0);
+    }
+    free(regret.before);
+    regret.before = NULL;
+    return true;
+}
+
 // at the end of loading a saved game, this function transitions into active play mode.
 void switchToPlaying(void) {
     char lastGamePath[BROGUE_FILENAME_MAX];
@@ -1397,10 +1586,10 @@ boolean loadSavedGame(void) {
             if (recordingLocation / progressBarInterval != previousRecordingLocation / progressBarInterval && !rogue.playbackOOS) {
                 rogue.playbackFastForward = false; // so that pauseBrogue looks for inputs
                 printProgressBar((COLS - 20) / 2, ROWS / 2, "[     Loading...   ]", recordingLocation, saveFileLength, &darkPurple, false);
-                while (pauseBrogue(0, PAUSE_BEHAVIOR_DEFAULT)) { // pauseBrogue(0) is necessary to flush the display to the window in SDL, as well as look for inputs
+                for (short eaten = 0; (!regret.pending || eaten < 20) && pauseBrogue(0, PAUSE_BEHAVIOR_DEFAULT); eaten++) { // pauseBrogue(0) is necessary to flush the display to the window in SDL, as well as look for inputs
                     rogue.creaturesWillFlashThisTurn = false; // prevent monster flashes from showing up on screen
                     nextBrogueEvent(&theEvent, true, false, true);
-                    if (rogue.gameHasEnded || theEvent.eventType == KEYSTROKE && theEvent.param1 == ESCAPE_KEY) {
+                    if (!regret.pending && (rogue.gameHasEnded || theEvent.eventType == KEYSTROKE && theEvent.param1 == ESCAPE_KEY)) {
                         loadingRun = false;
                         return false;
                     }
@@ -1412,11 +1601,13 @@ boolean loadSavedGame(void) {
     }
 
     loadingRun = false;
-    if (!rogue.gameHasEnded && !rogue.playbackOOS) {
+    const boolean whole = !rogue.gameHasEnded && !rogue.playbackOOS;
+    if (whole) {
         switchToPlaying();
         for (short i = 0; i < unfinishedCount; i++) { recordChar(RNG_CHECK); recordNumber(unfinished[i].number, unfinished[i].bytes); }
-        letheMarkSafe();
     }
+    if (!regretRebuilt()) return false;
+    if (whole) letheMarkSafe();
     return true;
 }
 

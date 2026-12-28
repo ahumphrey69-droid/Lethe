@@ -457,6 +457,7 @@ void initializeRogue(uint64_t seed) {
         it = generateItem(SCROLL, SCROLL_NEGATION); it->quantity = 2; addItemToPack(it);
         it = generateItem(POTION, POTION_PETRIFICATION); it->quantity = 6; addItemToPack(it);
         it = generateItem(POTION, POTION_LETHE); it->quantity = 6; addItemToPack(it);
+        it = generateItem(SCROLL, SCROLL_REGRET); it->quantity = 20; identify(it); addItemToPack(it);
     }
     if (lethe_force > 70 && lethe_force < 90) { rogue.depthLevel = 1; theItem = addItemToPack(legendItem(lethe_force - 70)); equipItem(theItem, false, NULL); }
 #endif
@@ -981,6 +982,11 @@ void startLevel(short oldLevelNumber, short stairDirection) {
     if (rogue.playerTurnNumber) {
         rogue.playerTurnNumber++; // Increment even though no time has passed.
     }
+#ifdef LETHE_TEST
+    { extern short lethe_force; static short last = 0; if (rogue.playerTurnNumber < 2) last = 1;
+      if (lethe_force == 92 && rogue.depthLevel > last) { last = rogue.depthLevel; item *it = generateItem(SCROLL, SCROLL_REGRET); identify(it); placeItemAt(it, getQualifyingPathLocNear(player.loc, true, T_DIVIDES_LEVEL, HAS_PLAYER, T_PATHING_BLOCKER, (HAS_ITEM | HAS_PLAYER | HAS_STAIRS), false)); } }
+#endif
+    regretArrive();
     RNGCheck();
     flushBufferToFile();
     deleteAllFlares(); // So discovering something on the same turn that you fall down a level doesn't flash stuff on the previous level.

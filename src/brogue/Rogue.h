@@ -1038,6 +1038,7 @@ enum scrollKind {
     SCROLL_DISCORD,
     SCROLL_BOUNTY,
     SCROLL_ILLUSION,
+    SCROLL_REGRET,
     SCROLL_AGGRAVATE_MONSTER,
     SCROLL_SUMMON_MONSTER,
 };
@@ -1139,7 +1140,7 @@ enum monsterTypes {
 
 // flavors
 
-#define NUMBER_ITEM_TITLES          16
+#define NUMBER_ITEM_TITLES          17
 #define NUMBER_ITEM_COLORS          21
 #define NUMBER_TITLE_PHONEMES       21
 #define NUMBER_ITEM_WOODS           21
@@ -1275,6 +1276,7 @@ enum tileFlags {
 #define HIDE_KEY            '_'
 #define SEED_KEY            '~'
 #define EASY_MODE_KEY       '&'
+#define REGRET_KEY          241     // never typed: written into the recording by a scroll of regret
 #define ESCAPE_KEY          '\033'
 #define RETURN_KEY          '\012'
 #define DELETE_KEY          '\177'

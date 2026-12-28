@@ -7560,6 +7560,11 @@ boolean readScroll(item *theItem) {
         case SCROLL_ILLUSION:
             trickIllusion();
             break;
+        case SCROLL_REGRET:
+            autoIdentify(theScroll);
+            if (regretRead()) return false;         // this game ends here, and the one of ten turns ago is put in its place
+            message("the page is blank.", 0);
+            break;
         case SCROLL_BOUNTY: {
             const short many = rand_range(1, 3);
             for (short n = 0; n < many; n++) {

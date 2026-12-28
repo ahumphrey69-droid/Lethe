@@ -2666,6 +2666,9 @@ void executeKeystroke(signed long keystroke, boolean controlKey, boolean shiftKe
                 dialogCreateItemOrMonster();
             }
             break;
+        case REGRET_KEY:
+            if (rogue.playbackMode) regretReplay();
+            break;
         case SAVE_GAME_KEY:
             if (rogue.playbackMode || serverMode) {
                 return;
