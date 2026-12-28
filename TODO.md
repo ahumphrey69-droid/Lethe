@@ -208,6 +208,9 @@ What Claude decided where nothing was settled:
 
 - [ ] The honest dead, TAKE ONE (Arthur, 28 December): never four items, always three. As now: the first is free, the second lets out the gas, the third rings the bell and brings the hunters. Nothing sinks into the floor. Changes the rules: new runs only.
 
+- [ ] Scroll of illusion (Arthur, 28 December): the copies stay within 5 squares of you; now each one walks off on its own, up to 8 squares and more. They still keep moving. Changes the rules: new runs only.
+  - Claude, not decided: 5 squares from where you read the scroll instead, so that you can slip away while they hold the crowd there. If they follow you, whatever chases them follows too.
+
 ## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
 - [x] v0.35: the endgame, as written in [ENDGAME.md](ENDGAME.md). New runs only.
