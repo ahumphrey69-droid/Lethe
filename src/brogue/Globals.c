@@ -2091,4 +2091,5 @@ const statusEffect statusEffectCatalog[NUMBER_OF_STATUS_EFFECTS] = {
     {"Invisible",       true,  0}, // STATUS_INVISIBLE
     {"",                false, 0}, // STATUS_AGGRAVATING
     {"Bleeding",        false, 0}, // STATUS_BLEEDING
+    {"Stone",           false, 0}, // STATUS_STONE
 };

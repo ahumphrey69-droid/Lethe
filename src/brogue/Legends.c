@@ -491,6 +491,7 @@ static boolean takes(short amount, const char *how) {
 
 boolean legendsTurn(void) {
     const short holding = rogue.weapon ? rogue.weapon->legend : 0;
+    if (IS_STONE) return false;
 
     if (lg.debt) {                                  // whatever you are wearing by now
         lg.now = (lg.now + 1) % DEBT_TURNS;

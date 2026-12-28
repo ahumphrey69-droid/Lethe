@@ -4527,7 +4527,9 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
     if (monst && !(monst->bookkeepingFlags & MB_SUBMERGED) && !letheCaged(monst)) {
         monsterName(monstName, monst, true);
 
-        switch(theBolt->boltEffect) {
+        const boolean onStone = monst == &player && IS_STONE && theBolt->boltEffect != BE_ATTACK && theBolt->boltEffect != BE_DAMAGE
+            && theBolt->boltEffect != BE_FIREBALL && theBolt->boltEffect != BE_CHAIN && theBolt->boltEffect != BE_TELEPORT && theBolt->boltEffect != BE_BECKONING;
+        if (!onStone) switch(theBolt->boltEffect) {
             case BE_FIREBALL:
                 if (autoID) *autoID = true;
                 break;                          // it bursts when the flight is over
@@ -6420,7 +6422,7 @@ static void throwItem(item *theItem, creature *thrower, pos targetLoc, short max
         if (theItem->kind == POTION_CONFUSION || theItem->kind == POTION_POISON
             || theItem->kind == POTION_PARALYSIS || theItem->kind == POTION_INCINERATION
             || theItem->kind == POTION_DARKNESS || theItem->kind == POTION_LICHEN
-            || theItem->kind == POTION_DESCENT) {
+            || theItem->kind == POTION_DESCENT || theItem->kind == POTION_LETHE) {
             switch (theItem->kind) {
                 case POTION_POISON:
                     strcpy(buf, "the flask shatters and a deadly purple cloud billows out!");
@@ -6451,6 +6453,9 @@ static void throwItem(item *theItem, creature *thrower, pos targetLoc, short max
                     strcpy(buf, "as the flask shatters, the ground vanishes!");
                     message(buf, 0);
                     spawnDungeonFeature(x, y, &dungeonFeatureCatalog[DF_HOLE_POTION], true, false);
+                    break;
+                case POTION_LETHE:
+                    trickLethe(false);
                     break;
                 case POTION_LICHEN:
                     strcpy(buf, "the flask shatters and deadly spores spill out!");
@@ -7762,6 +7767,13 @@ boolean drinkPotion(item *theItem) {
             }
             break;
         }
+        case POTION_PETRIFICATION:
+            message("your skin turns to stone. You cannot move, and nothing can hurt you.", 0);
+            trickStone(magnitude);
+            break;
+        case POTION_LETHE:
+            trickLethe(true);
+            break;
         case POTION_INVISIBILITY:
             player.status[STATUS_INVISIBLE] = player.maxStatus[STATUS_INVISIBLE] = magnitude;
             message("you shiver as a chill runs up your spine.", 0);
@@ -7805,6 +7817,7 @@ short magicCharDiscoverySuffix(short category, short kind) {
                 case POTION_CONFUSION:
                 case POTION_LICHEN:
                 case POTION_DARKNESS:
+                case POTION_LETHE:
                     result = -1;
                     break;
                 default:

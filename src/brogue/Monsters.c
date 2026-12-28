@@ -324,7 +324,7 @@ static boolean attackWouldBeFutile(const creature *attacker, const creature *def
         && defender->status[STATUS_LEVITATING]) {
         return true;
     }
-    if (defender->info.flags & MONST_INVULNERABLE) {
+    if ((defender->info.flags & MONST_INVULNERABLE) && defender != &player) {       // they do not know stone when they hit it
         return true;
     }
     if (defender->info.flags & MONST_IMMUNE_TO_WEAPONS
@@ -2631,7 +2631,7 @@ static boolean specificallyValidBoltTarget(creature *caster, creature *target, e
         return false;
     }
     if ((boltCatalog[theBoltType].flags & BF_TARGET_ENEMIES)
-        && (target->info.flags & MONST_INVULNERABLE)) {
+        && (target->info.flags & MONST_INVULNERABLE) && target != &player) {
 
         return false;
     }
@@ -2981,7 +2981,7 @@ boolean monsterFleesFrom(const creature *monst, const creature *defender) {
         return false;
     }
 
-    if (dist <= 6 // Stay farther away from invulnerable monsters
+    if (dist <= 6 && defender != &player // Stay farther away from invulnerable monsters
         && (defender->info.flags & (MONST_IMMUNE_TO_WEAPONS | MONST_INVULNERABLE))
         && !(defender->info.flags & MONST_IMMOBILE)) {
         // Don't charge if the monster is damage-immune and is NOT immobile;

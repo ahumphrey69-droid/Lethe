@@ -21,7 +21,9 @@ static boolean boss(const creature *m) {
 
 // Whether this one has no idea where you are, however near.
 boolean trickBlind(const creature *m) {
-    if (!m || m == &player || m->creatureState == MONSTER_ALLY) return false;
+    if (!m || m == &player) return false;
+    if (m->forgotUntil > rogue.absoluteTurnNumber) return true;
+    if (m->creatureState == MONSTER_ALLY) return false;
     if (m->fooledBy) return true;
     if (!tr.unseen || m->seesYou || boss(m) || (m->info.flags & MONST_GETS_TURN_ON_ACTIVATION)) return false;
     return !beyondTruth(player.loc);
@@ -461,5 +463,95 @@ void trickChain(const bolt *theBolt, creature *caster, creature *first, boolean 
             if (m != &player && m->creatureMode != MODE_PERM_FLEEING && m->creatureState != MONSTER_ALLY && m->creatureState != MONSTER_FLEEING) m->creatureState = MONSTER_TRACKING_SCENT;
             if (seen) { sprintf(buf, "the lightning %s %s", i ? "jumps to" : "hits", name); combatMessage(buf, messageColorFromVictim(m)); }
         }
+    }
+}
+
+/* ---------- stone ---------- */
+
+// The body stops: nothing hurts it, nothing heals it, and nothing in it goes on. What you carry is not part of it.
+void trickStone(short turns) {
+    if (player.status[STATUS_BURNING]) extinguishFireOnCreature(&player);
+    player.status[STATUS_POISONED] = player.poisonAmount = 0;
+    player.status[STATUS_BLEEDING] = 0;
+    player.status[STATUS_STONE] = player.maxStatus[STATUS_STONE] = turns;
+    player.status[STATUS_PARALYZED] = player.maxStatus[STATUS_PARALYZED] = turns;
+    player.info.flags |= MONST_INVULNERABLE;
+    player.info.foreColor = &gray;
+    tr.rang = tr.thaw = false;
+    rogue.disturbed = true;
+    refreshDungeonCell(player.loc);
+    refreshSideBar(-1, -1, false);
+}
+
+void trickFlesh(void) {
+    if (!(player.info.flags & MONST_INVULNERABLE)) return;
+    player.status[STATUS_STONE] = player.status[STATUS_PARALYZED] = 0;
+    player.info.flags &= ~MONST_INVULNERABLE;
+    player.info.foreColor = &white;
+    refreshDungeonCell(player.loc);
+}
+
+void trickStoneTurn(void) {
+    if (player.status[STATUS_STONE] == 1) tr.thaw = true;       // to the very end of the turn: the first move after it is yours
+    else player.status[STATUS_PARALYZED] = --player.status[STATUS_STONE];
+}
+
+void trickThaw(void) {
+    if (!tr.thaw) return;
+    tr.thaw = false;
+    if (!IS_STONE) return;
+    trickFlesh();
+    message("the stone lets go of you. You can move again.", 0);
+}
+
+void trickStoneStruck(creature *attacker) {
+    char name[COLS], buf[COLS * 2];
+    if (attacker->creatureState == MONSTER_WANDERING) attacker->creatureState = MONSTER_TRACKING_SCENT;
+    if (!canSeeMonster(attacker)) return;
+    uiEvent("block", attacker->loc, player.loc, 0, NULL);
+    if (tr.rang) return;
+    tr.rang = true;
+    monsterName(name, attacker, true);
+    sprintf(buf, "%s strikes stone", name);
+    combatMessage(buf, 0);
+}
+
+/* ---------- the water of Lethe ---------- */
+
+#define FORGOTTEN_TURNS 10
+
+// Thrown, everyone here forgets you, and you forget the way. Drunk, only you do.
+void trickLethe(boolean drunk) {
+    boolean friend = false;
+    if (!drunk) {
+        for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {
+            creature *m = nextCreature(&it);
+            if (m->decoy || gone(m) || boss(m) || (m->bookkeepingFlags & MB_CAPTIVE) || (m->info.flags & MONST_GETS_TURN_ON_ACTIVATION)) continue;
+            m->forgotUntil = rogue.absoluteTurnNumber + FORGOTTEN_TURNS + 1;
+            m->fooledBy = m->curious = m->wounds = 0;
+            m->lastSeenPlayerAt = INVALID_POS;
+            if (m == lethe.grudge) lethe.grudge = NULL;
+            if (m->creatureState == MONSTER_TRACKING_SCENT) {
+                m->creatureState = MONSTER_WANDERING;
+                chooseNewWanderDestination(m);
+            }
+            if (m->creatureState != MONSTER_SLEEPING && !(m->info.flags & (MONST_INANIMATE | MONST_INVULNERABLE))) {
+                m->status[STATUS_CONFUSED] = max(m->status[STATUS_CONFUSED], FORGOTTEN_TURNS);
+                m->maxStatus[STATUS_CONFUSED] = max(m->maxStatus[STATUS_CONFUSED], m->status[STATUS_CONFUSED]);
+                if (m->creatureState == MONSTER_ALLY && canSeeMonster(m)) friend = true;
+            }
+        }
+        letGo();
+    }
+    for (short x = 0; x < DCOLS; x++) for (short y = 0; y < DROWS; y++) {
+        if (playerCanSee(x, y)) continue;
+        pmap[x][y].flags &= ~(DISCOVERED | MAGIC_MAPPED | ITEM_DETECTED);
+        refreshDungeonCell((pos){ x, y });
+    }
+    rogue.disturbed = true;
+    if (drunk) message("It tastes of nothing. You look around... have you been here before?", 0);
+    else {
+        message("the flask shatters, and the smell of a river goes through every room. Nobody here remembers you.", 0);
+        message(friend ? "Not even your own. And you no longer remember the way you came." : "And you no longer remember the way you came.", 0);
     }
 }

@@ -305,9 +305,10 @@ static void putStatuses(const creature *monst) {
     put("\"states\":[");
     if (monst == &player && rogue.hidden) put("%s", "{\"name\":\"Hidden\",\"kind\":\"good\",\"left\":1,\"of\":1}"), count++;
     for (int i = 0; i < NUMBER_OF_STATUS_EFFECTS; i++) {
+        if (monst == &player && i == STATUS_PARALYZED && IS_STONE) continue;
         if (monst->status[i] <= 0 || i == STATUS_NUTRITION || (!statusEffectCatalog[i].name[0] && i != STATUS_LEVITATING && i != STATUS_POISONED)) continue;
         const boolean good = (i == STATUS_TELEPATHIC || i == STATUS_LEVITATING || i == STATUS_HASTED || i == STATUS_IMMUNE_TO_FIRE
-                              || i == STATUS_EXPLOSION_IMMUNITY || i == STATUS_SHIELDED || i == STATUS_INVISIBLE);
+                              || i == STATUS_EXPLOSION_IMMUNITY || i == STATUS_SHIELDED || i == STATUS_INVISIBLE || i == STATUS_STONE);
         const boolean neutral = (i == STATUS_SEARCHING || i == STATUS_DONNING || i == STATUS_LIFESPAN_REMAINING);
         if (i == STATUS_WEAKENED) {
             sprintf(buf, "Weakened %i", monst->weaknessAmount);
@@ -910,6 +911,9 @@ EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
         case 73: { creature *m = generateMonster(a, false, false); m->loc = (pos){ player.loc.x + b % 100 - 50, player.loc.y + b / 100 - 50 }; if (pmapAt(m->loc)->flags & (HAS_MONSTER | HAS_PLAYER)) return 0; m->creatureState = MONSTER_TRACKING_SCENT; m->ticksUntilTurn = 100; pmapAt(m->loc)->flags |= HAS_MONSTER; return 1; }
         case 74: for (item *it = packItems->nextItem; it; it = it->nextItem) if (it->inventoryLetter == a) { it->enchant1 = b; it->charges = b; it->flags |= ITEM_IDENTIFIED; tableForItemCategory(it->category)[it->kind].identified = true; } return 1;
         case 76: { int n = 0; for (item *it = floorItems->nextItem; it; it = it->nextItem) if (it->category == POTION && it->kind == POTION_HEALING) n += it->quantity; return n; }
+        case 77: if (b >= 0) { player.status[a] = player.maxStatus[a] = b; if (a == STATUS_POISONED) player.poisonAmount = 1; } return player.status[a];
+        case 78: { creature *m = NULL; short n = 0; for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *c = nextCreature(&it); if (n++ == a) m = c; } return !m ? -1 : b == 0 ? m->creatureState : b == 1 ? m->currentHP : b == 2 ? m->status[STATUS_CONFUSED] : b == 3 ? distanceBetween(m->loc, player.loc) : b == 4 ? (m->carriedItem != NULL) : b == 5 ? m->info.monsterID : (int) (m->status[STATUS_POISONED]); }
+        case 79: { int n = 0; if (a == 0) for (short x = 0; x < DCOLS; x++) for (short y = 0; y < DROWS; y++) n += (pmap[x][y].flags & (DISCOVERED | MAGIC_MAPPED)) != 0; if (a == 1) n = rogue.armor ? rogue.armor->enchant1 : -99; if (a == 2) n = player.info.flags & MONST_INVULNERABLE ? 1 : 0; if (a == 3) n = numberOfItemsInPack(); if (a == 4) n = rogue.absoluteTurnNumber; if (a == 5) for (short x = 0; x < DCOLS; x++) for (short y = 0; y < DROWS; y++) pmap[x][y].flags |= DISCOVERED; if (a == 6) n = (int) player.status[STATUS_NUTRITION]; return n; }
         case 75: { for (short x = a - 7; x <= a + 7; x++) for (short y = b - 5; y <= b + 5; y++) { for (short l = 0; l < NUMBER_TERRAIN_LAYERS; l++) pmap[x][y].layers[l] = l == DUNGEON ? FLOOR : NOTHING; pmap[x][y].flags &= ~(IS_IN_MACHINE | HAS_STAIRS); } updateVision(true); return 1; }
         case 62: by.memory = a; return a;
         case 64: { static char row[DCOLS + 1]; for (short y = 0; y < DROWS; y++) { for (short x = 0; x < DCOLS; x++) { const pos p = { x, y }; const creature *m = monsterAtLoc(p); row[x] = posEq(p, player.loc) ? '@' : m ? 'A' + (m->info.monsterID % 26) : (pmap[x][y].flags & HAS_STAIRS) ? '>' : itemAtLoc(p) ? '!' : cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY) ? '#' : cellHasTerrainFlag(p, T_PATHING_BLOCKER) ? '~' : pmap[x][y].layers[SURFACE] ? '"' : pmap[x][y].layers[LIQUID] ? '-' : '.'; } printf("%s\n", row); } return 1; }

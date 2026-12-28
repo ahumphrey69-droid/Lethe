@@ -53,13 +53,13 @@ void letheMoment(short what, const char *name, short n, const creature *who, boo
     strncpy(m->name, name ? name : "", sizeof(m->name) - 1); m->name[sizeof(m->name) - 1] = '\0';
 }
 
-static const short watched[] = { STATUS_BURNING, STATUS_POISONED, STATUS_PARALYZED, STATUS_CONFUSED, STATUS_NAUSEOUS, STATUS_DARKNESS, STATUS_HALLUCINATING, STATUS_STUCK, STATUS_SLOWED };
+static const short watched[] = { STATUS_BURNING, STATUS_POISONED, STATUS_PARALYZED, STATUS_CONFUSED, STATUS_NAUSEOUS, STATUS_DARKNESS, STATUS_HALLUCINATING, STATUS_STUCK, STATUS_SLOWED, STATUS_STONE };
 
 // What has begun and what is over since the last look.
 static void changes(void) {
     for (unsigned short i = 0; i < sizeof(watched) / sizeof(*watched); i++) {
         const short s = watched[i];
-        const boolean now = player.status[s] > 0;
+        const boolean now = player.status[s] > 0 && !(s == STATUS_PARALYZED && IS_STONE);
         if (now != was[s]) letheMoment(now ? M_BEGAN : M_OVER, NULL, s, NULL, false);
         was[s] = now;
     }
@@ -321,6 +321,8 @@ void letheEnding(char *buf, const char *how) {
     else if (player.status[STATUS_STUCK] && !byPoison) say("%s was stuck fast.", He());
     else if (player.status[STATUS_CONFUSED] && !astray) say("%s no longer knew which way was which.", He());
     else if (player.status[STATUS_DARKNESS] && began[STATUS_DARKNESS] >= 0) say("It was too dark for %s to see what was coming.", him());
+
+    if (over[STATUS_STONE] >= 0 && over[STATUS_STONE] <= 6 && (near || byBlow)) say("%s had turned to stone, and they had waited.", He());
 
     // 4. what killed him
     if (byFall) {

@@ -850,6 +850,7 @@ enum potionKind {
     POTION_FIRE_IMMUNITY,
     POTION_INVISIBILITY,
     POTION_HEALING,
+    POTION_PETRIFICATION,
     POTION_POISON,
     POTION_PARALYSIS,
     POTION_HALLUCINATION,
@@ -858,6 +859,7 @@ enum potionKind {
     POTION_DARKNESS,
     POTION_DESCENT,
     POTION_LICHEN,
+    POTION_LETHE,
 };
 
 enum weaponKind {
@@ -2125,6 +2127,7 @@ enum statusEffects {
     STATUS_INVISIBLE,
     STATUS_AGGRAVATING,
     STATUS_BLEEDING,
+    STATUS_STONE,                       // petrified: only ever the player, and always paralyzed for as long
     NUMBER_OF_STATUS_EFFECTS,
 };
 
@@ -2435,6 +2438,7 @@ typedef struct creature {
     boolean seesYou;                    // came for the Ring of Gyges, and is not fooled by it
     boolean beenFooled;                 // by a scroll of illusion; a boss is only once
     short curious;                      // for how many more turns it cares
+    unsigned long forgotUntil;          // the water of Lethe: until that turn it does not know that there is a you
 } creature;
 
 typedef struct creatureListNode {

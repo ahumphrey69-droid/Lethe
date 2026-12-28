@@ -660,6 +660,7 @@ const meteredItemGenerationTable meteredItemsGenerationTable_BulletBrogue[] = {
     { .category = POTION, .kind = POTION_FIRE_IMMUNITY },
     { .category = POTION, .kind = POTION_INVISIBILITY },
     { .category = POTION, .kind = POTION_HEALING },
+    { .category = POTION, .kind = POTION_PETRIFICATION },
     { .category = POTION, .kind = POTION_POISON },
     { .category = POTION, .kind = POTION_PARALYSIS },
     { .category = POTION, .kind = POTION_HALLUCINATION },
@@ -667,7 +668,8 @@ const meteredItemGenerationTable meteredItemsGenerationTable_BulletBrogue[] = {
     { .category = POTION, .kind = POTION_INCINERATION },
     { .category = POTION, .kind = POTION_DARKNESS },
     { .category = POTION, .kind = POTION_DESCENT },
-    { .category = POTION, .kind = POTION_LICHEN }
+    { .category = POTION, .kind = POTION_LICHEN },
+    { .category = POTION, .kind = POTION_LETHE }
 };
 
 // levelFeelings[0] -> AMULET_LEVEL, levelFeelings[1] -> DEEPEST_LEVEL
@@ -686,6 +688,7 @@ itemTable potionTable_BulletBrogue[] = {
     {"fire immunity",       itemColors[7], "",  15, 500,    0, 0, {75,75,0}, false, false, 1,  false, "This potion will render you impervious to heat and permit you to wander through fire and lava and ignore otherwise deadly bolts of flame. It will not guard against the concussive impact of an explosion, however."},
     {"invisibility",        itemColors[8], "",  15, 400,    0, 0, {50,50,0}, false, false, 1,  false, "Drinking this potion will render you temporarily invisible. Enemies more than two spaces away will be unable to track you."},
     {"healing",             itemColors[17], "", 0,  400,    0, 0, {15,35,1}, false, false, 1, false, "A thick red draught that closes wounds as it goes down. It gives back 15 to 35 health, stops any bleeding, and drives out poison. It will not help you for long if you are still standing in whatever poisoned you."},
+    {"petrification",       itemColors[18], "", 15, 500,    0, 0, {25,25,1}, false, false, 1, false, "One swallow and you are stone for 25 turns, with everything you are wearing. Nothing can hurt you, and fire, poison and bleeding stop at once; but you cannot move, you do not heal, and whoever was after you will be there when it ends. Your pack does not turn to stone. The best time to drink this is just after you have thrown something terrible at your own feet."},
     {"caustic gas",         itemColors[9], "",  15, 200,    0, 0, {0,0,0}, false, false, -1, false, "Uncorking or shattering this pressurized glass will cause its contents to explode into a deadly cloud of caustic purple gas. You might choose to fling this potion at distant enemies instead of uncorking it by hand."},
     {"paralysis",           itemColors[10], "", 10, 250,    0, 0, {0,0,0}, false, false, -1, false, "Upon exposure to open air, the liquid in this flask will vaporize into a numbing pink haze. Anyone who inhales the cloud will be paralyzed instantly, unable to move for some time after the cloud dissipates. This item can be thrown at distant enemies to catch them within the effect of the gas."},
     {"hallucination",       itemColors[11], "", 10, 500,    0, 0, {75,75,0}, false, false, -1, false, "This flask contains a vicious and long-lasting hallucinogen. Under its dazzling effect, you will wander through a rainbow wonderland, unable to discern the form of any creatures or items you see."},
@@ -694,6 +697,7 @@ itemTable potionTable_BulletBrogue[] = {
     {"darkness",            itemColors[14], "", 7,  150,    0, 0, {75,75,0}, false, false, -1, false, "Drinking this potion will plunge you into darkness. At first, you will be completely blind to anything not illuminated by an independent light source, but over time your vision will regain its former strength. Throwing the potion will create a cloud of supernatural darkness, and enemies will have difficulty seeing or following you if you take refuge under its cover."},
     {"descent",             itemColors[15], "", 15, 500,    0, 0, {0,0,0}, false, false, -1, false, "When this flask is uncorked by hand or shattered by being thrown, the fog that seeps out will temporarily cause the ground in the vicinity to vanish."},
     {"creeping death",      itemColors[16], "", 7,  450,    0, 0, {0,0,0}, false, false, -1, false, "When the cork is popped or the flask is thrown, tiny spores will spill across the ground and begin to grow a deadly lichen. Anything that touches the lichen will be poisoned by its clinging tendrils, and the lichen will slowly grow to fill the area. Fire will purge the infestation."},
+    {"Lethe water",         itemColors[19], "", 10, 450,    0, 0, {0,0,0}, false, false, -1, false, "Water from the river that the dead drink from. Throw it, and everything on the level will forget you, and for a while itself: it will be confused, and it will not know you again until that has passed. The breath of it takes from you the map of the level, wherever it breaks. If you drink it, you are the only one who forgets."},
 };
 
 itemTable scrollTable_BulletBrogue[] = {
@@ -1066,7 +1070,7 @@ const gameConstants bulletBrogueGameConst = {
     .numberBoltKinds = sizeof(boltCatalog_BulletBrogue) / sizeof(bolt),
     .numberBlueprints = sizeof(blueprintCatalog_BulletBrogue) / sizeof(blueprint),
     .numberPotionKinds = sizeof(potionTable_BulletBrogue) / sizeof(itemTable),
-    .numberGoodPotionKinds = 9,
+    .numberGoodPotionKinds = 10,
     .numberScrollKinds = sizeof(scrollTable_BulletBrogue) / sizeof(itemTable),
     .numberGoodScrollKinds = 14,
     .numberWandKinds = sizeof(wandTable_BulletBrogue) / sizeof(itemTable),

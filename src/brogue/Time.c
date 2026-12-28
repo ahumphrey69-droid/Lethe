@@ -563,6 +563,7 @@ static void applyGradualTileEffectsToCreature(creature *monst, short ticks) {
 
     if (cellHasTerrainFlag((pos){ x, y }, T_CAUSES_HEALING)
         && !(monst->info.flags & MONST_INANIMATE)
+        && !(monst == &player && IS_STONE)
         && !(monst->bookkeepingFlags & MB_SUBMERGED)) {
 
         damage = (monst->info.maxHP / 15) * ticks / 100;
@@ -1051,6 +1052,8 @@ static void playerFalls(void) {
         startLevel(rogue.depthLevel - 1, 0);
 
         // Falling breaks paralysis, just like being attacked does.
+        const boolean stone = IS_STONE;
+        trickFlesh();
         player.status[STATUS_PARALYZED] = 0;
 
         damage = randClumpedRange(gameConst->fallDamageMin, gameConst->fallDamageMax, 2);
@@ -1059,6 +1062,8 @@ static void playerFalls(void) {
         boolean killed = false;
         if (terrainFlags(player.loc) & T_IS_DEEP_WATER) {
             messageWithColor("You fall into deep water, unharmed.", &badMessageColor, 0);
+        } else if (stone) {
+            message("you land like a statue, and the stone cracks off you.", 0);
         } else {
             if (cellHasTMFlag(player.loc, TM_ALLOWS_SUBMERGING)) {
                 damage /= 2; // falling into liquid (shallow water, bog, etc.) hurts less than hitting hard floor
@@ -2040,6 +2045,15 @@ static void monstersApproachStairs(void) {
 
 static void decrementPlayerStatus(void) {
 
+    if (IS_STONE) {
+        trickStoneTurn();
+        if (rogue.monsterSpawnFuse <= 0) {
+            spawnPeriodicHorde();
+            rogue.monsterSpawnFuse = rand_range(125, 175);
+        }
+        return;
+    }
+
     // Handle hunger. Paralysis consumes hunger at a 20% rate to ward against potential food clock abuses.
     if (beyondHungerWaits()) {
         // nobody is hungry there
@@ -2390,7 +2404,9 @@ void playerTurnEnded(void) {
         //updateFlavorText();
 
         // Regeneration/starvation:
-        if (player.status[STATUS_NUTRITION] <= 0) {
+        if (IS_STONE) {
+            // the body has stopped
+        } else if (player.status[STATUS_NUTRITION] <= 0) {
             player.currentHP -= rogue.starveDamage;
             if (player.currentHP <= 0) {
                 gameOver("Starved to death", true);
@@ -2689,7 +2705,7 @@ void playerTurnEnded(void) {
 
         if (player.status[STATUS_PARALYZED]) {
             if (!fastForward) {
-                fastForward = rogue.playbackFastForward || pauseAnimation(25, PAUSE_BEHAVIOR_DEFAULT);
+                fastForward = rogue.playbackFastForward || pauseAnimation(IS_STONE ? 60 : 25, PAUSE_BEHAVIOR_DEFAULT);
             }
         }
 
@@ -2715,6 +2731,8 @@ void playerTurnEnded(void) {
             handleHealthAlerts();
             return;
         }
+
+        trickThaw();
 
     } while (player.status[STATUS_PARALYZED]);
 

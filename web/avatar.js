@@ -33,7 +33,7 @@ const Avatar = (() => {
   precision highp float; precision highp sampler2D;
   in vec2 p; out vec4 result;
   uniform sampler2D wall, figure, normals, masks, weapon, noise;
-  uniform float time, seen, low, haste, lift, dark, poison, shield, burn, bright, high, sharp;
+  uniform float time, seen, low, haste, lift, dark, poison, shield, burn, bright, high, sharp, stone;
   uniform vec4 onWeapon, onArmor;            // color, and level / 8 (0: none)
   uniform vec2 bad, plain, famous;                   // which of the two is cursed; which is only well made
   uniform vec3 torch, touch, ring0, ring1; uniform vec2 hand;
@@ -139,6 +139,11 @@ const Avatar = (() => {
     if (shield > 0.) { float s = wide(2, p, 4.5), r = smoothstep(.10, .24, s) * (1. - smoothstep(.24, .62, s)); c += vec3(.35, .62, 1.) * r * (.35 + .25 * sin(p.y * 40. - time * 3.)) * shield; }
     if (poison > 0.) { c = mix(c, vec3(dot(c, vec3(.3, .6, .1))) * vec3(.62, 1.25, .45), .5 * poison); vec2 g = vec2(p.x * A * 16., p.y * 16. + time * .5), q = fract(g) - .5; float o = hash(floor(g)); c += poison * step(.8, o) * smoothstep(.16, .10, length(q + (o - .9) * 2.)) * vec3(.10, .22, .05) * shape; }
     if (low > 0.) { float v = dot((p - .5) * vec2(1., 1.1), (p - .5) * vec2(1., 1.1)); c = mix(c, vec3(dot(c, vec3(.333))), .35 * low); c += vec3(.42, .015, .02) * smoothstep(.10, .42, v) * low * (.75 + .25 * sin(time * 4.)); }
+    if (stone > 0.) {       // cut from one block, with everything he wears
+      float g = dot(c, vec3(.30, .59, .11)), rough = texture(noise, p * vec2(A, 1.) * 5.).r * .5 + texture(noise, p * vec2(A, 1.) * 17.).r * .5;
+      vec3 block = vec3(.60, .61, .60) * (pow(g, .75) * .80 + .05) * (.62 + .76 * rough);
+      c = mix(c, block, stone * shape);
+    }
     c *= 1. - .55 * dark;
     result = vec4(clamp(c, 0., 1.) + (hash(gl_FragCoord.xy + 7.) - .5) / 255., 1.);
   }`;
@@ -230,7 +235,7 @@ const Avatar = (() => {
     const k = Math.max(W / 500, H / 722), w = 500 * k, h = 722 * k; gl.viewport(Math.round((W - w) / 2), 0, Math.round(w), Math.round(h));
     const time = still.matches ? 3 : (performance.now() - begun) / 1000 * TUNE.speed, f = (n, v) => gl.uniform1f(at[n], v), rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
     const g = (n, l) => gl.uniform4f(at[n], ...(l ? rgb(l.color) : [0, 0, 0]), l ? l.level / 8 : 0), t = Math.max(0, 1 - (performance.now() - touched.from) / 420);
-    f('time', time % 3600); f('seen', seenNow()); f('bright', TUNE.bright); f('high', TUNE.height); f('low', look.low); f('haste', look.haste); f('dark', look.dark); f('poison', look.poison); f('shield', look.shield); f('burn', look.burn);
+    f('time', time % 3600); f('seen', seenNow()); f('bright', TUNE.bright); f('high', TUNE.height); f('low', look.low); f('haste', look.haste); f('dark', look.dark); f('poison', look.poison); f('shield', look.shield); f('burn', look.burn); f('stone', look.stone);
     f('lift', look.lift ? .035 + .012 * Math.sin(time * 1.6) : 0); g('onWeapon', look.weapon); g('onArmor', look.armor);
     gl.uniform2f(at.bad, look.weapon && look.weapon.bad ? 1 : 0, look.armor && look.armor.bad ? 1 : 0); gl.uniform2f(at.famous, look.famous[0], look.famous[1]); gl.uniform2f(at.plain, look.weapon && look.weapon.plain ? 1 : 0, look.armor && look.armor.plain ? 1 : 0); gl.uniform3f(at.torch, ...look.torch); gl.uniform2f(at.hand, ...HAND.left);
     gl.uniform3f(at.ring0, ...look.rings[0]); gl.uniform3f(at.ring1, ...look.rings[1]); gl.uniform3f(at.touch, ...[0, 1, 2].map(i => i === touched.piece ? t : 0));
@@ -271,9 +276,9 @@ const Avatar = (() => {
     const w = gear.find(g => g.slot === 'weapon'), a = gear.find(g => g.slot === 'armor'), rings = gear.filter(g => g.slot === 'ring');
     const top = Math.max(1, ...you.color), ring = (r, i) => !r ? [0, 0, 0] : r.cursed ? [.4, .6, .1] : GEM[i].map(v => v * (.8 + .12 * Math.max(0, r.plus)));
     look = {
-      kind: a ? (a.legend ? 5 + a.legend : Math.min(5, a.kind)) : -1, held: w && w.legend ? 7 + w.legend : w && w.kind <= 14 ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13][w.kind] : -1, bare: !a, weapon: glow(w, W_RUNE), armor: glow(a, A_RUNE), famous: [w && w.legend ? 1 : 0, a && a.legend ? 1 : 0],
+      kind: a ? (a.legend ? 5 + a.legend : Math.min(5, a.kind)) : -1, held: w && w.legend ? 7 + w.legend : w && w.kind <= 14 ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13][w.kind] : -1, bare: !a, weapon: has('stone') ? null : glow(w, W_RUNE), armor: has('stone') ? null : glow(a, A_RUNE), famous: [w && w.legend ? 1 : 0, a && a.legend ? 1 : 0],
       rings: [ring(rings[0], 0), ring(rings[1], 1)], seen: solid(you.stealth), torch: you.color.map(v => .55 + .6 * v / top),
-      low: health <= .34 ? 1 - health / .5 : 0, haste: has('hasted'), lift: has('levit'), dark: has('dark'), poison: has('poison', 'fatal', 'lichen'), shield: has('shield'), burn: has('burning') * .62,
+      low: health <= .34 ? 1 - health / .5 : 0, haste: has('hasted'), lift: has('levit'), dark: has('dark'), poison: has('poison', 'fatal', 'lichen'), shield: has('shield'), burn: has('burning') * .62, stone: has('stone'),
     };
     const burns = l => l && !l.plain;
     look.moves = !!(burns(look.weapon) || burns(look.armor) || rings.length || look.low || look.haste || look.lift || look.poison || look.shield || look.burn);

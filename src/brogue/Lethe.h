@@ -168,10 +168,19 @@ typedef struct trickState {
     short fingers;                      // cut off
     short decoys;                       // made so far
     short visitors;
+    boolean thaw;                       // the stone is over when this turn is
+    boolean rang;                       // somebody has struck the stone, and it has been told
 } trickState;
 extern trickState tr;
 void trickNewGame(void);
 void trickTurn(void);
+#define IS_STONE (player.status[STATUS_STONE] > 0)
+void trickStone(short turns);
+void trickStoneTurn(void);
+void trickFlesh(void);
+void trickThaw(void);
+void trickStoneStruck(struct creature *attacker);
+void trickLethe(boolean drunk);
 boolean trickBlind(const struct creature *m);
 boolean trickSeesThrough(const struct creature *m);
 void trickStruck(struct creature *defender);

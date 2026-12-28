@@ -455,6 +455,8 @@ void initializeRogue(uint64_t seed) {
         it = generateItem(STAFF, STAFF_CHAIN); it->enchant1 = it->charges = 8; addItemToPack(it);
         it = generateItem(SCROLL, SCROLL_ILLUSION); it->quantity = 12; addItemToPack(it);
         it = generateItem(SCROLL, SCROLL_NEGATION); it->quantity = 2; addItemToPack(it);
+        it = generateItem(POTION, POTION_PETRIFICATION); it->quantity = 6; addItemToPack(it);
+        it = generateItem(POTION, POTION_LETHE); it->quantity = 6; addItemToPack(it);
     }
     if (lethe_force > 70 && lethe_force < 90) { rogue.depthLevel = 1; theItem = addItemToPack(legendItem(lethe_force - 70)); equipItem(theItem, false, NULL); }
 #endif

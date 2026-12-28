@@ -359,6 +359,8 @@ void splitMonster(creature *monst, const creature *attacker) {
 // This can be things like melee attacks, fire/lightning attacks or throwing a weapon.
 void moralAttack(const creature *attacker, creature *defender) {
 
+    if (defender == &player && IS_STONE) return;        // no blow breaks this
+
     if (defender->currentHP > 0
         && !(defender->bookkeepingFlags & MB_IS_DYING)) {
 
@@ -438,7 +440,7 @@ static void specialHit(creature *attacker, creature *defender, short damage) {
         }
 
         if (attacker->info.abilityFlags & MA_HIT_DEGRADE_ARMOR
-            && defender == &player
+            && defender == &player && !IS_STONE
             && rogue.armor
             && !(rogue.armor->flags & ITEM_PROTECTED)
             && (rogue.armor->enchant1 + rogue.armor->armor/10 > -10)) {
@@ -533,7 +535,7 @@ static void specialHit(creature *attacker, creature *defender, short damage) {
 
         weaken(defender, gameConst->onHitWeakenDuration);
     }
-    if (attacker->info.abilityFlags & MA_ATTACKS_STAGGER) {
+    if ((attacker->info.abilityFlags & MA_ATTACKS_STAGGER) && !(defender == &player && IS_STONE)) {
         processStaggerHit(attacker, defender);
     }
 }
@@ -1080,6 +1082,12 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
 
     if (attacker->info.abilityFlags & MA_KAMIKAZE) {
         killCreature(attacker, false);
+        return true;
+    }
+
+    if (defender == &player && IS_STONE) {
+        trickStoneStruck(attacker);
+        if (attacker->info.abilityFlags & MA_HIT_STEAL_FLEE) specialHit(attacker, defender, 0);     // the pack is not stone
         return true;
     }
 
