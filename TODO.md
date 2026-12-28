@@ -214,6 +214,8 @@ What Claude decided where nothing was settled:
 - [ ] Turn the rune aura down a bit (Arthur, 28 December): +1 barely visible, +2 more easily, and what +3 looks like now is right for about +5. Now `level` in web/avatar.js is 5 + 0.6 per plus: 6.8 at +3. Aim: +1 2.2, +2 3.2, +3 4.1, +5 5.8, +8 7.4, +10 8.3, +15 10. His main concern: there must be somewhere left to go at +8 and beyond. So past about +5 the light on the armor itself stops growing, and the plates stay readable; the flames, the halo and the sparks around him grow instead. Show him a row of pictures before it goes in. Looks only, so it reaches running games.
   - The plain white gleam (its level is the plus, 3 at +3): he still has to see it. Leave it alone until then.
 
+- [ ] The obituary tells a fall in the wrong place (seen by Claude in Arthur's run to depth 9, 28 December): "He fell to depth 9. He killed it." In `whatCameBefore` (Ending.c) the fall is always told before the kill, whichever came first. Tell them in the order in which they happened, and say "the ogre" when "it" is a sentence away. Check too that "killed it" means the one that hurt him: an ogre was still standing beside the obituary.
+
 ## Last: the endgame (built in v0.35; to be tested part by part when Arthur asks)
 Arthur, 25 December: no rush, and it may still need more discussion and balancing. Anything new on this list goes in front of it.
 - [x] v0.35: the endgame, as written in [ENDGAME.md](ENDGAME.md). New runs only.
