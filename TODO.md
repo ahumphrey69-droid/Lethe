@@ -219,6 +219,7 @@ What Claude decided where nothing was settled:
   - Make this run a test, with the others like it: potion before the kill, kill before the potion, fall before and after.
 
 - [ ] Potion of healing (Arthur, 28 December): heals 15 to 35. Common, but nothing else may become rarer because of it. Rate still to be settled by Arthur. Changes the rules: new runs only.
+  - Arthur: it also stops any bleeding, and cures poison.
   - Raising the potion rate does not do it: a level has about 4.5 items whatever they are, so more potions means fewer scrolls, weapons and armor (a weight of 30 needs potions at 52 -> 60, and costs everything else about 6%).
   - Claude: lay it down as an extra item, outside the draw, as gold is. Then every other item is exactly as common as before. Suggested rate: about one every two levels, random, never two droughts of four levels.
   - Claude: it makes the game easier, most at depths 3 to 10. The amount is flat, so it fades by itself lower down. Watch how it feels before anything else is made easier.
