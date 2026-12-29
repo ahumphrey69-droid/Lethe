@@ -237,3 +237,10 @@ Ideas that are not decided yet live in [IDEAS.md](IDEAS.md). They move here only
 - [x] v0.41: Scroll of regret (Arthur, 28 Dec; not built, wait for "go"; name confirmed): takes the whole world back 10 turns, monsters, doors, items, health and level all as they were; only the scroll is gone, and what you learned (identified kinds) stays known. Rare. Likely way: cut the end off the recording, add one event (scroll gone, kinds known), rebuild as when loading. Must work when the scroll was picked up within those 10 turns. Build on its own and test saves hardest.
 
 - [x] v0.42: Rune glow back to how it was before v0.39 (Arthur, 28 Dec, changed his mind after looking at the picture; queued, wait for "go"): the top row, "Now", of rune-glow.png. Take the old rune level formula, FAINT and the light on the armor itself from web/avatar.js as of v0.38 (4fc1644), and keep the stone figure added in v0.40. Looks only: no new rules number.
+
+- [ ] The climax, kinder (Arthur, 29 Dec; agreed, wait for "go"). Reason: the game is hard enough, and yanking away the prize at its climax is frustrating, not hard.
+  - Hecatoncheir: health 300 to 180, damage 14-22 to 10-16, walks at half the player's speed. Hands from turn 15 (was 5), two at most (was three).
+  - Thanatos: a step every 8 turns while the giant lives (was 4), every 4 afterwards (was 2), on every level.
+  - The child or wife is no longer an ally but goes with you: wanders freely within 2 squares, is put beside you if left behind, changes places instead of blocking, cannot be hurt or targeted, always takes the stairs with you.
+  - Taking their hand heals you completely.
+  - Proposed by Claude, not yet agreed: above level 30, being caught by Thanatos does not send you back down to 30; they wait at the stairs you came up on that same level.
