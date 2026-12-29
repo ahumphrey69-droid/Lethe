@@ -709,6 +709,8 @@ void populateItems(pos upstairs) {
         temporaryMessage("Item spawn heat map:", REQUIRE_ACKNOWLEDGMENT);
     }
 
+    unsigned short cardCategory = 0;
+    short cardKind = -1;
     int randomDepthOffset = 0;
     if (rogue.depthLevel > 2) {
         // Include a random factor in food and potion of life generation to make things slightly less predictable.
@@ -773,13 +775,22 @@ void populateItems(pos upstairs) {
             theKind = extraKinds[i];
         }
 
+        if (cardCategory) {
+            theCategory = cardCategory;
+            theKind = cardKind;
+        }
+
         // Generate the item.
         item *theItem = generateItem(theCategory, theKind);
-        while (i < extras && theItem->quiverNumber) {        // one good thing, not a handful of darts
+        while (cardCategory && cardBad(theItem)) {
             deleteItem(theItem);
             theItem = generateItem(theCategory, theKind);
         }
         theItem->originDepth = rogue.depthLevel;
+        gearLies(theItem);
+        if (cardCategory) gr.cards |= cardCategory;
+        cardCategory = 0;
+        if (i + 1 >= numberOfItems && gearCard(&cardCategory, &cardKind)) numberOfItems++;
 
         if (theItem->category & FOOD) {
             rogue.foodSpawned += foodTable[theItem->kind].power * theItem->quantity;

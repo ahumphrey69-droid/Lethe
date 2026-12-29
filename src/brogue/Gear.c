@@ -135,10 +135,56 @@ short gearExtras(unsigned short *categories, short *kinds) {
     if (d >= gameConst->amuletLevel) return 0;
     if (d < 50 && gr.cloakAt[d]) { categories[n] = CLOAK; kinds[n++] = gr.cloakAt[d] - 1; }
     if (d < 50 && gr.neckAt[d]) { categories[n] = NECK; kinds[n++] = gr.neckAt[d] - 1; }
-    if (d >= 5 && rand_percent(40)) { categories[n] = rand_percent(55) ? WEAPON : ARMOR; kinds[n++] = -1; }
     if (d >= 3 && rand_percent(6)) { categories[n] = RING; kinds[n++] = -1; }
     return n;
 }
+
+// The cards. Every two levels have a weapon and a piece of armor lying about. What the dungeon laid down by itself
+// counts, and only what is missing is dealt. As far down as the sixth level only things that can be used count.
+#define CARDS_EASY 6
+
+static boolean cardFits(unsigned long category, short kind) {
+    if (rogue.depthLevel > CARDS_EASY) return true;
+    if (category & WEAPON) return kind != DAGGER && weaponTable[kind].strengthRequired <= rogue.strength + 2;
+    return kind != LEATHER_ARMOR && armorTable[kind].strengthRequired <= rogue.strength + 2;
+}
+
+static boolean cardThrown(short kind) { return kind == DART || kind == INCENDIARY_DART || kind == JAVELIN; }
+
+static void cardPair(void) {
+    const short pair = (rogue.depthLevel - 1) / 2 + 1;
+    if (gr.pair != pair) { gr.pair = pair; gr.cards = 0; }
+}
+
+void gearLies(const item *it) {     // everything that is laid out on a level passes here
+    cardPair();
+    if (!(it->category & (WEAPON | ARMOR)) || ((it->category & WEAPON) && cardThrown(it->kind))) return;
+    if (!cardFits(it->category, it->kind) || (rogue.depthLevel <= CARDS_EASY && it->enchant1 < 0)) return;
+    gr.cards |= it->category & (WEAPON | ARMOR);
+}
+
+// Asked when everything else is down: is there a card still to deal here?
+boolean gearCard(unsigned short *category, short *kind) {
+    if (rogue.depthLevel >= gameConst->amuletLevel) return false;
+    cardPair();
+    for (short a = 0; a < 2; a++) {
+        const unsigned short what = a ? ARMOR : WEAPON;
+        if ((gr.cards & what) || ((rogue.depthLevel & 1) && draw(300 + gr.pair * 2 + a, 2))) continue;   // the first of the two levels, or the second
+        short fit[40], n = 0;
+        const short kinds = a ? NUMBER_ARMOR_KINDS : NUMBER_WEAPON_KINDS;
+        for (short pass = 0; pass < 2 && !n; pass++) {                  // not the same card twice, while there are others
+            for (short k = 0; k < kinds; k++) if (cardFits(what, k) && !(!a && cardThrown(k)) && (pass || !(gr.dealt[a] & (1u << k)))) fit[n++] = k;
+            if (!n) gr.dealt[a] = 0;
+        }
+        *category = what;
+        *kind = fit[rand_range(0, n - 1)];
+        gr.dealt[a] |= 1u << *kind;
+        return true;
+    }
+    return false;
+}
+
+boolean cardBad(const item *it) { return rogue.depthLevel <= CARDS_EASY && (it->enchant1 < 0 || (it->flags & ITEM_CURSED)); }
 
 // Now and then there is something wrong with it.
 void gearMade(item *it) {

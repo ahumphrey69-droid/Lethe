@@ -855,6 +855,7 @@ int wasmMain(int argc, char *argv[]) {
 
 #ifdef LETHE_TEST
 // Only in the test build: sets up situations that would take hours of play to meet.
+int letheTune[4];
 EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
     const pos east = { player.loc.x + a, player.loc.y + b };
     switch (what) {
@@ -918,6 +919,55 @@ EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
         case 83: for (item *it = packItems->nextItem; it; it = it->nextItem) if (it->inventoryLetter == a) { it->minor = b % 100; it->vorpalEnemy = b / 100; gearLook(it); } return 1;
         case 84: return a == 0 ? player.info.defense : a == 1 ? YOUR_STRENGTH : a == 2 ? player.movementSpeed : a == 3 ? player.info.maxHP : a == 4 ? currentStealthRange() : a == 5 ? isEther() : a == 6 ? player.attackSpeed : a == 7 ? thriftRate(rogue.thrift) : a == 8 ? player.status[STATUS_HASTED] : a == 9 ? (int) rogue.absoluteTurnNumber : a == 10 ? (rogue.neck ? rogue.neck->kind : -1) : a == 11 ? (rogue.cloak ? rogue.cloak->kind : -1) : a == 12 ? player.currentHP : a == 13 ? player.status[STATUS_BURNING] : a == 14 ? player.status[STATUS_POISONED] : a == 15 ? (player.bookkeepingFlags & MB_SEIZED) != 0 : a == 16 ? player.status[STATUS_STUCK] : a == 17 ? numberOfItemsInPack() : 0;
         case 85: { creature *m = monsterAtLoc((pos){ player.loc.x + a % 100 - 50, player.loc.y + a / 100 - 50 }); if (!m || m == &player) return -1; return b == 0 ? m->currentHP : b == 1 ? m->status[STATUS_STONE] : b == 2 ? m->scared : b == 3 ? m->creatureState : b == 4 ? (m->info.flags & MONST_INVULNERABLE) != 0 : m->status[STATUS_STUCK]; }
+        case 91: {   // what a player can see of the ground, for a test player
+            static unsigned char g[DCOLS * DROWS];
+            for (short x = 0; x < DCOLS; x++) for (short y = 0; y < DROWS; y++) {
+                const pos p = { x, y }; unsigned char v = 0;
+                if (pmap[x][y].flags & (DISCOVERED | MAGIC_MAPPED)) {
+                    v = 1;
+                    const boolean secret = cellHasTMFlag(p, TM_IS_SECRET);
+                    if (!secret && cellHasTerrainFlag(p, T_AUTO_DESCENT)) v |= 64;
+                    if (!cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY)) v |= 2;
+                    if (!secret && cellHasTerrainFlag(p, (T_PATHING_BLOCKER & ~(T_OBSTRUCTS_PASSABILITY | T_IS_DEEP_WATER)))) v |= 4;
+                    if (cellHasTerrainFlag(p, T_IS_DEEP_WATER)) v |= 8;
+                    if (!secret && (cellHasTerrainFlag(p, T_IS_FIRE | T_CAUSES_DAMAGE | T_CAUSES_PARALYSIS | T_CAUSES_CONFUSION | T_CAUSES_NAUSEA | T_CAUSES_EXPLOSIVE_DAMAGE))) v |= 16;
+                    if (cellHasTerrainFlag(p, T_OBSTRUCTS_DIAGONAL_MOVEMENT)) v |= 32;
+                    if (cellHasTMFlag(p, TM_ALLOWS_SUBMERGING)) v |= 128;
+                }
+                g[y * DCOLS + x] = v;
+            }
+            return (int) g; }
+        case 92: {   // and of the creatures: only those in sight, and only what the description tells
+            static int r[1 + 60 * 16]; int n = 0;
+            for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it) && n < 60;) { creature *m = nextCreature(&it);
+                if (!canSeeMonster(m) || (m->bookkeepingFlags & MB_IS_DYING)) continue;
+                int *q = r + 1 + 16 * n++; const long mine = player.info.damage.lowerBound + player.info.damage.upperBound;
+                int f = 0; for (int i = 0; m->info.bolts[i]; i++) if (boltCatalog[m->info.bolts[i]].flags & BF_TARGET_ENEMIES) f |= 4;
+                if (m->bookkeepingFlags & MB_CAPTIVE) f |= 1; if (m->creatureState == MONSTER_ALLY) f |= 2; if (m->info.flags & MONST_IMMOBILE) f |= 8; if (m->info.flags & MONST_RESTRICTED_TO_LIQUID) f |= 16;
+                if (m->info.flags & MONST_INANIMATE) f |= 64; if (m->info.flags & MONST_INVULNERABLE) f |= 128; if (letheCaged(m)) f |= 256; if (m->info.flags & MONST_MAINTAINS_DISTANCE) f |= 512; if (m->info.abilityFlags & MA_CAST_SUMMON) f |= 1024; if (m->bookkeepingFlags & MB_SUBMERGED) f |= 2048;
+                q[0] = m->loc.x; q[1] = m->loc.y; q[2] = m->info.monsterID; q[3] = m->currentHP; q[4] = m->info.maxHP; q[5] = hitProbability(m, &player); q[6] = 5 * (m->info.damage.lowerBound + m->info.damage.upperBound); q[7] = m->info.damage.upperBound; q[8] = hitProbability(&player, m); q[9] = 5 * mine; q[10] = m->movementSpeed; q[11] = m->attackSpeed; q[12] = m->creatureState; q[13] = f; q[14] = m->status[STATUS_PARALYZED] || m->status[STATUS_STUCK] || m->status[STATUS_ENTRANCED] || m->status[STATUS_CONFUSED]; q[15] = monstersAreEnemies(m, &player); }
+            r[0] = n; return (int) r; }
+        case 95: {   // the things on the floor a player knows about, and where the keys in the pack belong
+            static char o[9000]; int n = sprintf(o, "{\"f\":["), c = 0; char nm[COLS * 3];
+            for (item *it = floorItems->nextItem; it && n < 8000; it = it->nextItem) {
+                if (!(pmapAt(it->loc)->flags & (DISCOVERED | ITEM_DETECTED))) continue;
+                itemName(it, nm, true, true, NULL); char *w = nm; for (char *r = nm; *r; r++) if (*r == COLOR_ESCAPE) r += 3; else if (*r != '"' && *r != '\\') *w++ = *r; *w = 0;
+                n += sprintf(o + n, "%s{\"x\":%i,\"y\":%i,\"n\":\"%s\",\"key\":%i,\"vault\":%i,\"m\":%i}", c++ ? "," : "", it->loc.x, it->loc.y, nm, !!(it->category & KEY), cellHasTMFlag(it->loc, TM_PROMOTES_ON_ITEM_PICKUP | TM_PROMOTES_WITHOUT_KEY) && !(it->category & KEY), pmapAt(it->loc)->machineNumber);
+            }
+            n += sprintf(o + n, "],\"k\":["); c = 0;
+            for (item *it = packItems->nextItem; it; it = it->nextItem) if (it->category & KEY && it->originDepth == rogue.depthLevel) {
+                pos to = it->keyLoc[0].loc;
+                if (!to.x) for (short x = 0; x < DCOLS; x++) for (short y = 0; y < DROWS; y++) if (pmap[x][y].machineNumber == it->keyLoc[0].machine && cellHasTMFlag((pos){ x, y }, TM_PROMOTES_WITH_KEY)) to = (pos){ x, y };
+                n += sprintf(o + n, "%s{\"x\":%i,\"y\":%i,\"kind\":%i}", c++ ? "," : "", to.x, to.y, it->kind);
+            }
+            sprintf(o + n, "]}"); return (int) o; }
+        case 96: {   // a lake to the east of you, you in the shallows a squares from the deep, an eel in it
+            const pos me = player.loc; creature *m = NULL;
+            for (short x = me.x - 3; x <= me.x + 9; x++) for (short y = me.y - 2; y <= me.y + 2; y++) if (isPosInMap((pos){ x, y })) { for (short l = 0; l < NUMBER_TERRAIN_LAYERS; l++) pmap[x][y].layers[l] = l == DUNGEON ? FLOOR : NOTHING; pmap[x][y].flags &= ~(IS_IN_MACHINE); pmap[x][y].layers[LIQUID] = x >= me.x + a ? DEEP_WATER : SHALLOW_WATER; }
+            m = generateMonster(MK_EEL, false, false); m->loc = (pos){ me.x + a + 2, me.y }; pmapAt(m->loc)->flags |= HAS_MONSTER; m->creatureState = MONSTER_TRACKING_SCENT; updateVision(true); return 1; }
+        case 97: { for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *m = nextCreature(&it); if (m->info.monsterID == MK_EEL) return (m->loc.x - player.loc.x) * 1000 + (cellHasTerrainFlag(m->loc, T_IS_DEEP_WATER) ? 1 : 0) * 100 + m->currentHP; } return -1; }
+        case 94: letheTune[a & 3] = b; return 0;
+        case 93: { const pos p = a ? rogue.downLoc : rogue.upLoc; return isPosInMap(p) && (pmapAt(p)->flags & (DISCOVERED | MAGIC_MAPPED)) ? p.x * 100 + p.y : -1; }
         case 90: { item *it = b == 3 ? legendItem(a) : generateItem(Fl(a / 100), a % 100); if (b != 3) { it->flags &= ~(ITEM_CURSED | ITEM_RUNIC); it->minor = b == 2 ? MINOR_FOOTING : 0; gearLook(it); } pos p; getQualifyingLocNear(&p, player.loc, true, 0, T_PATHING_BLOCKER, HAS_PLAYER | HAS_MONSTER | HAS_ITEM | HAS_STAIRS, false, false); placeItemAt(it, p); return 1; }
         case 88: pmap[a][b].layers[DUNGEON] = WALL; pmap[a][b].flags = (pmap[a][b].flags | DISCOVERED) & ~IMPREGNABLE; updateVision(true); return 1;
         case 89: pmap[a / 100][a % 100].layers[LIQUID] = b < 1000 ? b : NOTHING; if (b >= 1000) pmap[a / 100][a % 100].layers[SURFACE] = b - 1000; return 1;

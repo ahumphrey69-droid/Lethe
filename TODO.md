@@ -291,3 +291,10 @@ Three rounds, with a few of his runs in between: (1) scaled gear and lesser rune
 ### Balance, measured (29 Dec)
 - 80 real dungeons of each version, finds picked by a sensible character, every group of monsters of each level fought at full health. Share of health a fight costs, 0.42 / 0.43: level 5 13/13, level 7 27/24, level 9 17/13, level 13 34/27, level 17 40/29, level 24 57/39.
 - The wall is levels 6 to 8 (packs of goblins and monkeys, ogres, 30 starting health) and the new gear starts at 8, so it hardly touches it. Starting with 40 health instead of 30 is worth as much there as the whole wave is further down. Not done: Arthur decides.
+
+### Queued 29 Dec, after the balance tests
+- [x] Cloak pictures (Arthur: go ahead and queue it up): the ferryman's cloak a clear river blue, the shroud stays torn and grey, so that ferryman's, shroud and oilskin are easy to tell apart.
+- [x] Eels (Arthur: should strike from deep into shallow, not sure they should move into shallow): original Brogue lets them swim into shallow water. Done: an eel in the deep never leaves it, and bites whoever stands next to it.
+- [x] Gear cards (Arthur): every two levels a weapon and a piece of armor lie about. What the dungeon placed itself counts. Down to level 6 only what can be used counts and is dealt: at most 2 strength over yours, no dagger, no leather, nothing below +0. No card twice while others are left. Replaces the 40% from level 5. About one in ten ends up inside a chest, because chests take things off the floor.
+- [x] 40 health to start with.
+- Measured, 100 dungeons each, same test player (hero3): v0.43 before: depth 4.1, 6+ 17%, 8+ 0%. With 40 health alone: 4.6, 26%, 4%. With cards, 40 health and the eel rule: 5.3, 48%, 11%. Still the dagger at 4+: 63% before, 9% now. Loose weapons and armor per dungeon: 12.7 in 0.42, 20 before, 28 now.

@@ -33,6 +33,8 @@ for k in range(7):
         i=cv2.imread(F+f'k{k}{l}.png',-1)
         if k==1 and l=='b':      # embers glow, they are not white
             j=i[...,:3].astype(np.float32); hot=np.clip((j[...,2]-95)/110,0,1)[...,None]; i[...,:3]=(j*(1-hot)+hot*np.dstack([j[...,0]*.12,j[...,1]*.50,j[...,2]])).astype(np.uint8)
+        if k==3:                 # river blue
+            j=i[...,:3].astype(np.float32); y=(j@np.array([.2,.55,.25],np.float32))[...,None]; t=np.clip(y*1.45+4,0,255); i[...,:3]=np.clip(np.dstack([t*.98,t*.72,t*.46]),0,255).astype(np.uint8)
         c,a=bleed(i); q=paint(np.clip(c.astype(np.float32)*1.04,0,255).astype(np.uint8)); L.append(np.dstack([q,(a*255).astype(np.uint8)])); save(small(L[-1]),f'k{k}{l}',86)
     b,f=[Image.fromarray(x[...,[2,1,0,3]],'RGBA') for x in L]; b.alpha_composite(f); b=b.crop(b.getchannel('A').point(lambda v:255 if v>60 else 0).getbbox()); b.thumbnail((330,430),Image.LANCZOS); b.save(O+f'ik{k}.webp',quality=86,method=6)
 print(sum(os.path.getsize(O+f) for f in os.listdir(O))//1024,'KB',len(os.listdir(O)))

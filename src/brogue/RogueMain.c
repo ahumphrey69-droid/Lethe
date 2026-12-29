@@ -369,6 +369,9 @@ void initializeRogue(uint64_t seed) {
     player.attackSpeed = player.info.attackSpeed;
     initializeStatus(&player);
     player.carriedItem = NULL;
+#ifdef LETHE_TEST
+    { extern int letheTune[4]; if (letheTune[0]) player.info.maxHP = letheTune[0]; }
+#endif
     player.currentHP = player.info.maxHP;
     player.creatureState = MONSTER_ALLY;
     player.ticksUntilTurn = 0;

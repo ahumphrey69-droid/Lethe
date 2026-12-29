@@ -174,6 +174,9 @@ typedef struct gearState {
     unsigned long savedOn;                      // the turn on which one of them broke for you
     short hunger;                               // hundredths of a turn
     short still;                                // turns you have not moved
+    short pair;                                 // which two levels the cards below are for
+    unsigned long cards;                        // what these two have had
+    unsigned long dealt[2];                     // the kinds of weapon and armor dealt already
 } gearState;
 extern gearState gr;
 extern const color runeColor, legendColor;
@@ -188,6 +191,9 @@ void minorName(char *buf, const struct item *it);
 void minorText(char *buf, const struct item *it);
 boolean minorOn(short which);
 short gearExtras(unsigned short *categories, short *kinds);
+void gearLies(const struct item *it);
+boolean gearCard(unsigned short *category, short *kind);
+boolean cardBad(const struct item *it);
 void gearMade(struct item *it);
 short neckSpeed(short speed);
 void neckOn(struct item *it);
