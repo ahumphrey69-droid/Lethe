@@ -166,7 +166,56 @@ boolean regretRead(void);
 void regretReplay(void);
 void regretArrive(void);
 
+/* ---------- Gear.c ---------- */
+typedef struct gearState {
+    boolean planned;
+    short cloakAt[50], neckAt[50];              // what is on each level: the kind, and one more
+    short life;                                 // health that an amulet is lending you, or keeping from you
+    unsigned long savedOn;                      // the turn on which one of them broke for you
+    short hunger;                               // hundredths of a turn
+    short still;                                // turns you have not moved
+} gearState;
+extern gearState gr;
+extern const color runeColor;
+void gearNewGame(void);
+short gearPlus(void);
+short staffPlus(void);
+short wandPlus(void);
+void gearLook(struct item *it);
+void gearRune(struct item *it);
+void gearDeepen(struct item *it);
+void minorName(char *buf, const struct item *it);
+void minorText(char *buf, const struct item *it);
+boolean minorOn(short which);
+short gearExtras(unsigned short *categories, short *kinds);
+void gearMade(struct item *it);
+short neckSpeed(short speed);
+void neckOn(struct item *it);
+void neckOff(struct item *it);
+boolean isEther(void);
+boolean etherMay(pos to);
+void etherEnds(void);
+short secondChance(short damage);
+boolean cloaked(short kind);
+short cloakBad(short kind);
+short cloakArmor(void);
+short cloakCharge(const struct item *it);
+boolean mantleTakes(struct bolt *theBolt, const struct creature *caster);
+boolean shrouded(void);
+void cloakText(char *buf, const struct item *it);
+void gearTurn(void);
+void gearStill(void);
+void gearKnows(void);
+short thriftRate(short plus);
+short thriftBites(void);
+boolean boltPetrify(struct creature *m);
+void stoneWears(struct creature *m);
+boolean boltFear(struct creature *m);
+boolean fearHolds(struct creature *m);
+boolean boltForce(struct creature *caster, struct creature *m, short magnitude, pos from);
+
 /* ---------- Tricks.c ---------- */
+boolean trickHurl(struct creature *m, short dx, short dy, short squares, short *left);
 typedef struct trickState {
     boolean unseen;                     // the ring hides you this very turn
     boolean mine;                       // and the word "Invisible" comes from it

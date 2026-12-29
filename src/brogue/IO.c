@@ -1265,7 +1265,7 @@ void getCellAppearance(pos loc, enum displayGlyph *returnChar, color *returnFore
                 cellForeColor = *(monsterCatalog[randomAnimateMonster()].foreColor);
             } else {
                 cellChar = monst->info.displayChar;
-                cellForeColor = *(monst->info.foreColor);
+                cellForeColor = *(monst->stoned ? &gray : monst->info.foreColor);
                 if (monst->status[STATUS_INVISIBLE] || (monst->bookkeepingFlags & MB_SUBMERGED)) {
                     // Invisible allies show up on the screen with a transparency effect.
                     //cellForeColor = cellBackColor;
@@ -4751,13 +4751,13 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
 
                 sprintf(buf, "Str: %s%i%s  Armor: %i",
                         tempColorEscape,
-                        rogue.strength - player.weaknessAmount,
+                        YOUR_STRENGTH,
                         grayColorEscape,
                         (int) displayedArmorValue());
             } else {
                 sprintf(buf, "Str: %s%i%s  Armor: %i?",
                         tempColorEscape,
-                        rogue.strength - player.weaknessAmount,
+                        YOUR_STRENGTH,
                         grayColorEscape,
                         (int) estimatedArmorValue());
             }

@@ -31,7 +31,7 @@
 static const char TileProcessing[TILE_ROWS][TILE_COLS+1] = {
     "ffffffffffffffff", "ffffffffffffffff", "#t##########t#t#", "tttttttttttt###t",
     "#ttttttttttttttt", "ttttttttttt#####", "#ttttttttttttttt", "ttttttttttt#####",
-    "################", "############ffff", "################", "################",
+    "################", "###########fffff", "################", "################",
     "tttttttttttttttt", "ttttttt#tttttttt", "tttttttttttttttt", "ttttttt#tttttttt",
     "ffsfsfsffsssssss", "ssfsfsffffffffff", "fffffffffffffsff", "ffffffffffffffff",
     "fsssfffffffffffs", "fsffffffffffffff", "ffffssssffssffff", "ffffsfffffssssff",
@@ -346,7 +346,27 @@ static void drawRopes(void) {
     }
 }
 
+// A cloak, hanging: hood, shoulders, and folds down to an uneven hem.
+static void drawCloak(void) {
+    for (int y = 44; y < 200; y++) for (int x = 6; x < 122; x++) {
+        const double dx = x + .5 - 64, hood = pow(dx / 25, 2) + pow((y - 72) / 28., 2), face = pow(dx / 14, 2) + pow((y - 76) / 19., 2);
+        const double half = y < 84 ? 0 : 24 + 30 * pow((y - 84) / 104., .62), hem = 186 + 5 * sin(dx * .23) + 3 * sin(dx * .61);
+        int v = 0;
+        if (y >= 84 && fabs(dx) < half && y < hem) {
+            const double fold = dx / half * 5.2;                        // folds fan out from the clasp
+            v = 150 + (int) (75 * sin(fold * PI));
+            if (half - fabs(dx) < 7 || hem - y < 7) v = 240;
+            if (fabs(dx) < 3 + (y - 100) * .06 && y > 100) v = 35;      // where it falls open
+        }
+        if (hood < 1) v = hood > .72 ? 240 : 170;
+        if (face < 1 && y < 100) v = 25;
+        if (pow(dx, 2) + pow(y - 100, 2) < 50) v = 255;                 // the clasp
+        if (v) fillBox(11, 9, x, y, x + 1, y + 1, v);
+    }
+}
+
 EMSCRIPTEN_KEEPALIVE void wasmTilesReady(void) {
+    drawCloak();
     drawChests();
     drawRopes();
     for (int row = 0; row < TILE_ROWS; row++) {

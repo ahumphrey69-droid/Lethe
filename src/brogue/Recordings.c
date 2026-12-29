@@ -1341,7 +1341,7 @@ static void copyFile(char *fromFilePath, char *toFilePath, unsigned long fromFil
 
 #define REGRET_TURNS    10
 #define REGRET_MARKS    128
-#define REGRET_BYTES    12
+#define REGRET_BYTES    14
 static struct { unsigned long turn, location; } marks[REGRET_MARKS];    // where each of the last turns ended in the recording
 static unsigned long markCount = 0;
 static struct { unsigned long location; short scrolls; } regrets[64];   // the ones already in this recording
@@ -1367,12 +1367,12 @@ static void regretMark(void) {
     markCount++;
 }
 
-static const unsigned short regretCategories[] = { POTION, SCROLL, WAND, STAFF, RING };
+static const unsigned short regretCategories[] = { POTION, SCROLL, WAND, STAFF, RING, NECK, CLOAK };
 
 // Every kind that has a name you may know, in a fixed order: one bit each.
 static void regretKinds(unsigned char *bits, boolean learn) {
     short n = 0;
-    for (short c = 0; c < 5; c++) {
+    for (short c = 0; c < 7; c++) {
         itemTable *table = tableForItemCategory(regretCategories[c]);
         const short many = itemKindCount(regretCategories[c], 0);
         for (short k = 0; k < many && n < REGRET_BYTES * 8; k++, n++) {

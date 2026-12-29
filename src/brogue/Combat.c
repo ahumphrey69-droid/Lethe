@@ -59,7 +59,7 @@
  */
 
 fixpt strengthModifier(const item *theItem) {
-    int difference = (rogue.strength - player.weaknessAmount) - theItem->strengthRequired;
+    int difference = YOUR_STRENGTH - theItem->strengthRequired;
     if (difference > 0) {
         return difference * FP_FACTOR / 4; // 0.25x
     } else {
@@ -443,9 +443,10 @@ static void specialHit(creature *attacker, creature *defender, short damage) {
             && defender == &player && !IS_STONE
             && rogue.armor
             && !(rogue.armor->flags & ITEM_PROTECTED)
+            && !cloaked(CLOAK_OILSKIN)
             && (rogue.armor->enchant1 + rogue.armor->armor/10 > -10)) {
 
-            rogue.armor->enchant1--;
+            rogue.armor->enchant1 -= 1 + cloakBad(CLOAK_OILSKIN);
             letheMoment(M_ATE_ARMOR, armorTable[rogue.armor->kind].name, rogue.armor->enchant1, attacker, false);
             equipItem(rogue.armor, true, NULL);
             itemName(rogue.armor, buf2, false, false, NULL);
@@ -1137,6 +1138,7 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
     monsterName(defenderName, defender, true);
 
     if ((attacker->info.abilityFlags & MA_SEIZES)
+        && !(defender == &player && minorOn(MINOR_FOOTING))
         && (!(attacker->bookkeepingFlags & MB_SEIZING) || !(defender->bookkeepingFlags & MB_SEIZED))
         && (distanceBetween(attacker->loc, defender->loc) == 1
             && !diagonalBlocked(attacker->loc.x, attacker->loc.y, defender->loc.x, defender->loc.y, false))) {
@@ -1174,16 +1176,18 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
         }
         if (sneakAttack || defenderWasAsleep || defenderWasParalyzed || lungeAttack) {
             if (attacker == &player && !lungeAttack) letheCount(T_SNEAK);
-            if (attacker == &player) uiEvent("sneak", attacker->loc, defender->loc, rogue.weapon && (rogue.weapon->flags & ITEM_SNEAK_ATTACK_BONUS) ? 5 : 3, NULL);
+            if (attacker == &player) uiEvent("sneak", attacker->loc, defender->loc, rogue.weapon && ((rogue.weapon->flags & ITEM_SNEAK_ATTACK_BONUS) || rogue.weapon->minor == MINOR_KEEN) ? 5 : 3, NULL);
             if (attacker == &player
                 && rogue.weapon
-                && (rogue.weapon->flags & ITEM_SNEAK_ATTACK_BONUS)) {
+                && ((rogue.weapon->flags & ITEM_SNEAK_ATTACK_BONUS) || rogue.weapon->minor == MINOR_KEEN)) {
 
                 damage *= 5; // 5x damage for dagger sneak attacks.
             } else {
                 damage *= 3; // Triple damage for general sneak attacks.
             }
         }
+
+        if (attacker == &player && rogue.weapon && rogue.weapon->minor == MINOR_BANE && monsterIsInClass(defender, rogue.weapon->vorpalEnemy)) damage *= 2;
 
         if (defender == &player && rogue.armor && (rogue.armor->flags & ITEM_RUNIC)) {
             applyArmorRunicEffect(armorRunicString, attacker, &damage, true);
@@ -1256,6 +1260,7 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
             }
             letheKilled(attacker, defender);
             killCreature(defender, false);
+            if (attacker == &player && rogue.weapon && rogue.weapon->minor == MINOR_MENDING) player.currentHP = min(player.info.maxHP, player.currentHP + legendHealed(3));
             if (&player == defender) {
                 gameOver(attacker->info.monsterName, false);
                 return true;
@@ -1313,11 +1318,12 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
             && attacker == &player
             && rogue.weapon
             && !(rogue.weapon->flags & ITEM_PROTECTED)
+            && !cloaked(CLOAK_OILSKIN)
                 // Can't damage a Weapon of Acid Mound Slaying by attacking an acid mound... just ain't right!
             && !((rogue.weapon->flags & ITEM_RUNIC) && rogue.weapon->enchant2 == W_SLAYING && monsterIsInClass(defender, rogue.weapon->vorpalEnemy))
             && rogue.weapon->enchant1 >= -10) {
 
-            rogue.weapon->enchant1--;
+            rogue.weapon->enchant1 -= 1 + cloakBad(CLOAK_OILSKIN);
             letheMoment(M_ATE_WEAPON, weaponTable[rogue.weapon->kind].name, rogue.weapon->enchant1, defender, false);
             if (rogue.weapon->quiverNumber) {
                 rogue.weapon->quiverNumber = rand_range(1, 60000);
@@ -1618,7 +1624,7 @@ boolean inflictDamage(creature *attacker, creature *defender,
         }
     }
 
-    if (defender == &player) damage = legendWound(attacker, damage, flashColor, ignoresProtectionShield);
+    if (defender == &player) damage = secondChance(legendWound(attacker, damage, flashColor, ignoresProtectionShield));
 
     defender->bookkeepingFlags &= ~MB_ABSORBING; // Stop eating a corpse if you are getting hurt.
 
@@ -1679,6 +1685,8 @@ boolean inflictDamage(creature *attacker, creature *defender,
             defender->currentHP = max(defender->currentHP, defender->info.maxHP);
         } else {
             defender->currentHP -= damage; // inflict the damage!
+            if (defender == &player && attacker && damage > 0 && minorOn(MINOR_ESCAPE)
+                && player.currentHP * 4 < player.info.maxHP && (player.currentHP + damage) * 4 >= player.info.maxHP) haste(&player, 10);
         }
 
         if (defender != &player && defender->creatureState != MONSTER_ALLY
@@ -1698,6 +1706,7 @@ boolean inflictDamage(creature *attacker, creature *defender,
 
 void addPoison(creature *monst, short durationIncrement, short concentrationIncrement) {
     extern const color poisonColor;
+    if (monst == &player && minorOn(MINOR_ANTIVENOM)) durationIncrement = (durationIncrement + 1) / 2;
     if (durationIncrement > 0) {
         if (monst == &player && !player.status[STATUS_POISONED]) {
             combatMessage("scalding poison fills your veins", &badMessageColor);

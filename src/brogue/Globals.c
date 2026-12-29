@@ -1786,6 +1786,15 @@ const char itemWoodsRef[NUMBER_ITEM_WOODS][30] = {
     "hemlock",
 };
 
+char itemCords[NUMBER_NECK_KINDS][30];
+
+const char itemCordsRef[NUMBER_NECK_KINDS][30] = {
+    "bone",
+    "tin",
+    "amber",
+    "black glass",
+};
+
 char itemMetals[NUMBER_ITEM_METALS][30];
 
 const char itemMetalsRef[NUMBER_ITEM_METALS][30] = {
@@ -1919,21 +1928,45 @@ itemTable staffTable[NUMBER_STAFF_KINDS] = {
     {"conjuration",     itemWoods[9], "",   8,  1000,   0, BOLT_CONJURATION,   {2,4,1}, false, false, 1,  false, "A flick of this staff will summon a number of phantom blades to fight on your behalf."},
     {"fireball",        itemWoods[13], "",  6,  1500,   0, BOLT_FIREBALL,      {2,4,1}, false, false, 1,  false, "The fire from this staff bursts on the first thing that it hits. Everything in a small circle is burned and thrown back, and is hurt more if there is a wall in the way. That includes you, and anyone who came with you."},
     {"chain lightning", itemWoods[14], "",  4,  1500,   0, BOLT_CHAIN,         {2,4,1}, false, false, 1,  false, "The lightning from this staff hits one creature and jumps to others near it, further over water. It always looks for more of the same kind first, and strikes every one of those as hard as the first. Other kinds share a second stroke between them. It never comes back to you, but it does not know your friends. Nothing that it strikes divides."},
+    {"force",           itemWoods[15], "",  10, 1000,   0, BOLT_FORCE,         {2,4,1}, false, false, 1,  false, "This staff throws a creature straight back, as if a horse had kicked it. If something is in the way, that hurts."},
+    {"webs",            itemWoods[16], "",  10, 1000,   0, BOLT_SPIDERWEB,     {2,4,1}, false, false, 1,  false, "This staff spits out a sticky web that holds whatever it lands on, until it has torn itself free. Webs burn."},
     {"healing",         itemWoods[10], "",  5,  1100,   0, BOLT_HEALING,       {2,4,1}, false, false, -1, false, "This staff will heal any creature, friend or foe. You can point it at yourself, but it was made for others: for one use, it takes every charge the staff has, and does only as much as it took."},
     {"haste",           itemWoods[11], "",  5,  900,    0, BOLT_HASTE,         {2,4,1}, false, false, -1, false, "This staff will temporarily double the speed of any creature, friend or foe. You can point it at yourself, but it was made for others: for one use, it takes every charge the staff has, and does only as much as it took."},
     {"protection",      itemWoods[12], "",  5,  900,    0, BOLT_SHIELDING,     {2,4,1}, false, false, -1, false, "This staff will bathe a creature in a protective light that will absorb all damage until it is depleted. You can point it at yourself, but it was made for others: for one use, it takes every charge the staff has, and does only as much as it took."},
 };
 
 itemTable ringTable[NUMBER_RING_KINDS] = {
-    {"clairvoyance",    itemGems[0], "",    2,  900,    0, 0, {1,3,1}, false, false, 1, false, "This ring of eldritch scrying will permit you to see through nearby walls and doors, within a radius determined by the level of the ring. A cursed ring of clairvoyance will blind you to your immediate surroundings."},
-    {"stealth",         itemGems[1], "",    2,  800,    0, 0, {1,3,1}, false, false, 1, false, "This ring of silent passage will make you less visible, so that enemies are less likely to notice you and more likely to lose your trail. Staying motionless and lurking in the shadows will make you even harder to spot. Cursed rings of stealth will make you more visible, easier to spot and to track."},
-    {"regeneration",    itemGems[2], "",    2,  750,    0, 0, {1,3,1}, false, false, 1, false, "This ring of sacred life will allow you to recover lost health at an accelerated rate. Cursed rings will decrease or even halt your natural regeneration."},
-    {"transference",    itemGems[3], "",    2,  750,    0, 0, {1,3,1}, false, false, 1, false, "This ring of blood magic will heal you in proportion to the damage you inflict on others. Cursed rings will cause you to lose health when inflicting damage."},
-    {"light",           itemGems[4], "",    2,  600,    0, 0, {1,3,1}, false, false, 1, false, "This ring of preternatural vision will allow you to see farther in the dimming light of the deeper dungeon levels. It will not make you more noticeable to enemies."},
-    {"awareness",       itemGems[5], "",    2,  700,    0, 0, {1,3,1}, false, false, 1, false, "This ring of effortless vigilance will enable you to notice traps, secret doors and hidden levers more often and from a greater distance. Cursed rings of awareness will dull your senses, making it harder to notice secrets without actively searching for them."},
-    {"wisdom",          itemGems[6], "",    2,  700,    0, 0, {1,3,1}, false, false, 1, false, "This ring of arcane power will cause your staffs to recharge at an accelerated rate. Cursed rings of wisdom will cause your staffs to recharge more slowly."},
-    {"reaping",         itemGems[7], "",    2,  700,    0, 0, {1,3,1}, false, false, 1, false, "This ring of blood magic will recharge your staffs and charms every time you hit an enemy. Cursed rings of reaping will drain your staffs and charms with every hit."},
-    {"Gyges",           itemGems[8], "",    1,  1200,   0, 0, {1,3,1}, false, false, 1, false, "A shepherd found this ring on the hand of a dead giant, and by nightfall he was king. Put it on and nothing can see you, not even beside you, for fifty turns at most. Then the ring has to rest for a long time, and it does not start again until you take it off and put it on. Striking somebody shows you for a few turns. The strongest things in the dungeon are not fooled. And something from much further down may feel the ring, and come to look. That one can see you."},
+    {"clairvoyance",    itemGems[0], "",    4,  900,    0, 0, {1,3,1}, false, false, 1, false, "This ring of eldritch scrying will permit you to see through nearby walls and doors, within a radius determined by the level of the ring. A cursed ring of clairvoyance will blind you to your immediate surroundings."},
+    {"stealth",         itemGems[1], "",    4,  800,    0, 0, {1,3,1}, false, false, 1, false, "This ring of silent passage will make you less visible, so that enemies are less likely to notice you and more likely to lose your trail. Staying motionless and lurking in the shadows will make you even harder to spot. Cursed rings of stealth will make you more visible, easier to spot and to track."},
+    {"regeneration",    itemGems[2], "",    4,  750,    0, 0, {1,3,1}, false, false, 1, false, "This ring of sacred life will allow you to recover lost health at an accelerated rate. Cursed rings will decrease or even halt your natural regeneration."},
+    {"transference",    itemGems[3], "",    4,  750,    0, 0, {1,3,1}, false, false, 1, false, "This ring of blood magic will heal you in proportion to the damage you inflict on others. Cursed rings will cause you to lose health when inflicting damage."},
+    {"light",           itemGems[4], "",    4,  600,    0, 0, {1,3,1}, false, false, 1, false, "This ring of preternatural vision will allow you to see farther in the dimming light of the deeper dungeon levels. It will not make you more noticeable to enemies."},
+    {"awareness",       itemGems[5], "",    4,  700,    0, 0, {1,3,1}, false, false, 1, false, "This ring of effortless vigilance will enable you to notice traps, secret doors and hidden levers more often and from a greater distance. Cursed rings of awareness will dull your senses, making it harder to notice secrets without actively searching for them."},
+    {"wisdom",          itemGems[6], "",    4,  700,    0, 0, {1,3,1}, false, false, 1, false, "This ring of arcane power will cause your staffs to recharge at an accelerated rate. Cursed rings of wisdom will cause your staffs to recharge more slowly."},
+    {"reaping",         itemGems[7], "",    4,  700,    0, 0, {1,3,1}, false, false, 1, false, "This ring of blood magic will recharge your staffs and charms every time you hit an enemy. Cursed rings of reaping will drain your staffs and charms with every hit."},
+    {"Gyges",           itemGems[8], "",    2,  1200,   0, 0, {1,3,1}, false, false, 1, false, "A shepherd found this ring on the hand of a dead giant, and by nightfall he was king. Put it on and nothing can see you, not even beside you, for fifty turns at most. Then the ring has to rest for a long time, and it does not start again until you take it off and put it on. Striking somebody shows you for a few turns. The strongest things in the dungeon are not fooled. And something from much further down may feel the ring, and come to look. That one can see you."},
+    {"protection",      itemGems[9], "",    4,  800,    0, 0, {1,3,1}, false, false, 1, false, "Blows slide off whoever wears this ring, as if there were one more layer of iron. It is as good as that much armor. A cursed one is as bad."},
+    {"might",           itemGems[10], "",   2,  1000,   0, 0, {1,2,1}, false, false, 1, false, "Whoever wears this ring is as strong as if somebody were helping. A cursed one leans the other way."},
+    {"thrift",          itemGems[11], "",   4,  600,    0, 0, {1,3,1}, false, false, 1, false, "It has the look of something handed down in a family that never wasted anything. You grow hungry more slowly while you wear it. A cursed one is always hungry, and so are you."},
+    {"knowledge",       itemGems[12], "",   1,  1500,   0, 0, {1,1,1}, false, false, 1, false, "It whispers. While you wear it you know at once what anything in your pack is, and it is never wrong."},
+};
+
+itemTable neckTable[NUMBER_NECK_KINDS] = {
+    {"second chance",   itemCords[0], "",   2,  2000,   0, 0, {1,1,1}, false, false, 1, false, "Something has been owed to whoever wears this, for a long time. The blow that should have killed you leaves you one point of health, and nothing else touches you before you have moved. Then it is dust."},
+    {"ethereality",     itemCords[1], "",   2,  1500,   0, 0, {1,1,1}, false, false, 1, false, "Put it on, and for ten turns a wall is only a change in the weather. It does not work on walls that no magic can dig through. Then it has to rest, and to use it again you take it off and put it on."},
+    {"life",            itemCords[2], "",   2,  1500,   0, 0, {1,1,1}, false, false, 1, false, "It is warm, and it beats, a little slower than you do. You have ten more health for as long as you wear it. A cursed one takes instead."},
+    {"quickening",      itemCords[3], "",   2,  1500,   0, 0, {1,1,1}, false, false, 1, false, "Your feet are off before you are. You walk four steps in the time of three, but you strike no faster. A cursed one makes you slow."},
+};
+
+// Before it has been on somebody's shoulders, any of them is just a cloak.
+itemTable cloakTable[NUMBER_CLOAK_KINDS] = {
+    {"wool cloak",          "", "",     3,  50,     0, 0, {0,0,1}, false, false, 0, false, "A plain wool cloak, brown and red, mended twice by somebody who was good at it. There is no magic in it. It is as good as one point of armor."},
+    {"cloak of ashes",      "", "",     2,  800,    0, 0, {0,0,1}, false, false, 1, false, "The hem is burnt, and still glows when the wind takes it. You cannot catch fire. The blow of a bolt of fire, or of an explosion, hurts as it always did."},
+    {"silver mantle",       "", "",     2,  1200,   0, 0, {0,0,1}, false, false, 1, false, "Short, and pale, and very light. It swallows a spell that is cast at you, whole. Then it needs fifty turns before it is hungry again."},
+    {"ferryman's cloak",    "", "",     2,  700,    0, 0, {0,0,1}, false, false, 1, false, "It is wet, and it has always been wet. Deep water takes nothing out of your pack."},
+    {"shroud",              "", "",     2,  1000,   0, 0, {0,0,1}, false, false, 1, false, "It was made for somebody who was not going to move again. Stand still for two turns, and only what is right beside you will notice you."},
+    {"oilskin",             "", "",     2,  700,    0, 0, {0,0,1}, false, false, 1, false, "Stiff, greenish, and it smells of fish. Acid runs off it, and touches neither your armor nor your weapon."},
+    {"lion skin",           "", "",     2,  1000,   0, 0, {0,0,1}, false, false, 1, false, "The paws are tied across your chest. They say nothing could cut it, and that it was finally taken off with its own claws. It is as good as three points of armor."},
 };
 
 const monsterBehavior monsterBehaviorCatalog[32] = {

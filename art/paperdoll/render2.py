@@ -5,6 +5,8 @@ a=sys.argv[1:]; out,w,h,s,style=a[0],int(a[1]),int(a[2]),int(a[3]),a[4]; flag=a[
 bpy.ops.wm.open_mainfile(filepath=f'/home/claude/doll/{src}.blend'); sc=bpy.context.scene; random.seed(3)
 for o in list(bpy.data.objects):
     if o.type=='ARMATURE' or o.name=='Human': o.hide_render=True
+NC=__import__('os').environ.get('CLOAK','')
+if NC=='none': bpy.data.objects['cloak'].hide_render=True
 def look(o,t): o.rotation_euler=(Vector(t)-o.location).to_track_quat('-Z','Y').to_euler()
 cam=bpy.data.objects.new('cam',bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); cam.data.lens=98; cam.location=(-.62,-5.6,.80); look(cam,(-.03,0,1.06)); sc.camera=cam; cam.data.dof.use_dof=False
 def area(loc,to,e,col,size):

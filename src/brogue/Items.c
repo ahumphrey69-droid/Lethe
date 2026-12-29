@@ -82,11 +82,11 @@ item *generateItem(unsigned short theCategory, short theKind) {
 
 static unsigned long pickItemCategory(unsigned long theCategory) {
     short i, sum, randIndex;
-    unsigned short correspondingCategories[13] =    {GOLD,  SCROLL, POTION, STAFF,  WAND,   WEAPON, ARMOR,  FOOD,   RING,   CHARM,    AMULET,   GEM,    KEY};
+    unsigned short correspondingCategories[NUMBER_ITEM_CATEGORIES] = {GOLD,  SCROLL, POTION, STAFF,  WAND,   WEAPON, ARMOR,  FOOD,   RING,   CHARM,    AMULET,   GEM,    KEY,  NECK, CLOAK};
 
     sum = 0;
 
-    for (i=0; i<13; i++) {
+    for (i=0; i<NUMBER_ITEM_CATEGORIES; i++) {
         if (theCategory <= 0 || theCategory & correspondingCategories[i]) {
             sum += itemGenerationProbabilities[i];
         }
@@ -146,7 +146,10 @@ enum displayGlyph getItemCategoryGlyph(const enum itemCategory theCategory) {
         case GOLD:
             return G_GOLD;
         case AMULET:
+        case NECK:
             return G_AMULET;
+        case CLOAK:
+            return G_CLOAK;
         default:
             break;
     }
@@ -243,7 +246,7 @@ item *makeItemInto(item *theItem, unsigned long itemCategory, short itemKind) {
             }
 
             if (rand_percent(40)) {
-                theItem->enchant1 += rand_range(1, 3);
+                theItem->enchant1 += gearPlus();
                 if (rand_percent(50)) {
                     // cursed
                     theItem->enchant1 *= -1;
@@ -291,7 +294,7 @@ item *makeItemInto(item *theItem, unsigned long itemCategory, short itemKind) {
             theItem->strengthRequired = armorTable[itemKind].strengthRequired;
             theItem->charges = gameConst->armorDelayToAutoID; // this many turns until it reveals its enchants and whether runic
             if (rand_percent(40)) {
-                theItem->enchant1 += rand_range(1, 3);
+                theItem->enchant1 += gearPlus();
                 if (rand_percent(50)) {
                     // cursed
                     theItem->enchant1 *= -1;
@@ -331,16 +334,7 @@ item *makeItemInto(item *theItem, unsigned long itemCategory, short itemKind) {
                 itemKind = chooseKind(staffTable, NUMBER_STAFF_KINDS);
             }
             theEntry = &staffTable[itemKind];
-            theItem->charges = 2;
-            if (rand_percent(50)) {
-                theItem->charges++;
-                if (rand_percent(15)) {
-                    theItem->charges++;
-                    while (rand_percent(10)) {
-                        theItem->charges++;
-                    }
-                }
-            }
+            theItem->charges = staffPlus();
             theItem->enchant1 = theItem->charges;
             theItem->enchant2 = (itemKind == STAFF_BLINKING || itemKind == STAFF_OBSTRUCTION ? 1000 : 500); // start with no recharging mojo
             break;
@@ -349,7 +343,7 @@ item *makeItemInto(item *theItem, unsigned long itemCategory, short itemKind) {
                 itemKind = chooseKind(wandTable, gameConst->numberWandKinds);
             }
             theEntry = &(wandTable[itemKind]);
-            theItem->charges = randClump(wandTable[itemKind].range);
+            theItem->charges = randClump(wandTable[itemKind].range) + wandPlus();
             break;
         case RING:
             if (itemKind < 0) {
@@ -358,15 +352,27 @@ item *makeItemInto(item *theItem, unsigned long itemCategory, short itemKind) {
             theEntry = &ringTable[itemKind];
             theItem->enchant1 = randClump(ringTable[itemKind].range);
             theItem->charges = gameConst->ringDelayToAutoID; // how many turns of being worn until it auto-identifies
-            if (rand_percent(16)) {
+            if (itemKind != RING_KNOWLEDGE && rand_percent(16)) {
                 // cursed
                 theItem->enchant1 *= -1;
                 theItem->flags |= ITEM_CURSED;
-            } else {
+            } else if (itemKind != RING_KNOWLEDGE) {
                 while (rand_percent(10)) {
                     theItem->enchant1++;
                 }
             }
+            break;
+        case NECK:
+            if (itemKind < 0) itemKind = chooseKind(neckTable, NUMBER_NECK_KINDS);
+            theEntry = &neckTable[itemKind];
+            theItem->kind = itemKind;
+            gearMade(theItem);
+            break;
+        case CLOAK:
+            if (itemKind < 0) itemKind = chooseKind(cloakTable, NUMBER_CLOAK_KINDS);
+            theEntry = &cloakTable[itemKind];
+            theItem->kind = itemKind;
+            gearMade(theItem);
             break;
         case CHARM:
             if (itemKind < 0) {
@@ -409,6 +415,8 @@ item *makeItemInto(item *theItem, unsigned long itemCategory, short itemKind) {
         theItem->flags |= ITEM_CAN_BE_IDENTIFIED;
     }
     theItem->kind = itemKind;
+    gearRune(theItem);
+    gearLook(theItem);
 
     return theItem;
 }
@@ -568,7 +576,8 @@ void populateItems(pos upstairs) {
         return;
     }
     unsigned short itemSpawnHeatMap[DCOLS][DROWS];
-    short numberOfItems, numberOfGoldPiles, goldBonusProbability, healing = -1;
+    short numberOfItems, numberOfGoldPiles, goldBonusProbability, healing = -1, extras = 0, extraKinds[8];
+    unsigned short extraCategories[8];
     unsigned long totalHeat;
 
     const int POW_GOLD[] = {
@@ -617,6 +626,8 @@ void populateItems(pos upstairs) {
         }
 
         numberOfItems += gameConst->extraItemsPerLevel;
+        extras = gearExtras(extraCategories, extraKinds);
+        numberOfItems += extras;
 
         // One potion of healing in every three levels, on top of everything else, so that nothing is rarer for it.
         const unsigned int third = (rogue.depthLevel - 1) / 3;
@@ -725,7 +736,7 @@ void populateItems(pos upstairs) {
             <= (POW_FOOD[rogue.depthLevel-1] + (randomDepthOffset * FP_FACTOR)) * foodTable[RATION].power * 45/100) {
             // Guarantee a certain nutrition minimum of the approximate equivalent of one ration every four levels,
             // with more food on deeper levels since they generally take more turns to complete.
-            theCategory = FOOD;
+            if (i >= extras) theCategory = FOOD;
             if (rogue.depthLevel > gameConst->amuletLevel) {
                 numberOfItems++; // Food isn't at the expense of lumenstones.
             }
@@ -757,8 +768,17 @@ void populateItems(pos upstairs) {
             theKind = POTION_HEALING;
         }
 
+        if (i < extras) {
+            theCategory = extraCategories[i];
+            theKind = extraKinds[i];
+        }
+
         // Generate the item.
         item *theItem = generateItem(theCategory, theKind);
+        while (i < extras && theItem->quiverNumber) {        // one good thing, not a handful of darts
+            deleteItem(theItem);
+            theItem = generateItem(theCategory, theKind);
+        }
         theItem->originDepth = rogue.depthLevel;
 
         if (theItem->category & FOOD) {
@@ -931,6 +951,7 @@ void pickUpItemAt(pos loc) {
 
         uiEvent("pickup", loc, loc, theItem->category & (KEY | AMULET) ? 1 : 0, theItem);
         theItem = addItemToPack(theItem);
+        gearKnows();
 
         itemName(theItem, buf2, true, true, NULL); // include suffix, article
 
@@ -1103,6 +1124,7 @@ void checkForDisenchantment(item *theItem) {
 
         theItem->enchant2 = 0;
         theItem->flags &= ~(ITEM_RUNIC | ITEM_RUNIC_HINTED | ITEM_RUNIC_IDENTIFIED);
+        gearLook(theItem);
 
         if (theItem->flags & ITEM_IDENTIFIED) {
             identify(theItem);
@@ -1372,7 +1394,7 @@ static boolean inscribeItem(item *theItem) {
 }
 
 boolean itemCanBeCalled(const item *theItem) {
-    if (theItem->category & (WEAPON|ARMOR|SCROLL|RING|POTION|STAFF|WAND|CHARM)) {
+    if (theItem->category & (WEAPON|ARMOR|SCROLL|RING|POTION|STAFF|WAND|CHARM|NECK|CLOAK)) {
         return true;
     } else if ((theItem->category & (POTION | SCROLL))
                && !tableForItemCategory(theItem->category)[theItem->kind].identified) {
@@ -1403,7 +1425,7 @@ void call(item *theItem) {
                 tempItem->flags |= ITEM_CAN_BE_IDENTIFIED;
             }
         }
-        theItem = promptForItemOfType((WEAPON|ARMOR|SCROLL|RING|POTION|STAFF|WAND|CHARM), ITEM_CAN_BE_IDENTIFIED, 0,
+        theItem = promptForItemOfType((WEAPON|ARMOR|SCROLL|RING|POTION|STAFF|WAND|CHARM|NECK|CLOAK), ITEM_CAN_BE_IDENTIFIED, 0,
                                       KEYBOARD_LABELS ? "Call what? (a-z, shift for more info; or <esc> to cancel)" : "Call what?",
                                       true);
         updateIdentifiableItems(); // Reset the flags.
@@ -1416,8 +1438,8 @@ void call(item *theItem) {
 
     confirmMessages();
 
-    if ((theItem->flags & ITEM_IDENTIFIED) || theItem->category & (WEAPON|ARMOR|CHARM|FOOD|GOLD|AMULET|GEM)) {
-        if (theItem->category & (WEAPON | ARMOR | CHARM | STAFF | WAND | RING)) {
+    if ((theItem->flags & ITEM_IDENTIFIED) || theItem->category & (WEAPON|ARMOR|CHARM|FOOD|GOLD|AMULET|GEM|NECK|CLOAK)) {
+        if (theItem->category & (WEAPON | ARMOR | CHARM | STAFF | WAND | RING | NECK | CLOAK)) {
             if (inscribeItem(theItem)) {
                 command[c++] = '\0';
                 strcat((char *) command, theItem->inscription);
@@ -1552,6 +1574,11 @@ void itemName(const item *theItem, char *root, boolean includeDetails, boolean i
                         strcat(root, " (unknown runic)");
                     }
                 }
+                if (theItem->minor) {
+                    minorName(runicName, theItem);
+                    sprintf(buf, MINOR_KNOWN(theItem) || rogue.playbackOmniscience ? "%s of %s%s" : "%s (unknown runic)", root, runicName, grayEscapeSequence);
+                    strcpy(root, buf);
+                }
                 sprintf(buf, "%s%s <%i>", root, grayEscapeSequence, theItem->strengthRequired);
                 strcpy(root, buf);
             }
@@ -1567,6 +1594,11 @@ void itemName(const item *theItem, char *root, boolean includeDetails, boolean i
                     sprintf(buf, "%s of %s%s", root, runicName, grayEscapeSequence);
                     strcpy(root, buf);
                     }
+                if (theItem->minor && (MINOR_KNOWN(theItem) || rogue.playbackOmniscience)) {
+                    minorName(runicName, theItem);
+                    sprintf(buf, "%s of %s%s", root, runicName, grayEscapeSequence);
+                    strcpy(root, buf);
+                }
 
                 if ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) {
                     sprintf(buf, "%s%i %s%s [%i]<%i>",
@@ -1588,6 +1620,7 @@ void itemName(const item *theItem, char *root, boolean includeDetails, boolean i
                     && !rogue.playbackOmniscience) {
                     strcat(root, " (unknown runic)");
                 }
+                if (theItem->minor && !MINOR_KNOWN(theItem) && !rogue.playbackOmniscience) strcat(root, " (unknown runic)");
             }
             break;
         case SCROLL:
@@ -1738,6 +1771,32 @@ void itemName(const item *theItem, char *root, boolean includeDetails, boolean i
                 }
             }
             break;
+        case NECK:
+            if (neckTable[theItem->kind].identified || rogue.playbackOmniscience) sprintf(root, "amulet of %s", neckTable[theItem->kind].name);
+            else sprintf(root, "%s%s%s amulet", purpleEscapeSequence, neckTable[theItem->kind].flavor, baseEscapeSequence);
+            if (includeDetails && ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) && theItem->enchant1 < 0) {
+                sprintf(buf, "%i %s", theItem->enchant1, root);
+                strcpy(root, buf);
+            }
+            if (includeDetails && theItem->kind == NECK_ETHER && neckTable[NECK_ETHER].identified) {
+                if (theItem->turnsLeft > 0) sprintf(buf, "%s %s(%i turns left)", root, grayEscapeSequence, theItem->turnsLeft);
+                else if (gygesCharge(theItem) < 100) sprintf(buf, "%s %s(%i%%)", root, grayEscapeSequence, gygesCharge(theItem));
+                else sprintf(buf, "%s %s(ready)", root, grayEscapeSequence);
+                strcpy(root, buf);
+            }
+            break;
+        case CLOAK:
+            strcpy(root, (theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience ? cloakTable[theItem->kind].name : "cloak");
+            if (includeDetails && ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience)) {
+                if (theItem->enchant1 < 0) {
+                    sprintf(buf, "%i %s", theItem->enchant1, root);
+                    strcpy(root, buf);
+                } else if (theItem->kind == CLOAK_SILVER && cloakCharge(theItem) < 100) {
+                    sprintf(buf, "%s %s(%i%%)", root, grayEscapeSequence, cloakCharge(theItem));
+                    strcpy(root, buf);
+                }
+            }
+            break;
         case GOLD:
             sprintf(root, "gold piece%s", pluralization);
             break;
@@ -1794,7 +1853,7 @@ void itemName(const item *theItem, char *root, boolean includeDetails, boolean i
 void itemKindName(const item *theItem, char *kindName) {
 
     // use lookup table for randomly generated items with more than one kind per category
-    if (theItem->category & (ARMOR | CHARM | FOOD | POTION | RING | SCROLL | STAFF | WAND | WEAPON)) {
+    if (theItem->category & (ARMOR | CHARM | FOOD | POTION | RING | SCROLL | STAFF | WAND | WEAPON | NECK | CLOAK)) {
         strcpy(kindName, tableForItemCategory(theItem->category)[theItem->kind].name);
     } else {
         switch (theItem->category) {
@@ -1858,6 +1917,10 @@ itemTable *tableForItemCategory(enum itemCategory theCat) {
             return staffTable;
         case CHARM:
             return charmTable;
+        case NECK:
+            return neckTable;
+        case CLOAK:
+            return cloakTable;
         default:
             return NULL;
     }
@@ -1892,7 +1955,7 @@ static fixpt enchantIncrement(const item *theItem) {
     if (theItem->category & (WEAPON | ARMOR)) {
         if (theItem->strengthRequired == 0) {
             return FP_FACTOR;
-        } else if (rogue.strength - player.weaknessAmount < theItem->strengthRequired) {
+        } else if (YOUR_STRENGTH < theItem->strengthRequired) {
             return FP_FACTOR * 35 / 10;
         } else {
             return FP_FACTOR * 125 / 100;
@@ -1925,12 +1988,12 @@ static short effectiveRingEnchant(const item *theItem) {
 }
 
 static short apparentRingBonus(const enum ringKind kind) {
-    item *rings[2] = {rogue.ringLeft, rogue.ringRight}, *ring;
+    item *const *rings = rogue.rings, *ring;
     short retval = 0;
     short i;
 
     if (ringTable[kind].identified) {
-        for (i = 0; i < 2; i++) {
+        for (i = 0; i < FINGERS; i++) {
             ring = rings[i];
             if (ring && ring->kind == kind) {
                 retval += effectiveRingEnchant(ring);
@@ -2003,6 +2066,7 @@ void itemDetails(char *buf, const item *theItem) {
         legendText(buf + strlen(buf), theItem);
         strcpy(theName, tableForItemCategory(theItem->category)[theItem->kind].name);
     } else if (tableForItemCategory(theItem->category)
+        && (theItem->category != CLOAK || (theItem->flags & ITEM_IDENTIFIED))
         && (tableForItemCategory(theItem->category)[theItem->kind].identified || rogue.playbackOmniscience)) {
 
         strcat(buf, tableForItemCategory(theItem->category)[theItem->kind].description);
@@ -2045,6 +2109,12 @@ void itemDetails(char *buf, const item *theItem) {
                 sprintf(buf2, "This metal band is adorned with a%s %s gem that glitters in the darkness. Who knows what effect it has when worn? ",
                         isVowelish(tableForItemCategory(theItem->category)[theItem->kind].flavor) ? "n" : "",
                         tableForItemCategory(theItem->category)[theItem->kind].flavor);
+                break;
+            case NECK:
+                sprintf(buf2, "Something hangs on a thin chain, and it is made of %s. Who knows what it does, once it is round your neck?", neckTable[theItem->kind].flavor);
+                break;
+            case CLOAK:
+                strcpy(buf2, "A cloak, rolled up and tied. It may be only that. You will know when it is on your shoulders.");
                 break;
             case CHARM: // Should never be displayed.
                 strcat(buf2, "What a perplexing charm!");
@@ -2272,6 +2342,17 @@ void itemDetails(char *buf, const item *theItem) {
                 strcat(buf, buf2);
             }
 
+            if (theItem->minor) {
+                if (MINOR_KNOWN(theItem) || rogue.playbackOmniscience) {
+                    minorName(buf3, theItem);
+                    sprintf(buf2, "\n\nThere is a small rune of %s%s%s in it. ", goodColorEscape, buf3, whiteColorEscape);
+                    strcat(buf, buf2);
+                    minorText(buf2, theItem);
+                    strcat(buf, buf2);
+                    strcat(buf, " ");
+                } else strcat(buf, "\n\nThere is a small rune in it. You will know which one as soon as you put it to use. ");
+            }
+
             if (theItem->category & WEAPON) {
 
                 // runic?
@@ -2314,7 +2395,7 @@ void itemDetails(char *buf, const item *theItem) {
                         } else {
                             if ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) {
                                 if (runicWeaponChance(theItem, false, 0) < 2
-                                    && rogue.strength - player.weaknessAmount < theItem->strengthRequired) {
+                                    && YOUR_STRENGTH < theItem->strengthRequired) {
 
                                     strcpy(buf2, "Its runic effect will almost never activate because of your inadequate strength, but sometimes, when");
                                 } else {
@@ -2653,6 +2734,12 @@ void itemDetails(char *buf, const item *theItem) {
                                 staffBladeCount(enchant),
                                 staffBladeCount(enchant + enchantMagnitude() * FP_FACTOR));
                         break;
+                    case STAFF_FORCE:
+                        sprintf(buf2, "It throws a creature up to %i squares. Each square that something hard keeps it from costs it one point of health. (If the staff is enchanted, this will increase to %i squares.)", 2 * theItem->enchant1 + 2, 2 * (theItem->enchant1 + enchantMagnitude()) + 2);
+                        break;
+                    case STAFF_WEBS:
+                        strcpy(buf2, "");
+                        break;
                     case STAFF_PROTECTION:
                         sprintf(buf2, "This staff will shield a creature for up to 20 turns against up to %i damage. (If the staff is enchanted, this will increase to %i damage.)",
                                 staffProtection(enchant) / 10,
@@ -2742,6 +2829,18 @@ void itemDetails(char *buf, const item *theItem) {
                                     (int) (100 * ringWisdomMultiplier(enchant + enchantMagnitude() * FP_FACTOR) / FP_FACTOR));
                             strcat(buf, buf2);
                             break;
+                        case RING_PROTECTION:
+                            sprintf(buf2, "\n\nIt is worth %i armor. (If the ring is enchanted, this will become %i.)", theItem->enchant1, theItem->enchant1 + enchantMagnitude());
+                            strcat(buf, buf2);
+                            break;
+                        case RING_MIGHT:
+                            sprintf(buf2, "\n\nIt is worth %i strength. (If the ring is enchanted, this will become %i.)", theItem->enchant1, theItem->enchant1 + enchantMagnitude());
+                            strcat(buf, buf2);
+                            break;
+                        case RING_THRIFT:
+                            sprintf(buf2, "\n\nYou grow hungry at %i%% of the ordinary rate. (If the ring is enchanted, this will become %i%%.)", thriftRate(theItem->enchant1), thriftRate(theItem->enchant1 + enchantMagnitude()));
+                            strcat(buf, buf2);
+                            break;
                         case RING_GYGES:
                             sprintf(buf2, "\n\nOnce used up, it rests for %i turns. (If the ring is enchanted, this will decrease to %i turns.)%s",
                                     gygesRecharge(theItem->enchant1), gygesRecharge(theItem->enchant1 + enchantMagnitude()),
@@ -2788,6 +2887,24 @@ void itemDetails(char *buf, const item *theItem) {
                         theName,
                         whiteColorEscape);
                 strcat(buf, buf2);
+            }
+            break;
+        case NECK:
+        case CLOAK:
+            if ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) {
+                buf2[0] = '\0';
+                if (theItem->category & CLOAK) cloakText(buf2, theItem);
+                else if (theItem->enchant1 < 0) sprintf(buf2, theItem->kind == NECK_LIFE ? "This one is cursed: you have %i less health while you wear it." : "This one is cursed: every step takes you %i%% longer.", theItem->kind == NECK_LIFE ? -5 * theItem->enchant1 : -15 * theItem->enchant1);
+                else if (theItem->kind == NECK_ETHER) strcpy(buf2, "It rests for 1000 turns.");
+                if (buf2[0]) {
+                    strcat(buf, "\n\n");
+                    if (theItem->enchant1 < 0) strcat(buf, badColorEscape);
+                    strcat(buf, buf2);
+                    strcat(buf, whiteColorEscape);
+                }
+            }
+            if (theItem->flags & ITEM_CURSED && ((theItem->flags & (ITEM_IDENTIFIED | ITEM_MAGIC_DETECTED)) || rogue.playbackOmniscience)) {
+                strcat(buf, theItem->flags & ITEM_EQUIPPED ? "\n\nYou cannot take it off." : "\n\nYou can feel a malevolent magic lurking within it.");
             }
             break;
         case CHARM:
@@ -2978,13 +3095,9 @@ char displayInventory(unsigned short categoryMask,
         equippedItemCount++;
     }
     // Now, the equipped rings, if any.
-    if (rogue.ringLeft) {
-        itemList[itemNumber] = rogue.ringLeft;
-        itemNumber++;
-        equippedItemCount++;
-    }
-    if (rogue.ringRight) {
-        itemList[itemNumber] = rogue.ringRight;
+    item *const worn[] = { rogue.cloak, rogue.neck, rogue.rings[0], rogue.rings[1], rogue.rings[2], rogue.rings[3] };
+    for (i = 0; i < 2 + FINGERS; i++) if (worn[i]) {
+        itemList[itemNumber] = worn[i];
         itemNumber++;
         equippedItemCount++;
     }
@@ -3316,6 +3429,7 @@ void updateEncumbrance(void) {
     }
 
     if (WEARS(L_TOMB)) moveSpeed *= 2;
+    moveSpeed = neckSpeed(moveSpeed);
     if (WEARS(L_SCALES)) player.info.flags |= MONST_IMMUNE_TO_WATER; else player.info.flags &= ~MONST_IMMUNE_TO_WATER;
 
     player.movementSpeed = moveSpeed;
@@ -3346,16 +3460,16 @@ void strengthCheck(const item *theItem, boolean noisy) {
 
     updateEncumbrance();
     if (noisy && theItem) {
-        if (theItem->category & WEAPON && theItem->strengthRequired > rogue.strength - player.weaknessAmount) {
-            strengthDeficiency = theItem->strengthRequired - max(0, rogue.strength - player.weaknessAmount);
+        if (theItem->category & WEAPON && theItem->strengthRequired > YOUR_STRENGTH) {
+            strengthDeficiency = theItem->strengthRequired - max(0, YOUR_STRENGTH);
             strcpy(buf1, "");
             itemName(theItem, buf1, false, false, NULL);
             sprintf(buf2, "You can barely lift %s%s; %i more strength would be ideal.", theItem->legend && !legends[theItem->legend].the ? "" : "the ", buf1, strengthDeficiency);
             message(buf2, 0);
         }
 
-        if (theItem->category & ARMOR && theItem->strengthRequired > rogue.strength - player.weaknessAmount) {
-            strengthDeficiency = theItem->strengthRequired - max(0, rogue.strength - player.weaknessAmount);
+        if (theItem->category & ARMOR && theItem->strengthRequired > YOUR_STRENGTH) {
+            strengthDeficiency = theItem->strengthRequired - max(0, YOUR_STRENGTH);
             strcpy(buf1, "");
             itemName(theItem, buf1, false, false, NULL);
             sprintf(buf2, "You stagger under the weight of the %s; %i more strength would be ideal.",
@@ -3363,6 +3477,20 @@ void strengthCheck(const item *theItem, boolean noisy) {
             message(buf2, 0);
         }
     }
+}
+
+#define CLOAK_TICKS 300                 // three turns to get into it, or out of it
+
+short ringsWorn(void) {
+    short n = 0;
+    for (short k = 0; k < FINGERS; k++) if (rogue.rings[k]) n++;
+    return n;
+}
+
+// One of the same kind that you are wearing.
+static item *ringLike(const item *theItem) {
+    for (short k = 0; k < FINGERS; k++) if (rogue.rings[k] && rogue.rings[k] != theItem && rogue.rings[k]->kind == theItem->kind) return rogue.rings[k];
+    return NULL;
 }
 
 // Will prompt for an item if none is given.
@@ -3376,7 +3504,7 @@ void equip(item *theItem) {
 
     command[c++] = EQUIP_KEY;
     if (!theItem) {
-        theItem = promptForItemOfType((WEAPON|ARMOR|RING), 0, ITEM_EQUIPPED,
+        theItem = promptForItemOfType((WEAPON|ARMOR|RING|NECK|CLOAK), 0, ITEM_EQUIPPED,
                                       KEYBOARD_LABELS ? "Equip what? (a-z, shift for more info; or <esc> to cancel)" : "Equip what?", true);
     }
     if (theItem == NULL) {
@@ -3386,7 +3514,7 @@ void equip(item *theItem) {
     theItem2 = NULL;
     command[c++] = theItem->inventoryLetter;
 
-    if (theItem->category & (WEAPON|ARMOR|RING)) {
+    if (theItem->category & (WEAPON|ARMOR|RING|NECK|CLOAK)) {
 
         if (theItem->category & RING) {
             if (theItem->flags & ITEM_EQUIPPED) {
@@ -3397,12 +3525,14 @@ void equip(item *theItem) {
                 confirmMessages();
                 message("you have no finger left to put it on.", 0);
                 return;
-            } else if (trickRingSlots() == 1 && (rogue.ringLeft || rogue.ringRight)) {
-                theItem2 = rogue.ringLeft ? rogue.ringLeft : rogue.ringRight;       // the one finger there is
-            } else if (rogue.ringLeft && rogue.ringRight) {
+            } else if ((theItem2 = ringLike(theItem))) {
+                // never two of a kind: this one takes its place
+            } else if (trickRingSlots() == 1 && ringsWorn()) {
+                for (short k = 0; k < FINGERS; k++) if (rogue.rings[k]) theItem2 = rogue.rings[k];      // the one finger there is
+            } else if (ringsWorn() >= trickRingSlots()) {
                 confirmMessages();
                 theItem2 = promptForItemOfType((RING), ITEM_EQUIPPED, 0,
-                                               "You are already wearing two rings; remove which first?", true);
+                                               "There is a ring on every finger you have; remove which first?", true);
                 if (!theItem2 || theItem2->category != RING || !(theItem2->flags & ITEM_EQUIPPED)) {
                     if (theItem2) { // No message if canceled or did an inventory action instead.
                         message("Invalid entry.", 0);
@@ -3420,9 +3550,9 @@ void equip(item *theItem) {
             return;
         }
 
-        if (theItem->category & (WEAPON | ARMOR)) {
+        if (theItem->category & (WEAPON | ARMOR | NECK | CLOAK)) {
             // Swapped out rings are handled above
-            theItem2 = theItem->category & WEAPON ? rogue.weapon : rogue.armor;
+            theItem2 = theItem->category & WEAPON ? rogue.weapon : theItem->category & ARMOR ? rogue.armor : theItem->category & NECK ? rogue.neck : rogue.cloak;
         }
 
         if (!equipItem(theItem, false, theItem2)) {
@@ -3436,6 +3566,7 @@ void equip(item *theItem) {
         rogue.swappedOut = theItem2;
         rogue.swappedIn = rogue.swappedOut ? theItem : NULL;
 
+        if (theItem->category & CLOAK) player.ticksUntilTurn += CLOAK_TICKS;
         playerTurnEnded();
     } else {
         confirmMessages();
@@ -4239,6 +4370,8 @@ static void negationBlast(const char *emitterName, const short distance) {
                     if (theItem->legend) break;             // older than magic
                     theItem->enchant1 = theItem->enchant2 = theItem->charges = 0;
                     theItem->flags &= ~(ITEM_RUNIC | ITEM_RUNIC_HINTED | ITEM_RUNIC_IDENTIFIED | ITEM_PROTECTED);
+                    theItem->minor = 0;
+                    gearLook(theItem);
                     identify(theItem);
                     pmapAt(theItem->loc)->flags &= ~ITEM_DETECTED;
                     refreshDungeonCell(theItem->loc);
@@ -4254,6 +4387,15 @@ static void negationBlast(const char *emitterName, const short distance) {
                     theItem->enchant1 = 0;
                     theItem->flags |= ITEM_IDENTIFIED; // Reveal that it is (now) +0, but not necessarily which kind of ring it is.
                     updateIdentifiableItems();
+                    break;
+                case CLOAK:                             // wool, after all
+                    theItem->kind = CLOAK_WOOL;
+                    theItem->enchant1 = 0;
+                    identify(theItem);
+                    break;
+                case NECK:                              // it will do nothing for a long time
+                    theItem->enchant1 = 0;
+                    theItem->spentAt = max(1, rogue.absoluteTurnNumber);
                     break;
                 case CHARM:
                     theItem->charges = charmRechargeDelay(theItem->kind, theItem->enchant1);
@@ -4621,6 +4763,16 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
                     exposeTileToFire(x, y, true); // burninate
                 }
                 break;
+            case BE_PETRIFY:
+                if (boltPetrify(monst) && autoID) *autoID = true;
+                break;
+            case BE_FEAR:
+                if (boltFear(monst) && autoID) *autoID = true;
+                break;
+            case BE_FORCE:
+                if (boltForce(caster, monst, theBolt->magnitude, caster && !alreadyReflected ? caster->loc : numCoordinates > 1 && !posEq(coordinates[0], (pos){ x, y }) ? coordinates[0] : (pos){ x - 1, y }) && autoID) *autoID = true;
+                if (rogue.gameHasEnded) return true;
+                break;
             case BE_TELEPORT:
                 if (!(monst->info.flags & MONST_IMMOBILE)) {
                     teleport(monst, INVALID_POS, false);
@@ -4975,6 +5127,7 @@ static void detonateBolt(bolt *theBolt, creature *caster, short x, short y, bool
 
     if (theBolt->targetDF) {
         spawnDungeonFeature(x, y, &dungeonFeatureCatalog[theBolt->targetDF], true, false);
+        if (autoID && playerCanSee(x, y)) *autoID = true;
     }
 }
 
@@ -4997,7 +5150,7 @@ static boolean zapInner(pos originLoc, pos targetLoc, bolt *theBolt, boolean hid
     boolean autoID = false;
     boolean lightingChanged = false;
     boolean fastForward = false;
-    boolean alreadyReflected = false;
+    boolean alreadyReflected = false, swallowed = false;
     boolean boltInView;
     const color *boltColor;
     fixpt boltLightRadius;
@@ -5118,6 +5271,10 @@ static boolean zapInner(pos originLoc, pos targetLoc, bolt *theBolt, boolean hid
             continue;
         }
 
+        if (monst == &player && mantleTakes(theBolt, shootingMonst)) {
+            swallowed = true;
+            break;
+        }
         if (updateBolt(theBolt, shootingMonst, x, y, boltInView, alreadyReflected, &autoID, &lightingChanged, numCells, listOfCoordinates)) {
             break;
         }
@@ -5283,7 +5440,7 @@ static boolean zapInner(pos originLoc, pos targetLoc, bolt *theBolt, boolean hid
         monst = NULL;
     }
 
-    if (theBolt->boltEffect == BE_FIREBALL && !rogue.gameHasEnded) {
+    if (theBolt->boltEffect == BE_FIREBALL && !rogue.gameHasEnded && !swallowed) {
         // Against a wall it bursts in front of it.
         const pos before = i > 0 ? listOfCoordinates[min(i, numCells) - 1] : originLoc;
         const pos middle = cellHasTerrainFlag((pos){ x, y }, T_OBSTRUCTS_PASSABILITY) ? before : (pos){ x, y };
@@ -5293,7 +5450,7 @@ static boolean zapInner(pos originLoc, pos targetLoc, bolt *theBolt, boolean hid
         updateVision(true);
         backUpLighting(lights);
     }
-    detonateBolt(theBolt, shootingMonst, x, y, &autoID);
+    if (!swallowed) detonateBolt(theBolt, shootingMonst, x, y, &autoID);
 
     updateLighting();
     backUpLighting(lights);
@@ -5995,6 +6152,12 @@ int itemKindCount(enum itemCategory category, int polarityConstraint) {
             totalKinds = NUMBER_RING_KINDS;
             goodKinds = NUMBER_RING_KINDS;
             break;
+        case NECK:
+            totalKinds = goodKinds = NUMBER_NECK_KINDS;
+            break;
+        case CLOAK:
+            totalKinds = goodKinds = NUMBER_CLOAK_KINDS;
+            break;
         case CHARM:
             totalKinds = gameConst->numberCharmKinds;
             goodKinds = gameConst->numberCharmKinds;
@@ -6137,6 +6300,10 @@ void identifyItemKind(item *theItem) {
                 break;
             case RING:
                 tableCount = NUMBER_RING_KINDS;
+                break;
+            case NECK:
+            case CLOAK:
+                theTable[theItem->kind].identified = true;
                 break;
             default:
                 break;
@@ -6569,7 +6736,7 @@ void throwCommand(item *theItem, boolean autoThrow) {
             (theItem->quantity > 1 ? "a" : "your"),
             theName);
     temporaryMessage(buf, REFRESH_SIDEBAR);
-    maxDistance = (12 + 2 * max(rogue.strength - player.weaknessAmount - 12, 2));
+    maxDistance = (12 + 2 * max(YOUR_STRENGTH - 12, 2));
 
     pos zapTarget;
     if (autoThrow && canAutoTargetMonster(rogue.lastTarget, theItem, AUTOTARGET_MODE_THROW)) {
@@ -6821,6 +6988,13 @@ static void zapYourself(item *theItem, const bolt *theBolt, const char *name) {
             case BE_DISCORD:
                 message("you disagree with yourself for a while, and lose.", 0);
                 break;
+            case BE_FORCE:
+                message("you knock yourself over, and get up again.", 0);
+                break;
+            case BE_NONE:
+                detonateBolt(&inward, &player, player.loc.x, player.loc.y, NULL);
+                message("you wrap yourself up in it.", 0);
+                break;
             case BE_BLINKING:
                 message("you blink.", 0);
                 break;
@@ -6840,6 +7014,12 @@ static void zapYourself(item *theItem, const bolt *theBolt, const char *name) {
             break;
         case BE_SLOW:
             slow(&player, theBolt->magnitude * 5);
+            break;
+        case BE_PETRIFY:
+            boltPetrify(&player);
+            break;
+        case BE_FEAR:
+            boltFear(&player);
             break;
         case BE_INVISIBILITY:
             imbueInvisibility(&player, 30);
@@ -7192,6 +7372,7 @@ void identify(item *theItem) {
     if (theItem->flags & ITEM_RUNIC) {
         theItem->flags |= (ITEM_RUNIC_IDENTIFIED | ITEM_RUNIC_HINTED);
     }
+    theItem->minorKnown = true;
     if (theItem->category & RING) {
         updateRingBonuses();
     }
@@ -7258,6 +7439,8 @@ void updateIdentifiableItem(item *theItem) {
                && (theItem->flags & ITEM_IDENTIFIED)
                && tableForItemCategory(theItem->category)[theItem->kind].identified) {
 
+        theItem->flags &= ~ITEM_CAN_BE_IDENTIFIED;
+    } else if ((theItem->category & (NECK | CLOAK)) && (theItem->flags & ITEM_IDENTIFIED)) {
         theItem->flags &= ~ITEM_CAN_BE_IDENTIFIED;
     } else if ((theItem->category & (WEAPON | ARMOR))
                && (theItem->flags & ITEM_IDENTIFIED)
@@ -7595,9 +7778,11 @@ static void detectMagicOnItem(item *theItem) {
         theItemTable[theItem->kind].magicPolarityRevealed = true;
     }
     theItem->flags |= ITEM_MAGIC_DETECTED;
-    if ((theItem->category & (WEAPON | ARMOR))
+    if (((theItem->category & (WEAPON | ARMOR))
         && theItem->enchant1 == 0
-        && !(theItem->flags & ITEM_RUNIC)) {
+        && !theItem->minor
+        && !(theItem->flags & ITEM_RUNIC))
+        || ((theItem->category & CLOAK) && theItem->kind == CLOAK_WOOL)) {
 
         identify(theItem);
     }
@@ -7839,6 +8024,8 @@ short magicCharDiscoverySuffix(short category, short kind) {
             }
             break;
         case RING:
+        case NECK:
+        case CLOAK:
             result = 0;
             break;
         case CHARM:
@@ -7859,10 +8046,13 @@ int itemMagicPolarity(const item *theItem) {
         case ARMOR:
             if ((theItem->flags & ITEM_CURSED) || theItem->enchant1 < 0) {
                 return MAGIC_POLARITY_MALEVOLENT;
-            } else if (theItem->enchant1 > 0) {
+            } else if (theItem->enchant1 > 0 || theItem->minor) {
                 return MAGIC_POLARITY_BENEVOLENT;
             }
             return MAGIC_POLARITY_NEUTRAL;
+        case NECK:
+        case CLOAK:
+            return theItem->enchant1 < 0 ? MAGIC_POLARITY_MALEVOLENT : theItemTable[theItem->kind].magicPolarity;
         case WAND:
             if (theItem->charges == 0) {
                 return MAGIC_POLARITY_NEUTRAL;
@@ -7928,6 +8118,7 @@ void unequip(item *theItem) {
             return; // cursed
         }
         recordKeystrokeSequence(command);
+        if (theItem->category & CLOAK) player.ticksUntilTurn += CLOAK_TICKS;
         itemName(theItem, buf2, true, true, NULL);
         if (strLenWithoutEscapes(buf2) > 52) {
             itemName(theItem, buf2, false, true, NULL);
@@ -8110,10 +8301,8 @@ void recalculateEquipmentBonuses(void) {
         enchant = netEnchant(theItem);
         enchant -= player.status[STATUS_DONNING] * FP_FACTOR;
         player.info.defense = (theItem->armor * FP_FACTOR + enchant * 10) / FP_FACTOR;
-        if (player.info.defense < 0) {
-            player.info.defense = 0;
-        }
-    }
+    } else player.info.defense = 0;
+    player.info.defense = max(0, player.info.defense + 10 * (rogue.protection + cloakArmor()));
 }
 
 // Returns true on success, false otherwise (for example, if failing to remove
@@ -8131,9 +8320,11 @@ boolean equipItem(item *theItem, boolean force, item *unequipHint) {
         previouslyEquippedItem = rogue.weapon;
     } else if (theItem->category & ARMOR) {
         previouslyEquippedItem = rogue.armor;
-    } else if (theItem->category & RING
-              && unequipHint && ((rogue.ringLeft != NULL) + (rogue.ringRight != NULL)) >= trickRingSlots()
-              && (unequipHint == rogue.ringLeft || unequipHint == rogue.ringRight)) {
+    } else if (theItem->category & NECK) {
+        previouslyEquippedItem = rogue.neck;
+    } else if (theItem->category & CLOAK) {
+        previouslyEquippedItem = rogue.cloak;
+    } else if ((theItem->category & RING) && unequipHint && (unequipHint->category & RING) && (unequipHint->flags & ITEM_EQUIPPED)) {
         previouslyEquippedItem = unequipHint;
     }
 
@@ -8151,25 +8342,34 @@ boolean equipItem(item *theItem, boolean force, item *unequipHint) {
         rogue.armor = theItem;
         strengthCheck(theItem, !force);
     } else if (theItem->category & RING) {
-        if (((rogue.ringLeft != NULL) + (rogue.ringRight != NULL)) >= trickRingSlots()) {
+        if (ringsWorn() >= trickRingSlots()) {
             return false; // no available ring slot and no hint, see equip()
         }
-        if (rogue.ringLeft) {
-            rogue.ringRight = theItem;
-        } else {
-            rogue.ringLeft = theItem;
-        }
+        for (short k = 0; k < FINGERS; k++) if (!rogue.rings[k]) { rogue.rings[k] = theItem; break; }
         updateRingBonuses();
         if (theItem->kind == RING_CLAIRVOYANCE) {
             updateClairvoyance();
             displayLevel();
             identifyItemKind(theItem);
         } else if (theItem->kind == RING_LIGHT
+                   || theItem->kind == RING_PROTECTION
+                   || theItem->kind == RING_MIGHT
                    || theItem->kind == RING_STEALTH) {
             identifyItemKind(theItem);
         }
         updateEncumbrance();
+        gearKnows();
+    } else if (theItem->category & NECK) {
+        rogue.neck = theItem;
+        identify(theItem);
+        if (!force) neckOn(theItem);
+        updateEncumbrance();
+    } else if (theItem->category & CLOAK) {
+        rogue.cloak = theItem;
+        identify(theItem);
+        updateEncumbrance();
     }
+    theItem->minorKnown = true;
     theItem->flags |= ITEM_EQUIPPED;
 
     itemName(theItem, buf2, true, true, NULL);
@@ -8197,6 +8397,12 @@ boolean equipItem(item *theItem, boolean force, item *unequipHint) {
                     break;
                 case RING:
                     sprintf(buf1, "your %s tightens around your finger painfully.", buf2);
+                    break;
+                case NECK:
+                    sprintf(buf1, "the chain of your %s draws tight. It will not go over your head again.", buf2);
+                    break;
+                case CLOAK:
+                    sprintf(buf1, "your %s ties itself in a knot under your chin.", buf2);
                     break;
                 default:
                     sprintf(buf1, "your %s seizes you with a malevolent force.", buf2);
@@ -8242,11 +8448,7 @@ boolean unequipItem(item *theItem, boolean force) {
         player.status[STATUS_DONNING] = 0;
     }
     if (theItem->category & RING) {
-        if (rogue.ringLeft == theItem) {
-            rogue.ringLeft = NULL;
-        } else if (rogue.ringRight == theItem) {
-            rogue.ringRight = NULL;
-        }
+        for (short k = 0; k < FINGERS; k++) if (rogue.rings[k] == theItem) rogue.rings[k] = NULL;
         updateRingBonuses();
         if (theItem->kind == RING_CLAIRVOYANCE) {
             updateClairvoyance();
@@ -8255,6 +8457,11 @@ boolean unequipItem(item *theItem, boolean force) {
             displayLevel();
         }
     }
+    if (theItem->category & NECK) {
+        rogue.neck = NULL;
+        neckOff(theItem);
+    }
+    if (theItem->category & CLOAK) rogue.cloak = NULL;
     if ((theItem->category & RING) && theItem->kind == RING_GYGES) {
         const boolean was = tr.unseen;
         gygesUpdate();
@@ -8266,13 +8473,14 @@ boolean unequipItem(item *theItem, boolean force) {
 
 void updateRingBonuses(void) {
     short i;
-    item *rings[2] = {rogue.ringLeft, rogue.ringRight};
+    item *const *rings = rogue.rings;
+    rogue.might = rogue.protection = rogue.thrift = 0;
 
     rogue.clairvoyance = rogue.stealthBonus = rogue.transference
     = rogue.awarenessBonus = rogue.regenerationBonus = rogue.wisdomBonus = rogue.reaping = 0;
     rogue.lightMultiplier = 1;
 
-    for (i=0; i<= 1; i++) {
+    for (i=0; i < FINGERS; i++) {
         if (rings[i]) {
             switch (rings[i]->kind) {
                 case RING_CLAIRVOYANCE:
@@ -8299,6 +8507,15 @@ void updateRingBonuses(void) {
                 case RING_REAPING:
                     rogue.reaping += effectiveRingEnchant(rings[i]);
                     break;
+                case RING_PROTECTION:
+                    rogue.protection += effectiveRingEnchant(rings[i]);
+                    break;
+                case RING_MIGHT:
+                    rogue.might += effectiveRingEnchant(rings[i]);
+                    break;
+                case RING_THRIFT:
+                    rogue.thrift += effectiveRingEnchant(rings[i]);
+                    break;
             }
         }
     }
@@ -8307,6 +8524,7 @@ void updateRingBonuses(void) {
         rogue.lightMultiplier--; // because it starts at positive 1 instead of 0
     }
 
+    updateEncumbrance();
     updateMinersLightRadius();
     updatePlayerRegenerationDelay();
 
@@ -8388,6 +8606,8 @@ void shuffleFlavors(void) {
     for (i=0; i<NUMBER_RING_KINDS; i++) {
         resetItemTableEntry(ringTable + i);
     }
+    for (i=0; i<NUMBER_NECK_KINDS; i++) resetItemTableEntry(neckTable + i);
+    for (i=0; i<NUMBER_CLOAK_KINDS; i++) resetItemTableEntry(cloakTable + i);
 
     for (i=0; i<NUMBER_ITEM_COLORS; i++) {
         strcpy(itemColors[i], itemColorsRef[i]);
@@ -8434,6 +8654,16 @@ void shuffleFlavors(void) {
             strcpy(buf, itemMetals[i]);
             strcpy(itemMetals[i], itemMetals[randIndex]);
             strcpy(itemMetals[randIndex], buf);
+        }
+    }
+
+    for (i=0; i<NUMBER_NECK_KINDS; i++) strcpy(itemCords[i], itemCordsRef[i]);
+    for (i=0; i<NUMBER_NECK_KINDS; i++) {
+        randIndex = rand_range(0, NUMBER_NECK_KINDS - 1);
+        if (randIndex != i) {
+            strcpy(buf, itemCords[i]);
+            strcpy(itemCords[i], itemCords[randIndex]);
+            strcpy(itemCords[randIndex], buf);
         }
     }
 

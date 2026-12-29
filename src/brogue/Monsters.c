@@ -163,6 +163,7 @@ void initializeMonster(creature *monst, boolean itemPossible) {
         monsterItemsHopper->nextItem = monsterItemsHopper->nextItem->nextItem;
         monst->carriedItem->nextItem = NULL;
         monst->carriedItem->originDepth = rogue.depthLevel;
+        gearDeepen(monst->carriedItem);
     } else {
         monst->carriedItem = NULL;
     }
@@ -1748,6 +1749,8 @@ void updateMonsterState(creature *monst) {
     x = monst->loc.x;
     y = monst->loc.y;
 
+    if (fearHolds(monst)) return;
+
     // After an illusion.
     if (monst->fooledBy && monst->creatureState != MONSTER_ALLY && monst->creatureState != MONSTER_FLEEING) {
         if (trickTarget(monst)) {
@@ -2003,6 +2006,10 @@ void decrementMonsterStatus(creature *monst) {
 
                     refreshDungeonCell(monst->loc);
                 }
+                break;
+            case STATUS_STONE:
+                if (monst->status[i]) monst->status[i]--;
+                stoneWears(monst);
                 break;
             default:
                 if (monst->status[i]) {
@@ -3390,6 +3397,7 @@ void monstersTurn(creature *monst) {
 
     monst->turnsSpentStationary++;
 
+    stoneWears(monst);
     if (monst->corpseAbsorptionCounter >= 0 && updateMonsterCorpseAbsorption(monst)) {
         return;
     }

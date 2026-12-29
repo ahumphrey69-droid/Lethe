@@ -125,6 +125,10 @@ extern itemTable *scrollTable;
 extern itemTable *wandTable;
 extern itemTable staffTable[NUMBER_STAFF_KINDS];
 extern itemTable ringTable[NUMBER_RING_KINDS];
+extern itemTable neckTable[NUMBER_NECK_KINDS];
+extern itemTable cloakTable[NUMBER_CLOAK_KINDS];
+extern char itemCords[NUMBER_NECK_KINDS][30];
+extern const char itemCordsRef[NUMBER_NECK_KINDS][30];
 extern itemTable *charmTable;
 extern const charmEffectTableEntry *charmEffectTable;
 

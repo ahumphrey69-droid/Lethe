@@ -89,6 +89,9 @@ const bolt boltCatalog_Brogue[] = {
     {"whip",                    "whips",                        "wields a whip",                            '*',    &tanColor,      NULL,               BE_ATTACK,      1,              0,          0,          MONST_IMMUNE_TO_WEAPONS,    (BF_TARGET_ENEMIES | BF_NEVER_REFLECTS | BF_NOT_LEARNABLE | BF_DISPLAY_CHAR_ALONG_LENGTH)},
     {"fireball",               "hurls a ball of fire",         "can hurl balls of fire",                   0,      NULL,           &fireBoltColor_Brogue,     BE_FIREBALL,    4,              0,          0,          0,                          (BF_TARGET_ENEMIES | BF_FIERY | BF_NOT_LEARNABLE)},
     {"chain lightning",        "casts chain lightning",        "can cast chain lightning",                 0,      NULL,           &lightningColor_Brogue,    BE_CHAIN,       10,             0,          0,          0,                          (BF_TARGET_ENEMIES | BF_ELECTRIC | BF_NOT_LEARNABLE)},
+    {"petrifying ray",         "casts a petrifying ray",       "can turn creatures to stone",              0,      NULL,           &gray,              BE_PETRIFY,     10,             0,          0,          (MONST_INANIMATE | MONST_INVULNERABLE), (BF_TARGET_ENEMIES | BF_NOT_LEARNABLE)},
+    {"spell of fear",          "casts a spell of fear",        "can frighten other creatures",             0,      NULL,           &purple,            BE_FEAR,        10,             0,          0,          (MONST_INANIMATE | MONST_INVULNERABLE | MONST_IMMOBILE), (BF_TARGET_ENEMIES | BF_NOT_LEARNABLE)},
+    {"force",                  "casts a bolt of force",        "can throw other creatures back",           0,      NULL,           &white,             BE_FORCE,       10,             0,          0,          (MONST_INVULNERABLE | MONST_IMMOBILE), (BF_TARGET_ENEMIES | BF_NOT_LEARNABLE)},
 };
 
     //name              feat description                                        initial value
@@ -110,7 +113,7 @@ const short lumenstoneDistribution_Brogue[DEEPEST_LEVEL - AMULET_LEVEL] = {3, 3,
 
 // Relative generation probabilities of item categories
 //                                                   (GOLD,  SCROLL, POTION, STAFF,  WAND,   WEAPON, ARMOR,  FOOD,   RING,   CHARM,    AMULET,   GEM,    KEY)
-const short itemGenerationProbabilities_Brogue[13] = {50,    42,     52,     3,      3,      10,     8,      2,      3,      2,        0,        0,      0};
+const short itemGenerationProbabilities_Brogue[15] = {50,    42,     52,     3,      3,      10,     8,      2,      3,      2,        0,        0,      0, 0, 0};
 
 const autoGenerator autoGeneratorCatalog_Brogue[] = {
 //   terrain                    layer   DF                          Machine                     reqDungeon  reqLiquid   >Depth  <Depth          freq    minIncp minSlope    maxNumber
@@ -812,11 +815,13 @@ itemTable scrollTable_Brogue[] = {
 
 itemTable wandTable_Brogue[] = {
     {"teleportation",   itemMetals[0], "",  3,  800,    0, BOLT_TELEPORT,      {3,5,1}, false, false, 1,  false, "This wand will teleport a creature to a random place on the level. Aquatic or mud-bound creatures will be rendered helpless on dry land."},
-    {"slowness",        itemMetals[1], "",  3,  800,    0, BOLT_SLOW,          {2,5,1}, false, false, 1,  false, "This wand will cause a creature to move at half its ordinary speed for 30 turns."},
+    {"slowness",        itemMetals[1], "",  3,  800,    0, BOLT_SLOW,          {2,5,1}, false, false, 1,  false, "This wand will cause a creature to do everything at half its ordinary speed, walking and striking alike, for 50 turns."},
     {"polymorphism",    itemMetals[2], "",  3,  700,    0, BOLT_POLYMORPH,     {3,5,1}, false, false, 1,  false, "This mischievous magic will transform a creature into another creature at random. Beware: the tamest of creatures might turn into the most fearsome. The horror of the transformation will turn an allied victim against you."},
     {"negation",        itemMetals[3], "",  3,  550,    0, BOLT_NEGATION,      {4,6,1}, false, false, 1,  false, "This powerful anti-magic will strip a creature of a host of magical traits, including flight, invisibility, acidic corrosiveness, telepathy, magical speed or slowness, hypnosis, magical fear, immunity to physical attack, fire resistance and the ability to blink. Spellcasters will lose their magical abilities and magical totems will be rendered inert. Creatures animated purely by magic will die."},
     {"domination",      itemMetals[4], "",  1,  1000,   0, BOLT_DOMINATION,    {1,2,1}, false, false, 1,  false, "This wand can forever bind an enemy to the caster's will, turning it into a steadfast ally. However, the magic only works effectively against enemies that are near death."},
     {"beckoning",       itemMetals[5], "",  3,  500,    0, BOLT_BECKONING,     {2,4,1}, false, false, 1,  false, "The force of this wand will draw the targeted creature into direct proximity."},
+    {"petrification",   itemMetals[9], "",  3,  800,    0, BOLT_PETRIFY,       {2,4,1}, false, false, 1,  false, "This wand turns a creature to stone for 25 turns. It cannot do anything, and nothing can be done to it either."},
+    {"fear",            itemMetals[10], "", 3,  600,    0, BOLT_FEAR,          {2,4,1}, false, false, 1,  false, "This wand puts the fear of you into a creature. It runs, for 25 turns, or until it has nowhere left to run to."},
     {"plenty",          itemMetals[6], "",  2,  700,    0, BOLT_PLENTY,        {1,2,1}, false, false, -1, false, "The creature at the other end of this mischievous bit of cloning magic, friend or foe, will be beside itself -- literally!"},
     {"invisibility",    itemMetals[7], "",  3,  100,    0, BOLT_INVISIBILITY,  {3,5,1}, false, false, -1, false, "This wand will render a creature temporarily invisible to the naked eye. Only with telepathy or in the silhouette of a thick gas will an observer discern the creature's hazy outline."},
     {"empowerment",     itemMetals[8], "",  1,  100,    0, BOLT_EMPOWERMENT,   {1,1,1}, false, false, -1, false, "This sacred magic will permanently improve the mind and body of any monster it hits. A wise adventurer will use it on allies, making them stronger in combat and able to learn a new talent from a fallen foe. If the bolt is reflected back at you, it will have no effect."},
@@ -1161,7 +1166,7 @@ const gameConstants brogueGameConst = {
     .numberScrollKinds = sizeof(scrollTable_Brogue) / sizeof(itemTable),
     .numberGoodScrollKinds = 15,
     .numberWandKinds = sizeof(wandTable_Brogue) / sizeof(itemTable),
-    .numberGoodWandKinds = 6,
+    .numberGoodWandKinds = 8,
     .numberCharmKinds = sizeof(charmTable_Brogue) / sizeof(itemTable),
     .numberMeteredItems = sizeof(meteredItemsGenerationTable_Brogue) / sizeof(meteredItemGenerationTable),
     .numberHordes = sizeof(hordeCatalog_Brogue) / sizeof(hordeType),

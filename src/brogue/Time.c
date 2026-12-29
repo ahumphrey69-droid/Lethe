@@ -29,6 +29,7 @@
 void exposeCreatureToFire(creature *monst) {
     char buf[COLS], buf2[COLS];
     if ((monst->bookkeepingFlags & MB_IS_DYING)
+        || (monst == &player && cloaked(CLOAK_ASHES))
         || monst->status[STATUS_IMMUNE_TO_FIRE]
         || (monst->info.flags & MONST_INVULNERABLE)
         || (monst->bookkeepingFlags & MB_SUBMERGED)
@@ -292,6 +293,7 @@ void applyInstantTileEffectsToCreature(creature *monst) {
 
     // spiderwebs
     if (cellHasTerrainFlag((pos){ *x, *y }, T_ENTANGLES) && !monst->status[STATUS_STUCK]
+        && !(monst == &player && minorOn(MINOR_FOOTING))
         && !(monst->info.flags & (MONST_IMMUNE_TO_WEBS | MONST_INVULNERABLE))
         && !(monst->bookkeepingFlags & MB_SUBMERGED)) {
 
@@ -491,7 +493,7 @@ static void applyGradualTileEffectsToCreature(creature *monst, short ticks) {
         && !cellHasTerrainFlag((pos){ x, y }, (T_ENTANGLES | T_OBSTRUCTS_PASSABILITY))
         && !(monst->info.flags & MONST_IMMUNE_TO_WATER)) {
         if (monst == &player) {
-            if (!(pmap[x][y].flags & HAS_ITEM) && rand_percent(ticks * 50 / 100)) {
+            if (!(pmap[x][y].flags & HAS_ITEM) && !cloaked(CLOAK_FERRY) && rand_percent(ticks * (50 + 17 * cloakBad(CLOAK_FERRY)) / 100)) {
                 itemCandidates = numberOfMatchingPackItems(ALL_ITEMS, 0, (ITEM_EQUIPPED), false);
                 if (itemCandidates) {
                     randItemIndex = rand_range(1, itemCandidates);
@@ -703,7 +705,7 @@ short armorStealthAdjustment(const item *theArmor) {
 
 short currentStealthRange(void) {
     // Default value of 14 in the light, and one more at the end.
-    short stealthRange = 14;
+    short stealthRange = minorOn(MINOR_SOFT) ? 11 : 14;
 
     if (player.status[STATUS_INVISIBLE]) {
         stealthRange = 1; // Invisibility means stealth range of 1, no matter what.
@@ -743,6 +745,8 @@ short currentStealthRange(void) {
             stealthRange -= netEnchant(rogue.armor) / FP_FACTOR;
         }
 
+        stealthRange += 3 * cloakBad(CLOAK_SHROUD);
+
         // Whatever you do, you make a little noise.
         stealthRange++;
 
@@ -752,6 +756,7 @@ short currentStealthRange(void) {
         } else if (stealthRange < 1) { // Can't go below 1, ever.
             stealthRange = 1;
         }
+        if (shrouded()) stealthRange = 1;
     }
     return stealthRange;
 }
@@ -1843,7 +1848,8 @@ void updateSafeTerrainMap(void) {
 }
 
 static void processIncrementalAutoID(void) {
-    item *theItem, *autoIdentifyItems[3] = {rogue.armor, rogue.ringLeft, rogue.ringRight};
+    item *theItem, *autoIdentifyItems[1 + FINGERS] = {rogue.armor};
+    for (short k = 0; k < FINGERS; k++) autoIdentifyItems[1 + k] = rogue.rings[k];
     char buf[DCOLS*3], theItemName[DCOLS*3];
     short i;
 
@@ -1851,7 +1857,7 @@ static void processIncrementalAutoID(void) {
         return;
 	}
 
-    for (i=0; i<3; i++) {
+    for (i=0; i<1 + FINGERS; i++) {
         theItem = autoIdentifyItems[i];
         if (theItem
             && theItem->charges > 0
@@ -2060,7 +2066,7 @@ static void decrementPlayerStatus(void) {
     } else if (player.status[STATUS_NUTRITION] > 0) {
         if (!(numberOfMatchingPackItems(AMULET, 0, 0, false) || player.status[STATUS_PARALYZED]) 
             || rand_percent(20)) {
-            player.status[STATUS_NUTRITION]--;
+            for (short bites = thriftBites(); bites && player.status[STATUS_NUTRITION] > 0; bites--) player.status[STATUS_NUTRITION]--;
             if (HOLDS(L_GRAVE) && player.status[STATUS_NUTRITION] % 2 && player.status[STATUS_NUTRITION] > 1) player.status[STATUS_NUTRITION]--;
             printNutritionMessages();
             // Handle starvation grinding.
@@ -2110,15 +2116,13 @@ static void decrementPlayerStatus(void) {
     }
 
     if (player.status[STATUS_HASTED] > 0 && !--player.status[STATUS_HASTED]) {
-        player.movementSpeed = player.info.movementSpeed;
-        player.attackSpeed = player.info.attackSpeed;
+        updateEncumbrance();
         synchronizePlayerTimeState();
         message("your supernatural speed fades.", 0);
     }
 
     if (player.status[STATUS_SLOWED] > 0 && !--player.status[STATUS_SLOWED]) {
-        player.movementSpeed = player.info.movementSpeed;
-        player.attackSpeed = player.info.attackSpeed;
+        updateEncumbrance();
         synchronizePlayerTimeState();
         message("your normal speed resumes.", 0);
     }
@@ -2359,6 +2363,7 @@ void playerTurnEnded(void) {
     resetDFMessageEligibility();
     recordCurrentCreatureHealths();
 
+    gearStill();
     if (rogue.hidden && !rogue.justHid && !rogue.justRested && !rogue.justSearched) {
         rogue.hidden = false; // whatever you just did, it was not keeping still
     }
@@ -2458,7 +2463,7 @@ void playerTurnEnded(void) {
         }
 
         if (player.status[STATUS_BURNING] > 0) {
-            damage = rand_range(1, 3);
+            damage = rand_range(1, 3) + cloakBad(CLOAK_ASHES);
             if (!(player.status[STATUS_IMMUNE_TO_FIRE]) && inflictDamage(NULL, &player, damage, &orange, true)) {
                 killCreature(&player, false);
                 gameOver("Burned to death", true);

@@ -58,14 +58,14 @@ short gygesRecharge(short enchant) {
 // Out of 100.
 short gygesCharge(const item *r) {
     if (r->turnsLeft > 0 || !r->spentAt) return 100;
-    const long since = (long) (rogue.absoluteTurnNumber - r->spentAt), all = gygesRecharge(r->enchant1);
+    const long since = (long) (rogue.absoluteTurnNumber - r->spentAt), all = r->category & NECK ? 1000 : gygesRecharge(r->enchant1);
     return since >= all ? 100 : (short) (since * 100 / all);
 }
 
 static item *working(void) {
-    item *const worn[] = { rogue.ringLeft, rogue.ringRight };
+    item *const *worn = rogue.rings;
     item *best = NULL;
-    for (short i = 0; i < 2; i++) {
+    for (short i = 0; i < FINGERS; i++) {
         if (worn[i] && worn[i]->kind == RING_GYGES && worn[i]->turnsLeft > 0 && (!best || worn[i]->turnsLeft > best->turnsLeft)) best = worn[i];
     }
     return best;
@@ -136,10 +136,12 @@ static void visitor(void) {
 /* ---------- each turn ---------- */
 
 void trickTurn(void) {
-    item *const worn[] = { rogue.ringLeft, rogue.ringRight };
+    gearTurn();
+    if (rogue.gameHasEnded) return;
+    item *const *worn = rogue.rings;
     const boolean was = working() != NULL;
     if (tr.shown) tr.shown--;
-    for (short i = 0; i < 2; i++) {
+    for (short i = 0; i < FINGERS; i++) {
         item *r = worn[i];
         if (!r || r->kind != RING_GYGES) continue;
         if (r->turnsLeft > 0) {
@@ -176,7 +178,7 @@ void trickStruck(creature *defender) {
 
 /* ---------- a finger ---------- */
 
-short trickRingSlots(void) { return 2 - tr.fingers; }
+short trickRingSlots(void) { return FINGERS - tr.fingers; }
 
 // Asked before anything happens. True if you mean it.
 boolean trickCutAsks(void) {
@@ -310,7 +312,7 @@ void trickDoubleTurn(creature *d) {
 /* ---------- fireball ---------- */
 
 // Thrown away from the middle, a step at a time. What stops it short hurts.
-static boolean hurl(creature *m, short dx, short dy, short squares, short *left) {
+boolean trickHurl(creature *m, short dx, short dy, short squares, short *left) {
     *left = 0;
     if ((dx == 0 && dy == 0) || (m->info.flags & (MONST_INVULNERABLE | MONST_IMMOBILE)) || (m->bookkeepingFlags & (MB_CAPTIVE | MB_SUBMERGED))
         || cellHasTerrainFlag(m->loc, T_OBSTRUCTS_PASSABILITY)) return false;
@@ -359,7 +361,7 @@ void trickFireball(const bolt *theBolt, creature *caster, pos from, pos middle, 
         short damage = staffDamage(power);
         if (fireproof) damage /= 2;
         short left;
-        const boolean flung = hurl(m, dx, dy, posEq(m->loc, middle) ? 2 : rand_range(1, 2), &left);
+        const boolean flung = trickHurl(m, dx, dy, posEq(m->loc, middle) ? 2 : rand_range(1, 2), &left);
         if (rogue.gameHasEnded) return;
         if (gone(m) || (m->bookkeepingFlags & MB_IS_FALLING)) continue;
         if (left && (dx || dy)) damage += damage * left / 2;     // into a wall, or into somebody

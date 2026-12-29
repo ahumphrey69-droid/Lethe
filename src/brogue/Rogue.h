@@ -354,6 +354,7 @@ enum displayGlyph {
     G_CHEST_OPEN,
     G_ROPE,
     G_COUNTERWEIGHT,
+    G_CLOAK,
     // what lies on the floor and used to borrow the grass, the bush, the bones or the blood
     G_FUNGUS, G_FUNGUS_TALL, G_FUNGUS_TRAMPLED, G_FUNGUS_OLD, G_DRY_GRASS, G_TRAMPLED, G_HAY, G_TWIGS, G_GLASS, G_ENTRAILS, G_DROPPINGS, G_JUNK,
 
@@ -788,7 +789,7 @@ enum lightType {
     NUMBER_LIGHT_KINDS
 };
 
-#define NUMBER_ITEM_CATEGORIES  13
+#define NUMBER_ITEM_CATEGORIES  15
 
 // Item categories
 enum itemCategory {
@@ -805,6 +806,8 @@ enum itemCategory {
     AMULET              = Fl(10),
     GEM                 = Fl(11),
     KEY                 = Fl(12),
+    NECK                = Fl(13),       // what you wear round your neck; AMULET is the one from the bottom
+    CLOAK               = Fl(14),
 
     // Categories where the kinds have intrinsic magic polarity; i.e. each kind
     // has a certain polarity (with positive enchant) which doesn't depend on
@@ -813,12 +816,12 @@ enum itemCategory {
     // kinds in these categories have neutral polarity.
     HAS_INTRINSIC_POLARITY = (POTION | SCROLL | RING | WAND | STAFF),
 
-    CAN_BE_DETECTED     = (WEAPON | ARMOR | POTION | SCROLL | RING | CHARM | WAND | STAFF | AMULET),
+    CAN_BE_DETECTED     = (WEAPON | ARMOR | POTION | SCROLL | RING | CHARM | WAND | STAFF | AMULET | NECK | CLOAK),
     CAN_BE_ENCHANTED    = (WEAPON | ARMOR | RING | CHARM | WAND | STAFF),
     PRENAMED_CATEGORY   = (FOOD | GOLD | AMULET | GEM | KEY),
     NEVER_IDENTIFIABLE  = (FOOD | CHARM | GOLD | AMULET | GEM | KEY),
     CAN_BE_SWAPPED      = (WEAPON | ARMOR | STAFF | CHARM | RING),
-    ALL_ITEMS           = (FOOD|POTION|WEAPON|ARMOR|STAFF|WAND|SCROLL|RING|CHARM|GOLD|AMULET|GEM|KEY),
+    ALL_ITEMS           = (FOOD|POTION|WEAPON|ARMOR|STAFF|WAND|SCROLL|RING|CHARM|GOLD|AMULET|GEM|KEY|NECK|CLOAK),
 };
 
 enum keyKind {
@@ -935,6 +938,8 @@ enum wandKind {
     WAND_NEGATION,
     WAND_DOMINATION,
     WAND_BECKONING,
+    WAND_PETRIFICATION,
+    WAND_FEAR,
     WAND_PLENTY,
     WAND_INVISIBILITY,
     WAND_EMPOWERMENT
@@ -952,6 +957,8 @@ enum staffKind {
     STAFF_CONJURATION,
     STAFF_FIREBALL,
     STAFF_CHAIN,
+    STAFF_FORCE,
+    STAFF_WEBS,
     STAFF_HEALING,
     NUMBER_GOOD_STAFF_KINDS = STAFF_HEALING,
     STAFF_HASTE,
@@ -992,7 +999,10 @@ enum boltType {
     BOLT_ANCIENT_SPIRIT_VINES,
     BOLT_WHIP,
     BOLT_FIREBALL,
-    BOLT_CHAIN
+    BOLT_CHAIN,
+    BOLT_PETRIFY,
+    BOLT_FEAR,
+    BOLT_FORCE
 };
 
 enum ringKind {
@@ -1005,8 +1015,42 @@ enum ringKind {
     RING_WISDOM,
     RING_REAPING,
     RING_GYGES,
+    RING_PROTECTION,
+    RING_MIGHT,
+    RING_THRIFT,
+    RING_KNOWLEDGE,
     NUMBER_RING_KINDS
 };
+
+enum neckKind {
+    NECK_CHANCE,
+    NECK_ETHER,
+    NECK_LIFE,
+    NECK_QUICK,
+    NUMBER_NECK_KINDS
+};
+
+enum cloakKind {
+    CLOAK_WOOL,                         // the only one with no magic in it
+    CLOAK_ASHES,
+    CLOAK_SILVER,
+    CLOAK_FERRY,
+    CLOAK_SHROUD,
+    CLOAK_OILSKIN,
+    CLOAK_LION,
+    NUMBER_CLOAK_KINDS
+};
+
+// A small rune, on top of whatever else a weapon or armor is. One each, and never with a great one.
+enum minorRune {
+    MINOR_NONE,
+    MINOR_BANE, MINOR_MENDING, MINOR_KEEN,
+    MINOR_ESCAPE, MINOR_SOFT, MINOR_FOOTING, MINOR_ANTIVENOM,
+};
+#define MINOR_KNOWN(i) ((i)->minorKnown || ((i)->flags & ITEM_IDENTIFIED))
+
+#define FINGERS 4
+#define YOUR_STRENGTH (rogue.strength - player.weaknessAmount + rogue.might)
 
 enum charmKind {
     CHARM_HEALTH,
@@ -1541,6 +1585,8 @@ typedef struct item {
     short legend;                       // one of the eighteen in Legends.c, or 0
     short turnsLeft;                    // a Ring of Gyges: of the use it is in
     unsigned long spentAt;              // and the turn it was used up, or 0
+    short minor;                        // a small rune, or 0; a bane has its victims in vorpalEnemy
+    boolean minorKnown;
 } item;
 
 typedef struct itemTable {
@@ -1958,6 +2004,9 @@ enum boltEffects {
     BE_SHIELDING,
     BE_FIREBALL,
     BE_CHAIN,
+    BE_PETRIFY,
+    BE_FEAR,
+    BE_FORCE,
 };
 
 enum boltFlags {
@@ -2129,7 +2178,7 @@ enum statusEffects {
     STATUS_INVISIBLE,
     STATUS_AGGRAVATING,
     STATUS_BLEEDING,
-    STATUS_STONE,                       // petrified: only ever the player, and always paralyzed for as long
+    STATUS_STONE,                       // petrified, and always paralyzed for as long
     NUMBER_OF_STATUS_EFFECTS,
 };
 
@@ -2440,6 +2489,8 @@ typedef struct creature {
     boolean seesYou;                    // came for the Ring of Gyges, and is not fooled by it
     boolean beenFooled;                 // by a scroll of illusion; a boss is only once
     short curious;                      // for how many more turns it cares
+    short scared;                       // for how many more turns it runs from you
+    boolean stoned;                     // by a wand, for as long as STATUS_STONE
     unsigned long forgotUntil;          // the water of Lethe: until that turn it does not know that there is a you
 } creature;
 
@@ -2613,8 +2664,10 @@ typedef struct playerCharacter {
 
     item *weapon;
     item *armor;
-    item *ringLeft;
-    item *ringRight;
+    item *rings[FINGERS];
+    item *neck;
+    item *cloak;
+    short might, protection, thrift;    // from rings
     item *swappedIn;
     item *swappedOut;
 

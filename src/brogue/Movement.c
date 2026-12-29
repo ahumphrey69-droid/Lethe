@@ -930,6 +930,22 @@ boolean playerMoves(short direction) {
             return acted;
         }
     }
+    // A wall is only a wall to somebody who is all there.
+    if (!defender && etherMay((pos){ newX, newY })
+        && (cellHasTerrainFlag((pos){ newX, newY }, T_OBSTRUCTS_PASSABILITY) || cellHasTerrainFlag(player.loc, T_OBSTRUCTS_PASSABILITY) || diagonalBlocked(x, y, newX, newY, false))) {
+        pmap[x][y].flags &= ~HAS_PLAYER;
+        player.loc = (pos){ newX, newY };
+        pmap[newX][newY].flags |= HAS_PLAYER;
+        if (!(pmap[newX][newY].flags & DISCOVERED)) discoverCell(newX, newY);
+        if (pmap[newX][newY].flags & HAS_ITEM) pickUpItemAt(player.loc);
+        rogue.disturbed = true;
+        refreshDungeonCell((pos){ x, y });
+        refreshDungeonCell(player.loc);
+        checkForMissingKeys(x, y);
+        moveEntrancedMonsters(direction);
+        playerTurnEnded();
+        return true;
+    }
     if (!player.status[STATUS_CONFUSED] && !defender && !diagonalBlocked(x, y, newX, newY, false)) {
         boolean acted;
         if (letheBump((pos){ newX, newY }, &acted)) {
@@ -1107,6 +1123,7 @@ boolean playerMoves(short direction) {
                    && !player.status[STATUS_CONFUSED]
                    && !player.status[STATUS_BURNING]
                    && player.status[STATUS_IMMUNE_TO_FIRE] <= 1
+                   && !cloaked(CLOAK_ASHES)
                    && cellHasTerrainFlag((pos){ newX, newY }, T_IS_FIRE)
                    && !cellHasTMFlag((pos){ newX, newY }, TM_EXTINGUISHES_FIRE)
                    && !confirm("Venture into flame?", false)) {

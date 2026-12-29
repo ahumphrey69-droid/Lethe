@@ -241,6 +241,7 @@ void initializeRogue(uint64_t seed) {
     initRecording();
     beyondNewGame();
     trickNewGame();
+    gearNewGame();
 
     levels = malloc(sizeof(levelData) * (gameConst->deepestLevel+1));
     levels[0].upStairsLoc.x = (DCOLS - 1) / 2 - 1;
@@ -396,8 +397,9 @@ void initializeRogue(uint64_t seed) {
     rogue.strength = 12;
     rogue.weapon = NULL;
     rogue.armor = NULL;
-    rogue.ringLeft = NULL;
-    rogue.ringRight = NULL;
+    for (i = 0; i < FINGERS; i++) rogue.rings[i] = NULL;
+    rogue.neck = rogue.cloak = NULL;
+    rogue.might = rogue.protection = rogue.thrift = 0;
     rogue.swappedIn = NULL;
     rogue.swappedOut = NULL;
     rogue.monsterSpawnFuse = rand_range(125, 175);

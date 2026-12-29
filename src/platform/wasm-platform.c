@@ -67,6 +67,7 @@ static int fontIndex(enum displayGlyph glyph) {
     if (glyph == G_CHEST_OPEN) return 0x9d;
     if (glyph == G_ROPE) return 0x9e;
     if (glyph == G_COUNTERWEIGHT) return 0x9f;
+    if (glyph == G_CLOAK) return 0x9b;
     if (glyph >= G_FUNGUS && glyph <= G_JUNK) return floorPicture(glyph, 0, 0);
     if (glyph >= G_F_SHINGLE) return 384 + glyph - G_F_SHINGLE;
 
@@ -172,6 +173,7 @@ static int blockedWays(void) {
     int mask = 0;
     for (int dir = 0; dir < 8; dir++) {
         const pos p = posNeighborInDirection(player.loc, dir);
+        if (isEther() && etherMay(p)) continue;
         if (!isPosInMap(p) || ((pmapAt(p)->flags & (DISCOVERED | MAGIC_MAPPED)) && cellHasTerrainFlag(p, T_OBSTRUCTS_PASSABILITY))
             || diagonalBlocked(player.loc.x, player.loc.y, p.x, p.y, false)) mask |= 1 << dir;
     }
@@ -305,7 +307,7 @@ static void putStatuses(const creature *monst) {
     put("\"states\":[");
     if (monst == &player && rogue.hidden) put("%s", "{\"name\":\"Hidden\",\"kind\":\"good\",\"left\":1,\"of\":1}"), count++;
     for (int i = 0; i < NUMBER_OF_STATUS_EFFECTS; i++) {
-        if (monst == &player && i == STATUS_PARALYZED && IS_STONE) continue;
+        if (i == STATUS_PARALYZED && monst->status[STATUS_STONE] > 0) continue;
         if (monst->status[i] <= 0 || i == STATUS_NUTRITION || (!statusEffectCatalog[i].name[0] && i != STATUS_LEVITATING && i != STATUS_POISONED)) continue;
         const boolean good = (i == STATUS_TELEPATHIC || i == STATUS_LEVITATING || i == STATUS_HASTED || i == STATUS_IMMUNE_TO_FIRE
                               || i == STATUS_EXPLOSION_IMMUNITY || i == STATUS_SHIELDED || i == STATUS_INVISIBLE || i == STATUS_STONE);
@@ -415,11 +417,11 @@ static void putThings(void) {
 
 static void putGear(void) {
     char buf[COLS * 3];
-    item *const worn[] = { rogue.weapon, rogue.armor, rogue.ringLeft, rogue.ringRight };
-    const char *const slots[] = { "weapon", "armor", "ring", "ring" };
+    item *const worn[] = { rogue.weapon, rogue.armor, rogue.cloak, rogue.neck, rogue.rings[0], rogue.rings[1], rogue.rings[2], rogue.rings[3] };
+    const char *const slots[] = { "weapon", "armor", "cloak", "neck", "ring", "ring", "ring", "ring" };
     int count = 0;
     put("\"gear\":[");
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 4 + FINGERS; i++) {
         item *theItem = worn[i];
         if (!theItem) continue;
         itemName(theItem, buf, true, false, NULL);
@@ -479,7 +481,7 @@ static void putShots(void) {
 // Whether something thrown from here would reach that square.
 static const char *shotAt(pos target) {
     pos path[DCOLS * 2];
-    const int reach = 12 + 2 * max(rogue.strength - player.weaknessAmount - 12, 2);
+    const int reach = 12 + 2 * max(YOUR_STRENGTH - 12, 2);
     const int length = getLineCoordinates(path, player.loc, target, &boltCatalog[BOLT_NONE]);
     for (int i = 0; i < length; i++) {
         if (i >= reach) return "far";
@@ -500,16 +502,16 @@ static void putPack(void) {
         const boolean kindKnown = !table || table[theItem->kind].identified;
         const char *group = theItem->category & WEAPON ? "Weapons" : theItem->category & ARMOR ? "Armor" : theItem->category & FOOD ? "Food"
             : theItem->category & POTION ? "Potions" : theItem->category & SCROLL ? "Scrolls" : theItem->category & (STAFF | WAND) ? "Staffs and wands"
-            : theItem->category & RING ? "Rings" : theItem->category & CHARM ? "Charms" : "Treasures";
+            : theItem->category & RING ? "Rings" : theItem->category & NECK ? "Amulets" : theItem->category & CLOAK ? "Cloaks" : theItem->category & CHARM ? "Charms" : "Treasures";
         itemName(theItem, buf, true, true, NULL);
         put("%s{\"letter\":%i,\"group\":\"%s\",\"worn\":%s,\"use\":\"%s\",\"call\":%s,\"magic\":%i,", count++ ? "," : "", theItem->inventoryLetter, group,
             theItem->flags & ITEM_EQUIPPED ? "true" : "false",
-            theItem->category & (WEAPON | ARMOR | RING) ? "equip" : theItem->category & FOOD ? "eat" : theItem->category & POTION ? "drink" : theItem->category & SCROLL ? "read"
+            theItem->category & (WEAPON | ARMOR | RING | NECK | CLOAK) ? "equip" : theItem->category & FOOD ? "eat" : theItem->category & POTION ? "drink" : theItem->category & SCROLL ? "read"
                 : theItem->category & (STAFF | WAND) ? "zap" : theItem->category & CHARM ? "use" : "",
-            !kindKnown && !(theItem->category & (WEAPON | ARMOR)) ? "true" : "false",
-            theItem->flags & (ITEM_MAGIC_DETECTED | ITEM_IDENTIFIED) || (table && table[theItem->kind].identified && !(theItem->category & (WEAPON | ARMOR | RING))) ? itemMagicPolarity(theItem) : 0);
+            !kindKnown && !(theItem->category & (WEAPON | ARMOR | NECK | CLOAK)) ? "true" : "false",
+            theItem->flags & (ITEM_MAGIC_DETECTED | ITEM_IDENTIFIED) || (table && table[theItem->kind].identified && !(theItem->category & (WEAPON | ARMOR | RING | NECK | CLOAK))) ? itemMagicPolarity(theItem) : 0);
         putSprite(theItem->displayChar, theItem->foreColor ? theItem->foreColor : &itemColor);
-        put(",\"slot\":\"%s\",\"kind\":%i,\"plus\":%i,\"runic\":%i,\"cursed\":%s", theItem->category & WEAPON ? "weapon" : theItem->category & ARMOR ? "armor" : "", theItem->kind,
+        put(",\"slot\":\"%s\",\"kind\":%i,\"plus\":%i,\"runic\":%i,\"cursed\":%s", theItem->category & WEAPON ? "weapon" : theItem->category & ARMOR ? "armor" : theItem->category & NECK ? "neck" : theItem->category & CLOAK ? "cloak" : "", (theItem->category & CLOAK) && !(theItem->flags & ITEM_IDENTIFIED) ? -1 : theItem->kind,
             theItem->flags & ITEM_IDENTIFIED ? theItem->enchant1 : 0, (theItem->flags & ITEM_RUNIC) && (theItem->flags & ITEM_RUNIC_IDENTIFIED) ? theItem->enchant2 : -1,
             ((theItem->flags & ITEM_IDENTIFIED) && theItem->enchant1 < 0) || ((theItem->flags & ITEM_MAGIC_DETECTED) && itemMagicPolarity(theItem) == -1) ? "true" : "false");
         put(",\"legend\":%i,\"marks\":%i,\"name\":", theItem->legend, theItem->timesEnchanted);
@@ -611,7 +613,7 @@ static void report(void) {
     put(",\"arms\":%i,\"hide\":%s", fontIndex(G_WEAPON), !rogue.hidden && !reasonNotToHide() ? "true" : "false");
     put(",\"debt\":%i", lg.debt);
     put(",\"strength\":%i,\"weak\":%s,\"armor\":%i,\"armorKnown\":%s,\"stealth\":%i,\"gold\":%li,\"hunger\":\"%s\",",
-        rogue.strength - player.weaknessAmount, player.weaknessAmount ? "true" : "false",
+        YOUR_STRENGTH, player.weaknessAmount ? "true" : "false",
         armorKnown ? (int) displayedArmorValue() : (int) estimatedArmorValue(), armorKnown ? "true" : "false",
         rogue.stealthRange, rogue.gold,
         player.status[STATUS_NUTRITION] > HUNGER_THRESHOLD ? "" : player.status[STATUS_NUTRITION] > WEAK_THRESHOLD ? "Hungry"
@@ -687,9 +689,9 @@ void uiRunEnded(const char *how, int won) {
     putText(how);
     put(",\"won\":%i,\"quit\":%s,\"depth\":%i,\"deepest\":%i,\"turns\":%lu,\"gold\":%li,\"seed\":\"%llu\",\"gear\":[", won, rogue.quit ? "true" : "false",
         won ? rogue.deepestLevel : rogue.depthLevel, rogue.deepestLevel, rogue.absoluteTurnNumber, rogue.gold, (unsigned long long) rogue.seed);
-    item *const worn[] = { rogue.weapon, rogue.armor, rogue.ringLeft, rogue.ringRight };
+    item *const worn[] = { rogue.weapon, rogue.armor, rogue.cloak, rogue.neck, rogue.rings[0], rogue.rings[1], rogue.rings[2], rogue.rings[3] };
     int count = 0;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 4 + FINGERS; i++) {
         if (!worn[i]) continue;
         itemName(worn[i], buf, true, true, NULL);
         if (count++) put(",");
@@ -905,13 +907,22 @@ EMSCRIPTEN_KEEPALIVE int wasmTest(int what, int a, int b) {
         case 69: { item *it = generateItem(RING, RING_LIGHT); it->enchant1 = -3; it->flags |= ITEM_CURSED | ITEM_IDENTIFIED; addItemToPack(it); equipItem(it, true, NULL); return 1; }
         case 70: for (item *it = packItems->nextItem; it; it = it->nextItem) if (it->category == RING && it->kind == RING_LIGHT) return it->enchant1 * 10 + ((it->flags & ITEM_CURSED) ? -1 : 0); return 99;
         case 71: { int d = 0, f = 0; for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *m = nextCreature(&it); if (m->decoy) d++; if (m->fooledBy) f++; }
-            const item *r = rogue.ringLeft ? rogue.ringLeft : rogue.ringRight;
-            return a == 0 ? tr.unseen : a == 1 ? tr.visitors : a == 2 ? tr.fingers : a == 3 ? player.status[STATUS_BLEEDING] : a == 4 ? d : a == 5 ? f : a == 6 ? (r ? r->turnsLeft : -1) : a == 7 ? (r ? gygesCharge(r) : -1) : a == 8 ? player.currentHP : a == 9 ? (rogue.ringLeft != NULL) + (rogue.ringRight != NULL) : tr.shown; }
+            const item *r = NULL; int rings = 0; for (int k = 0; k < FINGERS; k++) if (rogue.rings[k]) { rings++; if (!r) r = rogue.rings[k]; }
+            return a == 0 ? tr.unseen : a == 1 ? tr.visitors : a == 2 ? tr.fingers : a == 3 ? player.status[STATUS_BLEEDING] : a == 4 ? d : a == 5 ? f : a == 6 ? (r ? r->turnsLeft : -1) : a == 7 ? (r ? gygesCharge(r) : -1) : a == 8 ? player.currentHP : a == 9 ? rings : tr.shown; }
         case 72: { item *it = generateItem(RING, a); it->enchant1 = b; it->flags &= ~ITEM_CURSED; if (b < 0) it->flags |= ITEM_CURSED; it->flags |= ITEM_IDENTIFIED; addItemToPack(it); return it->inventoryLetter; }
         case 73: { creature *m = generateMonster(a, false, false); m->loc = (pos){ player.loc.x + b % 100 - 50, player.loc.y + b / 100 - 50 }; if (pmapAt(m->loc)->flags & (HAS_MONSTER | HAS_PLAYER)) return 0; m->creatureState = MONSTER_TRACKING_SCENT; m->ticksUntilTurn = 100; pmapAt(m->loc)->flags |= HAS_MONSTER; return 1; }
         case 74: for (item *it = packItems->nextItem; it; it = it->nextItem) if (it->inventoryLetter == a) { it->enchant1 = b; it->charges = b; it->flags |= ITEM_IDENTIFIED; tableForItemCategory(it->category)[it->kind].identified = true; } return 1;
         case 76: { int n = 0; for (item *it = floorItems->nextItem; it; it = it->nextItem) if (it->category == POTION && it->kind == POTION_HEALING) n += it->quantity; return n; }
         case 81: { int n = 0; for (item *it = floorItems->nextItem; it; it = it->nextItem) if (it->category == a && it->kind == b) n += it->quantity; return n; }
+        case 82: { item *it = generateItem(Fl(a / 100), a % 100); it->flags &= ~(ITEM_CURSED | ITEM_RUNIC | ITEM_RUNIC_HINTED); it->minor = 0; it->enchant2 = 0; it->enchant1 = b; if (b < 0) it->flags |= ITEM_CURSED; if (it->category & (STAFF | WAND)) it->charges = b; if (it->category & STAFF) it->enchant2 = 500 / max(1, b); gearLook(it); it = addItemToPack(it); return it->inventoryLetter; }
+        case 83: for (item *it = packItems->nextItem; it; it = it->nextItem) if (it->inventoryLetter == a) { it->minor = b % 100; it->vorpalEnemy = b / 100; gearLook(it); } return 1;
+        case 84: return a == 0 ? player.info.defense : a == 1 ? YOUR_STRENGTH : a == 2 ? player.movementSpeed : a == 3 ? player.info.maxHP : a == 4 ? currentStealthRange() : a == 5 ? isEther() : a == 6 ? player.attackSpeed : a == 7 ? thriftRate(rogue.thrift) : a == 8 ? player.status[STATUS_HASTED] : a == 9 ? (int) rogue.absoluteTurnNumber : a == 10 ? (rogue.neck ? rogue.neck->kind : -1) : a == 11 ? (rogue.cloak ? rogue.cloak->kind : -1) : a == 12 ? player.currentHP : a == 13 ? player.status[STATUS_BURNING] : a == 14 ? player.status[STATUS_POISONED] : a == 15 ? (player.bookkeepingFlags & MB_SEIZED) != 0 : a == 16 ? player.status[STATUS_STUCK] : a == 17 ? numberOfItemsInPack() : 0;
+        case 85: { creature *m = monsterAtLoc((pos){ player.loc.x + a % 100 - 50, player.loc.y + a / 100 - 50 }); if (!m || m == &player) return -1; return b == 0 ? m->currentHP : b == 1 ? m->status[STATUS_STONE] : b == 2 ? m->scared : b == 3 ? m->creatureState : b == 4 ? (m->info.flags & MONST_INVULNERABLE) != 0 : m->status[STATUS_STUCK]; }
+        case 88: pmap[a][b].layers[DUNGEON] = WALL; pmap[a][b].flags = (pmap[a][b].flags | DISCOVERED) & ~IMPREGNABLE; updateVision(true); return 1;
+        case 89: pmap[a / 100][a % 100].layers[LIQUID] = b < 1000 ? b : NOTHING; if (b >= 1000) pmap[a / 100][a % 100].layers[SURFACE] = b - 1000; return 1;
+        case 87: { for (int d = 0; d < 26; d++) printf("%i/%i ", gr.cloakAt[d], gr.neckAt[d]); printf("P\n"); return gr.planned; }
+        case 86: { int n = 0; for (item *it = floorItems->nextItem; it; it = it->nextItem) { if (it->flags & ITEM_KIND_AUTO_ID) continue; char s[COLS * 3]; short k = it->flags; it->flags |= ITEM_IDENTIFIED; itemName(it, s, true, true, NULL); it->flags = k; printf("I %i %i %i %i %i %i %s\n", rogue.depthLevel, it->category, it->kind, it->enchant1, it->minor, (it->flags & ITEM_RUNIC) ? it->enchant2 : -1, s); n++; }
+            for (creatureIterator ci = iterateCreatures(monsters); hasNextCreature(ci);) { creature *m = nextCreature(&ci); item *it = m->carriedItem; if (!it) continue; char s[COLS * 3]; itemName(it, s, true, true, NULL); printf("C %i %i %i %i %i %i %s\n", rogue.depthLevel, it->category, it->kind, it->enchant1, it->minor, (it->flags & ITEM_RUNIC) ? it->enchant2 : -1, s); } return n; }
         case 80: { extern short lethe_breakRegret; lethe_breakRegret = a; return a; }
         case 77: if (b >= 0) { player.status[a] = player.maxStatus[a] = b; if (a == STATUS_POISONED) player.poisonAmount = 1; } return player.status[a];
         case 78: { creature *m = NULL; short n = 0; for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) { creature *c = nextCreature(&it); if (n++ == a) m = c; } return !m ? -1 : b == 0 ? m->creatureState : b == 1 ? m->currentHP : b == 2 ? m->status[STATUS_CONFUSED] : b == 3 ? distanceBetween(m->loc, player.loc) : b == 4 ? (m->carriedItem != NULL) : b == 5 ? m->info.monsterID : (int) (m->status[STATUS_POISONED]); }
