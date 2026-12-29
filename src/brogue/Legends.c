@@ -125,7 +125,7 @@ item *legendItem(short which) {
     theItem->flags &= ~ITEM_CAN_BE_IDENTIFIED;
     theItem->charges = 0;
     theItem->strengthRequired = min(theItem->strengthRequired, 15);     // it fits whoever finds it, more or less
-    theItem->foreColor = &orange;
+    theItem->foreColor = &legendColor;
     return theItem;
 }
 

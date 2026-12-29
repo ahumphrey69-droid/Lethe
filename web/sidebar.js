@@ -103,7 +103,15 @@ const Side = {
     };
     slot('In hand', d.gear.find(g => g.slot === 'weapon'), 'Unarmed');
     slot('Worn', d.gear.find(g => g.slot === 'armor'), 'No armor');
-    for (const g of d.gear.filter(g => g.slot === 'ring')) slot('Ring', g);
+    // The small things: a line each, by what they do.
+    const small = d.gear.filter(g => !['weapon', 'armor'].includes(g.slot)), box = el('div', 'small');
+    for (const g of small) {
+      const b = el('button', 'slot tiny' + (g.slot === 'ring' ? '' : ' whole') + (g.cursed ? ' bad' : ''), el('span', '', bare(g.name).replace(/\s*[<[][^>\]]*[>\]]\??/g, '').replace(/ring of /, '').replace(/ ring$/, '')));
+      b.onclick = () => { if (game.context === UI.PLAY) Sheet.item(g.letter); };
+      box.append(b);
+    }
+    if (small.length) gear.append(box);
+    if (small.length > 3) gear.classList.add('tight');
     const arch = el('div', 'arch figure');
     arch.append(Avatar.draw(d.you, d.gear, game.maxHp ? game.hp / game.maxHp : 1));
     arch.setAttribute('role', 'button'); arch.setAttribute('aria-label', 'You: tap what you wear or hold');

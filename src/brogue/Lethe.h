@@ -176,7 +176,7 @@ typedef struct gearState {
     short still;                                // turns you have not moved
 } gearState;
 extern gearState gr;
-extern const color runeColor;
+extern const color runeColor, legendColor;
 void gearNewGame(void);
 short gearPlus(void);
 short staffPlus(void);
@@ -262,7 +262,7 @@ typedef struct beyondState {
     pos up, down, in;                   // while a level is dug
     pos last, cameFrom, burst;
     short lastDepth, deepest;
-    boolean paid, crossed, back, snapped, taken, giantDead, phobetor, erinyes, slid, horse, begun, passed, woke, sprang;
+    boolean paid, crossed, back, snapped, taken, giantDead, phobetor, erinyes, slid, horse, begun, passed, woke, sprang, apple, stepsSeen;
     short who;                          // 0 a child, 1 a wife
     short memory, stage, finds, noticed, homeTurns, song, home;
     unsigned long nextHint, nextHand, nextKeres, nextMadness, nextTouch;

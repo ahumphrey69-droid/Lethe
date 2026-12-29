@@ -343,23 +343,74 @@ static void somebody(pos where, short state) {          // whoever this level wo
     }
 }
 
-static void lay(unsigned short category, short kind, short better) {
+static void lay(unsigned short category, short kind, short plus) {      // plus: about how good
     item *it = generateItem(category, kind);
-    if (better && (it->category & (WEAPON | ARMOR | RING)) && !it->quiverNumber) {
-        if (rand_percent(38)) { it->enchant1 = -rand_range(2, 4); it->flags |= ITEM_CURSED; }
-        else { it->enchant1 = max(it->enchant1, 0) + rand_range(2, 4); it->flags &= ~ITEM_CURSED; }
-    } else if (better && (it->category & STAFF)) { it->enchant1 += rand_range(1, 2); it->charges = it->enchant1; }
+    while (plus && it->quiverNumber) { deleteItem(it); it = generateItem(category, kind); }
+    if (plus && (it->category & (WEAPON | ARMOR | RING))) {
+        const boolean bad = !(it->category & RING && it->kind == RING_KNOWLEDGE) && rand_percent(20);
+        const short many = it->category & RING ? NUMBER_RING_KINDS : it->category & WEAPON ? NUMBER_GOOD_WEAPON_ENCHANT_KINDS : NUMBER_GOOD_ARMOR_ENCHANT_KINDS;
+        if ((it->flags & ITEM_RUNIC) && (it->enchant2 >= many) != bad) { it->flags &= ~(ITEM_RUNIC | ITEM_RUNIC_HINTED); it->enchant2 = 0; }
+        it->flags &= ~ITEM_CURSED;
+        if (it->category & RING) it->enchant1 = bad ? -rand_range(1, 3) : it->kind == RING_KNOWLEDGE ? 1 : it->kind == RING_MIGHT ? rand_range(2, 3) : rand_range(4, 6);
+        else it->enchant1 = bad ? -rand_range(3, 6) : plus + rand_range(0, 1);
+        if (bad) { it->flags |= ITEM_CURSED; it->minor = 0; } else gearRune(it);
+        gearLook(it);
+    }
     const pos p = somewhere(10, 3);
     if (isPosInMap(p)) placeItemAt(it, p); else deleteItem(it);
 }
 
+// On the near bank: what three of those who came this far left on the shore. Take one.
+static void heroes(void) {
+    pos at[3];
+    short room = 0, n = 0, which[3];
+    ALL_CELLS room = max(room, pmap[x][y].machineNumber);
+    const pos boat = mouth(rogue.downLoc);
+    for (short i = 0; i < 3; i++) {
+        long best = 0;
+        at[i] = INVALID_POS;
+        ALL_CELLS {
+            const pos p = { x, y };
+            if (!clear(p) || openAround(x, y) < 8 || pmap[x][y].machineNumber || cellHasTerrainFlag(p, SHUNNED) || distanceBetween(p, boat) < 3) continue;
+            boolean apart = true;
+            for (short k = 0; k < i; k++) if (distanceBetween(p, at[k]) < 2) apart = false;
+            if (!apart) continue;
+            long score = 100000L - 100L * distanceBetween(p, boat);
+            for (short k = 0; k < i; k++) score -= 60L * distanceBetween(p, at[k]);
+            if (score > best) { best = score; at[i] = p; }
+        }
+        if (!isPosInMap(at[i])) return;
+    }
+    for (short tries = 0; n < 3 && tries < 200; tries++) {
+        const short w = rand_range(L_CHIRON, L_HEADSMAN);
+        boolean had = false;
+        for (short k = 0; k < n; k++) had |= which[k] == w;
+        for (short d = 0; d < 50 && tries < 100; d++) had |= lg.plan[d] == w;
+        if (!had) which[n++] = w;
+    }
+    for (short i = 0; i < n; i++) {
+        item *it = legendItem(which[i]);
+        it->originDepth = rogue.depthLevel;
+        it->flags |= ITEM_IS_KEY | ITEM_PLAYER_AVOIDS;
+        it->keyLoc[0].loc = at[i];
+        it->keyLoc[0].disposableHere = false;
+        pmapAt(at[i])->layers[DUNGEON] = ALTAR_CAGE_OPEN;
+        pmapAt(at[i])->layers[SURFACE] = NOTHING;
+        pmapAt(at[i])->machineNumber = room + 1;
+        pmapAt(at[i])->flags |= IS_IN_MACHINE;
+        placeItemAt(it, at[i]);
+    }
+}
+
 void beyondPopulate(void) {
     const short depth = rogue.depthLevel;
+    if (depth == RIVER) heroes();
     if (depth == RIVER || depth >= HOME) return;
     lay(SCROLL, SCROLL_ENCHANTING, 0);
     lay(SCROLL, SCROLL_ENCHANTING, 0);
     if (depth == RIVER + 2 || depth == HOME - 1) lay(POTION, POTION_LIFE, 0);
-    lay(WEAPON | ARMOR, -1, 1);
+    lay(WEAPON, -1, 4 + depth - RIVER);
+    lay(ARMOR, -1, 4 + depth - RIVER);
     lay(rand_percent(50) ? RING : STAFF, -1, 1);
     for (short i = 0; i < 4; i++) lay(rand_percent(50) ? POTION : rand_percent(75) ? SCROLL : WAND, -1, 0);
     if (depth == RIVER + 1) {
@@ -612,7 +663,7 @@ static void snap(void) {
     by.giant = put(MK_HECATON, beside(g, 0), MONSTER_TRACKING_SCENT);
     by.giant->ticksUntilTurn = 200;
     theReaper();
-    by.nextHand = rogue.absoluteTurnNumber + 5;
+    by.nextHand = rogue.absoluteTurnNumber + 15;
     by.nextHint = rogue.absoluteTurnNumber + 60;
     updateVision(true);
     displayLevel();
@@ -622,6 +673,7 @@ static void snap(void) {
 static void takeHand(void) {
     creature *m = by.loved;
     by.taken = true;
+    if (!by.snapped) player.currentHP = player.info.maxHP;             // that hand, and nothing hurts
     m->leader = &player;
     m->bookkeepingFlags |= MB_FOLLOWER;
     player.bookkeepingFlags |= MB_LEADER;
@@ -642,7 +694,8 @@ boolean beyondMeets(creature *monst, boolean *acted) {  // walking into somebody
     *acted = false;
     if (monst == by.loved && !by.taken) {
         char ask[COLS * 6];
-        strcpy(ask, by.snapped ? (by.who ? "She is sitting where the table was." : "The child is standing where the swing was.")
+        const boolean steps = rogue.depthLevel < HOME;
+        strcpy(ask, steps ? (by.who ? "She is sitting on the steps. She does not ask where you have been." : "The child is sitting on the steps, and does not ask where you have been.") : by.snapped ? (by.who ? "She is sitting where the table was." : "The child is standing where the swing was.")
             : by.who ? "Your wife looks up. \"You are late,\" she says. \"Sit down. It is getting cold.\"\n\nThere is a chair pulled out for you. It is a very good afternoon."
             : "Your child is on the swing, going a little higher each time. \"Watch,\" says the child. \"Are you watching?\"\n\nIt is a very good afternoon.");
         letheHold++;
@@ -661,7 +714,7 @@ boolean beyondMeets(creature *monst, boolean *acted) {  // walking into somebody
         pmapAt(mine)->flags = (pmapAt(mine)->flags & ~HAS_PLAYER) | HAS_MONSTER;
         pmapAt(his)->flags = (pmapAt(his)->flags & ~HAS_MONSTER) | HAS_PLAYER;
         refreshDungeonCell(mine); refreshDungeonCell(his);
-        if (!by.passed) message("one of the heads looks at you, and yawns, and he gets out of the way. He has nothing against people coming in.", 0);
+        if (!by.passed) message("one of the heads smells your pack, for a long time, and yawns. He gets out of the way. He has nothing against people coming in.", 0);
         by.passed = true;
         *acted = true;
         playerTurnEnded();
@@ -674,13 +727,23 @@ boolean beyondMeets(creature *monst, boolean *acted) {  // walking into somebody
 
 static void lost(void) {                                 // he has caught up
     char buf[COLS * 3];
-    sprintf(buf, "Thanatos puts out a hand, and %s goes with him without a word.", by.who ? "she" : "the child");
+    sprintf(buf, rogue.depthLevel < HOME ? "Thanatos puts out a hand, and %s goes with him without a word, back to the stairs. Then he is gone." : "Thanatos puts out a hand, and %s goes with him without a word.", by.who ? "she" : "the child");
     messageWithColor(buf, &badMessageColor, REQUIRE_ACKNOWLEDGMENT);
     remember(9, by.who ? "lost her again, on depth %i" : "lost the child again, on depth %i", rogue.depthLevel);
     creature *m = by.loved, *t = by.thanatos;
     by.taken = false;
     by.thanatosIn = 0;
-    if (m) { pmapAt(m->loc)->flags &= ~HAS_MONSTER; refreshDungeonCell(m->loc); removeCreature(monsters, m); freeCreature(m); }
+    if (m && rogue.depthLevel < HOME) {
+        const pos p = beside(by.cameFrom, 0);
+        if (isPosInMap(p)) {
+            pmapAt(m->loc)->flags &= ~HAS_MONSTER; refreshDungeonCell(m->loc);
+            m->loc = p;
+            pmapAt(p)->flags |= HAS_MONSTER; refreshDungeonCell(p);
+        }
+        m->leader = NULL;
+        m->bookkeepingFlags &= ~MB_FOLLOWER;
+        m->ticksUntilTurn = 30000;
+    } else if (m) { pmapAt(m->loc)->flags &= ~HAS_MONSTER; refreshDungeonCell(m->loc); removeCreature(monsters, m); freeCreature(m); }
     if (t) { pmapAt(t->loc)->flags &= ~HAS_MONSTER; refreshDungeonCell(t->loc); removeCreature(monsters, t); freeCreature(t); }
     if (rogue.depthLevel == HOME) waitThere();
 }
@@ -702,7 +765,7 @@ static void thanatosWalks(void) {
     t->ticksUntilTurn = 30000;
     if (!by.taken || !by.loved) return;
     if (distanceBetween(t->loc, by.loved->loc) <= 1 && !diagonalBlocked(t->loc.x, t->loc.y, by.loved->loc.x, by.loved->loc.y, false)) { lost(); return; }
-    if (rogue.absoluteTurnNumber % (by.giant ? 4 : 2)) return;
+    if (rogue.absoluteTurnNumber % (by.giant ? 8 : 4)) return;
     short **far = allocGrid();
     fillGrid(far, 0);
     calculateDistances(far, by.loved->loc.x, by.loved->loc.y, T_OBSTRUCTS_PASSABILITY, NULL, true, true);
@@ -721,6 +784,55 @@ static void thanatosWalks(void) {
     }
 }
 
+// She, or he, is no soldier: stays within two steps of you, looks at things, and is never in the way.
+static void strolls(void) {
+    creature *m = by.loved;
+    if (!m) return;
+    m->ticksUntilTurn = 30000;
+    if (!by.taken) return;
+    const short away = distanceBetween(m->loc, player.loc);
+    pos to = INVALID_POS;
+    short n = 0;
+    if (away > 2 || !openPathBetween(m->loc, player.loc)) {
+        short **far = allocGrid();
+        fillGrid(far, 0);
+        calculateDistances(far, player.loc.x, player.loc.y, SHUNNED, NULL, true, true);
+        pos p = m->loc;
+        for (short steps = 0; steps < 2 && distanceBetween(p, player.loc) > 1; steps++) {
+            pos next = p;
+            for (short d = 0; d < 8; d++) {
+                const pos q = posNeighborInDirection(p, d);
+                if (isPosInMap(q) && far[q.x][q.y] >= 0 && far[q.x][q.y] < far[next.x][next.y] && !(pmapAt(q)->flags & (HAS_MONSTER | HAS_PLAYER | HAS_STAIRS)) && !diagonalBlocked(p.x, p.y, q.x, q.y, false)) next = q;
+            }
+            if (posEq(next, p)) break;
+            p = next;
+        }
+        freeGrid(far);
+        to = distanceBetween(p, player.loc) <= 2 && openPathBetween(p, player.loc) ? p : beside(player.loc, 1);     // left behind: not for long
+    } else if (rand_percent(35)) {
+        for (short d = 0; d < 8; d++) {
+            const pos q = posNeighborInDirection(m->loc, d);
+            if (isPosInMap(q) && distanceBetween(q, player.loc) <= 2 && !(pmapAt(q)->flags & (HAS_MONSTER | HAS_PLAYER | HAS_STAIRS)) && !cellHasTerrainFlag(q, SHUNNED)
+                && !diagonalBlocked(m->loc.x, m->loc.y, q.x, q.y, false) && openPathBetween(q, player.loc) && rand_range(0, n++) == 0) to = q;
+        }
+    }
+    if (!isPosInMap(to) || posEq(to, m->loc)) return;
+    const pos old = m->loc;
+    pmapAt(old)->flags &= ~HAS_MONSTER; m->loc = to; pmapAt(to)->flags |= HAS_MONSTER;
+    refreshDungeonCell(old); refreshDungeonCell(to);
+}
+
+// Once, when you can hardly stand.
+static void apple(void) {
+    if (!by.taken || by.apple || rogue.depthLevel > RIVER || player.status[STATUS_NUTRITION] > WEAK_THRESHOLD) return;
+    by.apple = true;
+    player.status[STATUS_NUTRITION] = min(STOMACH_SIZE, player.status[STATUS_NUTRITION] + 900);
+    messageWithColor(by.who ? "she takes a piece of bread out of her apron. It is from the table at home, and it is still warm. You eat all of it."
+        : "the child holds out an apple, from the table at home. \"I kept it,\" says the child. You eat all of it, and the core.", &goodMessageColor, 0);
+    remember(6, by.who ? "ate her bread, on the way up" : "ate an apple somebody had kept for you, on the way up");
+    rogue.disturbed = true;
+}
+
 static void wakes(void) {                                // the first thing anybody says, once you have moved
     if (!by.snapped || by.woke || rogue.depthLevel != HOME) return;
     if (!by.sprang) { by.sprang = true; return; }
@@ -731,7 +843,7 @@ static void wakes(void) {                                // the first thing anyb
 static void hands(void) {
     if (!by.giant || rogue.depthLevel != HOME || rogue.absoluteTurnNumber < by.nextHand) return;
     by.nextHand = rogue.absoluteTurnNumber + rand_range(9, 13);
-    if (count(MK_HAND) >= 3) return;
+    if (count(MK_HAND) >= 2) return;
     pos p = INVALID_POS;
     short n = 0;
     ALL_CELLS { const pos c = { x, y }; const short d = distanceBetween(c, player.loc); if (d >= 1 && d <= 2 && open(x, y) && !(pmap[x][y].flags & (HAS_MONSTER | HAS_PLAYER | HAS_STAIRS)) && rand_range(0, n++) == 0) p = c; }
@@ -1077,6 +1189,14 @@ static void beginAt(void) {
         }
         rogue.strength = 24;
         player.info.maxHP = player.currentHP = 130 + 40 * kit;
+        if (kit == 9) {                                  // somebody who really came all this way
+            rogue.strength = 20;
+            player.info.maxHP = player.currentHP = 90;
+            rogue.weapon->enchant1 = 8; rogue.armor->enchant1 = 8;
+            for (short k = 0; k < FINGERS; k++) if (rogue.rings[k]) rogue.rings[k]->enchant1 = 3;
+            for (item *it = packItems->nextItem; it; it = it->nextItem) if (it->category & STAFF) it->enchant1 = it->charges = it->kind == STAFF_LIGHTNING ? 5 : 3;
+            updateRingBonuses(); updateEncumbrance();
+        }
         rogue.gold = 20000;
     }
     while (rogue.depthLevel < to && !rogue.gameHasEnded) { rogue.depthLevel++; startLevel(rogue.depthLevel - 1, 1); rogue.deepestLevel = max(rogue.deepestLevel, rogue.depthLevel); }
@@ -1090,8 +1210,10 @@ void beyondTurn(void) {
     if (lethe_begin) beginAt();
 #endif
     const short depth = rogue.depthLevel;
-    if (depth < RIVER) return;
+    if (depth <= RIVER) apple();
+    if (depth < RIVER) { strolls(); return; }
     underfoot();
+    strolls();
     thanatosWalks();
     if (depth == RIVER) return;
     cerberusWatches();

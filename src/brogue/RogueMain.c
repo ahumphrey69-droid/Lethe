@@ -461,7 +461,21 @@ void initializeRogue(uint64_t seed) {
         it = generateItem(POTION, POTION_LETHE); it->quantity = 6; addItemToPack(it);
         it = generateItem(SCROLL, SCROLL_REGRET); it->quantity = 20; identify(it); addItemToPack(it);
     }
-    if (lethe_force > 70 && lethe_force < 90) { rogue.depthLevel = 1; theItem = addItemToPack(legendItem(lethe_force - 70)); equipItem(theItem, false, NULL); }
+    if (lethe_force == 89) {                             // everything of version 0.43, a handful at a time
+        for (short n = 0; n < 18; n++) {
+            item *it;
+            switch (n % 6) {
+                case 0: it = generateItem(CLOAK, -1); break;
+                case 1: it = generateItem(NECK, -1); break;
+                case 2: it = generateItem(RING, rand_range(RING_PROTECTION, RING_KNOWLEDGE)); break;
+                case 3: it = generateItem(STAFF, rand_range(STAFF_FORCE, STAFF_WEBS)); it->enchant1 = it->charges = 9; break;
+                case 4: it = generateItem(WAND, rand_range(WAND_PETRIFICATION, WAND_FEAR)); it->charges = 40; break;
+                default: it = generateItem(rand_percent(50) ? WEAPON : ARMOR, rand_range(0, 5)); it->minor = it->category & WEAPON ? rand_range(MINOR_BANE, MINOR_KEEN) : rand_range(MINOR_ESCAPE, MINOR_ANTIVENOM); it->vorpalEnemy = it->minor == MINOR_BANE ? chooseVorpalEnemy() : 0; break;
+            }
+            addItemToPack(it);
+        }
+    }
+    if (lethe_force > 70 && lethe_force < 89) { rogue.depthLevel = 1; theItem = addItemToPack(legendItem(lethe_force - 70)); equipItem(theItem, false, NULL); }
 #endif
 
     recalculateEquipmentBonuses();

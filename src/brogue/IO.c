@@ -4244,6 +4244,7 @@ static void printDiscoveries(short category, short count, unsigned short itemCha
 
         if (!theTable[i].identified
             && theTable[i].frequency > 0
+            && !(category & (NECK | CLOAK))          // those are not left to chance
             && totalFrequency > 0) {
 
             sprintf(buf2, " (%i%%)", theTable[i].frequency * 100 / totalFrequency);
@@ -4317,23 +4318,28 @@ void printDiscoveriesScreen(void) {
 
     clearDisplayBuffer(&dbuf);
 
-    printString("-- SCROLLS --", mapToWindowX(2), y = mapToWindowY(1), &flavorTextColor, &black, &dbuf);
+    printString("-- SCROLLS --", mapToWindowX(2), y = 0, &flavorTextColor, &black, &dbuf);
     printDiscoveries(SCROLL, gameConst->numberScrollKinds, G_SCROLL, mapToWindowX(3), ++y, &dbuf);
 
     printString("-- RINGS --", mapToWindowX(2), y += gameConst->numberScrollKinds + 1, &flavorTextColor, &black, &dbuf);
     printDiscoveries(RING, NUMBER_RING_KINDS, G_RING, mapToWindowX(3), ++y, &dbuf);
 
-    printString("-- POTIONS --", mapToWindowX(29), y = mapToWindowY(1), &flavorTextColor, &black, &dbuf);
+    printString("-- POTIONS --", mapToWindowX(29), y = 0, &flavorTextColor, &black, &dbuf);
     printDiscoveries(POTION, gameConst->numberPotionKinds, G_POTION, mapToWindowX(30), ++y, &dbuf);
 
-    printString("-- STAFFS --", mapToWindowX(53), y = mapToWindowY(1), &flavorTextColor, &black, &dbuf);
+    printString("-- CLOAKS --", mapToWindowX(29), y += gameConst->numberPotionKinds, &flavorTextColor, &black, &dbuf);
+    printDiscoveries(CLOAK, NUMBER_CLOAK_KINDS, G_CLOAK, mapToWindowX(30), ++y, &dbuf);
+    printString("-- AMULETS --", mapToWindowX(29), y += NUMBER_CLOAK_KINDS, &flavorTextColor, &black, &dbuf);
+    printDiscoveries(NECK, NUMBER_NECK_KINDS, G_AMULET, mapToWindowX(30), ++y, &dbuf);
+
+    printString("-- STAFFS --", mapToWindowX(53), y = 0, &flavorTextColor, &black, &dbuf);
     printDiscoveries(STAFF, NUMBER_STAFF_KINDS, G_STAFF, mapToWindowX(54), ++y, &dbuf);
 
     printString("-- WANDS --", mapToWindowX(53), y += NUMBER_STAFF_KINDS + 1, &flavorTextColor, &black, &dbuf);
     printDiscoveries(WAND, gameConst->numberWandKinds, G_WAND, mapToWindowX(54), ++y, &dbuf);
 
     printString(KEYBOARD_LABELS ? "-- press any key to continue --" : "-- touch anywhere to continue --",
-                mapToWindowX(20), mapToWindowY(DROWS-2), &itemMessageColor, &black, &dbuf);
+                mapToWindowX(47), ROWS - 1, &itemMessageColor, &black, &dbuf);
 
     for (i=0; i<COLS; i++) {
         for (j=0; j<ROWS; j++) {

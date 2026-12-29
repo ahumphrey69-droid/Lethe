@@ -12,7 +12,7 @@
 #include "Lethe.h"
 
 gearState gr;
-const color runeColor = {74, 34, 100, 0, 0, 0, 0, false};
+const color runeColor = {42, 4, 100, 0, 0, 0, 0, false}, legendColor = {100, 24, 0, 0, 0, 0, 0, false};
 
 void gearNewGame(void) { memset(&gr, 0, sizeof(gr)); }
 
