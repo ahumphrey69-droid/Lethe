@@ -244,3 +244,9 @@ Ideas that are not decided yet live in [IDEAS.md](IDEAS.md). They move here only
   - The child or wife is no longer an ally but goes with you: wanders freely within 2 squares, is put beside you if left behind, changes places instead of blocking, cannot be hurt or targeted, always takes the stairs with you.
   - Taking their hand heals you completely.
   - Agreed too: above level 30, being caught by Thanatos does not send you back down to 30; they wait at the stairs you came up on that same level.
+- [ ] Gear for the far side (Arthur, 29 Dec; agreed in outline, wait for "go"; build and balance together with "The climax, kinder"). Not Monty Haul: it goes on scaling where Brogue stops. Levels 1 to 24 are not touched.
+  - River bank, before the ferry: three uniques, choose one (heroes left them on the shore).
+  - Levels 26 to 29 now: two enchanting, one weapon or armor at +2 to +4 (38% cursed), one ring or staff, four small things, life on 27 and 29. New: one weapon AND one armor on each level, about +5 on 26 rising to about +8 on 29, one of them always for whichever of the two you are worse off in; rings +4 to +6; staffs about /5 to /7; wands with more charges; about 20% cursed.
+  - Maximum health up at the crossing (Claude's proposal: double, or less if the gear does enough; not confirmed).
+  - Target for an ordinary character (90 health, strength 20, about 13 enchants, finds of +2): ordinary monsters about 10% of health each, bosses 40 to 50%. The earlier endgame tests used 170 to 490 health and were far too kind.
+- [ ] Food at Cerberus (Claude's proposals, not confirmed): on the way in one head smells your pack for a long time, and yawns; on the climb, the first time you are weak from hunger, the child gives you an apple from the table at home (the wife: bread), once, about 900 turns.
