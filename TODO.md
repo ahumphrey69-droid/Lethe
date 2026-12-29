@@ -258,6 +258,13 @@ Three rounds, with a few of his runs in between: (1) scaled gear and lesser rune
 - [ ] Rings: four fingers. Never two of the same kind at once. They turn up 50% more often. Cutting off a finger costs one of the four.
 - [ ] Ring of knowledge: new items are identified as they are picked up. Proposed by Claude: rare, and a cursed one names things wrongly.
 - [ ] Amulet slot. Amulet of second chance: takes a killing blow, and the charge is gone (Claude: the coin for the ferryman, Death takes it instead of you). Proposed by Claude: ethereality.
-- [ ] Cloak slot, no pluses, one clear power each: cloak of ashes (no fire), silver mantle (the first spell of each fight fizzles), ferryman's cloak (deep water does not take your pack), shroud (stand still and you are nearly invisible), and one that keeps acid off all your gear.
+- [ ] CLOAKS (settled with Arthur, 29 Dec). One slot, no pluses, no enchanting. None at the start (the bare figure). From level 4, about two or three in a full dungeon, never the same twice. Unknown until worn ("a long dark cloak"). Changing takes a few turns. Each is painted on its own (cloth, color, cut), as a layer that fits every armor; the 13 figures have to be cooked again without a cloak.
+  - Ashes: fire cannot burn you (explosions still hurt). Charred, embers along the hem.
+  - Silver mantle: swallows one hostile spell, then needs 50 turns. Short, pale, metal sheen.
+  - Ferryman's cloak: deep water never takes your pack. Long, dark, dripping.
+  - Shroud: stand still for two turns and only what is next to you notices you. Near-black, thin, frayed.
+  - Oilskin: acid cannot touch armor or weapon. Heavy, waxed, greenish.
+  - Lion skin (Arthur: one that just boosts armor; name and +3 are Claude's proposal).
+  - Shirt of Nessus, cursed, looks like one of the others, does not come off (the usual ways of lifting a curse work): annoying, not lethal. Now and then one turn of the ordinary burning status, no special code. Never while standing on something that burns or in gas that does (Claude).
 - [ ] Proposed by Claude, not yet confirmed: scroll of remembrance (what killed one of your past lives protects you for the rest of the run).
 - Not wanted: changing the body by eating corpses.
