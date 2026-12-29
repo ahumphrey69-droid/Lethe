@@ -250,3 +250,14 @@ Ideas that are not decided yet live in [IDEAS.md](IDEAS.md). They move here only
   - Maximum health up at the crossing (Claude's proposal: double, or less if the gear does enough; not confirmed).
   - Target for an ordinary character (90 health, strength 20, about 13 enchants, finds of +2): ordinary monsters about 10% of health each, bosses 40 to 50%. The earlier endgame tests used 170 to 490 health and were far too kind.
 - [ ] Food at Cerberus (Claude's proposals, not confirmed): on the way in one head smells your pack for a long time, and yawns; on the climb, the first time you are weak from hunger, the child gives you an apple from the table at home (the wife: bread), once, about 900 turns.
+
+## Spicing up the gear (talked through with Arthur, 29 Dec; nothing built, wait for "go")
+Three rounds, with a few of his runs in between: (1) scaled gear and lesser runes, (2) rings and amulet, (3) cloaks and remembrance.
+- [ ] Gear scales with depth, and the range widens at the top. Finds: levels 1-7 +1 to +3 as now, 8-13 +1 to +4, 14-19 +1 to +5, 20-25 +2 to +6, far side +3 to +8. Swapping gear is fun; enchant scrolls stay, and may be hoarded for later gear.
+- [ ] Lesser runes (purple) from level 8, about one every 2 to 3 levels: double damage to one kind of creature, escape (haste under 25% health), a little stealth, mending (health per kill), footing (cannot be grabbed or held). Proposed by Claude: grudge (extra damage to what killed your last character); known as soon as the piece is put on.
+- [ ] Rings: four fingers. Never two of the same kind at once. They turn up 50% more often. Cutting off a finger costs one of the four.
+- [ ] Ring of knowledge: new items are identified as they are picked up. Proposed by Claude: rare, and a cursed one names things wrongly.
+- [ ] Amulet slot. Amulet of second chance: takes a killing blow, and the charge is gone (Claude: the coin for the ferryman, Death takes it instead of you). Proposed by Claude: ethereality.
+- [ ] Cloak slot, no pluses, one clear power each: cloak of ashes (no fire), silver mantle (the first spell of each fight fizzles), ferryman's cloak (deep water does not take your pack), shroud (stand still and you are nearly invisible), and one that keeps acid off all your gear.
+- [ ] Proposed by Claude, not yet confirmed: scroll of remembrance (what killed one of your past lives protects you for the rest of the run).
+- Not wanted: changing the body by eating corpses.
