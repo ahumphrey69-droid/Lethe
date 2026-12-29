@@ -268,6 +268,8 @@ Three rounds, with a few of his runs in between: (1) scaled gear and lesser rune
   - Shroud: stand still for two turns and only what is next to you notices you. Near-black, thin, frayed.
   - Oilskin: acid cannot touch armor or weapon. Heavy, waxed, greenish.
   - Lion skin (Arthur: one that just boosts armor; name and +3 are Claude's proposal).
+  - Plain wool cloak (Arthur): not magic, +1 armor. About one cloak in three. It gets the cloak that is painted on every figure today.
+  - Every kind looks different on the figure: its own color, cloth and cut (Arthur). Before it is worn it is only called "a cloak", so that the look does not give it away.
   - Cursed cloaks (Arthur, 29 Dec; replaces the Shirt of Nessus, which is dropped): rarely, any cloak can be -1 to -3 and does not come off until the curse is lifted. A minus turns the effect around, it never helps: ashes, fire hurts more; silver mantle, hostile spells hit harder and last longer; ferryman's, deep water takes your things faster; shroud, you are noticed from further away; oilskin, acid eats more; lion skin, armor down. About one in six, like the rings (Claude). Good cloaks have no plus.
   - Rule for this whole wave: one item, one effect, no one-offs.
 - [ ] Proposed by Claude, not yet confirmed: scroll of remembrance (what killed one of your past lives protects you for the rest of the run).
