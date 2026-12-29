@@ -26,4 +26,13 @@ for k in range(26):
         c,a=bleed(cv2.imread(F+f'iw{k}.png',-1)); p=paint(np.clip(c.astype(np.float32)*1.05,0,255).astype(np.uint8)); im=Image.fromarray(np.dstack([p[...,::-1],(a*255).astype(np.uint8)]),'RGBA'); im=im.crop(im.getchannel('A').point(lambda v:255 if v>60 else 0).getbbox())
         if k not in(3,17): im=im.rotate(-38 if k in(8,9,13,23) else 0 if k==22 else 142,expand=True,resample=Image.BICUBIC)
         im=im.crop(im.getchannel('A').point(lambda v:255 if v>60 else 0).getbbox()); im.thumbnail((300,300),Image.LANCZOS); im.save(O+f'iw{k}.webp',quality=86,method=6)
+for k in range(7):
+    if not(ex(f'k{k}b.png') and ex(f'k{k}f.png')): continue
+    L=[]
+    for l in 'bf':
+        i=cv2.imread(F+f'k{k}{l}.png',-1)
+        if k==1 and l=='b':      # embers glow, they are not white
+            j=i[...,:3].astype(np.float32); hot=np.clip((j[...,2]-95)/110,0,1)[...,None]; i[...,:3]=(j*(1-hot)+hot*np.dstack([j[...,0]*.12,j[...,1]*.50,j[...,2]])).astype(np.uint8)
+        c,a=bleed(i); q=paint(np.clip(c.astype(np.float32)*1.04,0,255).astype(np.uint8)); L.append(np.dstack([q,(a*255).astype(np.uint8)])); save(small(L[-1]),f'k{k}{l}',86)
+    b,f=[Image.fromarray(x[...,[2,1,0,3]],'RGBA') for x in L]; b.alpha_composite(f); b=b.crop(b.getchannel('A').point(lambda v:255 if v>60 else 0).getbbox()); b.thumbnail((330,430),Image.LANCZOS); b.save(O+f'ik{k}.webp',quality=86,method=6)
 print(sum(os.path.getsize(O+f) for f in os.listdir(O))//1024,'KB',len(os.listdir(O)))

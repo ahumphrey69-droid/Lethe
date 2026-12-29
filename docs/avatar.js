@@ -30,7 +30,7 @@ const Avatar = (() => {
   const FRAGMENT = `#version 300 es
   precision highp float; precision highp sampler2D;
   in vec2 p; out vec4 result;
-  uniform sampler2D wall, figure, normals, masks, weapon, noise;
+  uniform sampler2D wall, figure, normals, masks, weapon, noise, capeBack, capeFront;
   uniform float time, seen, low, haste, lift, dark, poison, shield, burn, bright, high, sharp, stone;
   uniform vec4 onWeapon, onArmor;            // color, and level / 8 (0: none)
   uniform vec2 bad, plain, famous;                   // which of the two is cursed; which is only well made
@@ -80,6 +80,13 @@ const Avatar = (() => {
     vec3 back = texture(wall, p).rgb, man = texture(figure, f).rgb;
     vec4 w = texture(weapon, f), m = texture(masks, f);
     vec3 n = texture(normals, f).rgb * 2. - 1.;
+    // What hangs behind him, with its shadow on the wall, and what lies over his shoulders.
+    vec4 kb = texture(capeBack, f) * (1. - m.r), kf = texture(capeFront, f);
+    man *= 1. - .5 * textureLod(capeBack, f - vec2(.022, -.006), 3.5).a * (1. - m.r) * (1. - kb.a);
+    man = man * (1. - kb.a) + kb.rgb;
+    man *= 1. - .35 * textureLod(capeFront, f - vec2(.006, .010), 2.5).a * (1. - kf.a) * m.r;
+    man = man * (1. - kf.a) + kf.rgb;
+    m.g *= 1. - kf.a; m.r = max(m.r, max(kb.a, kf.a));
     float shape = max(m.r, w.a), body = shape * seen;
     float pulse = .92 + .08 * sin(time * 1.3) + .03 * sin(time * 3.7);
     // the weapon's own soft shadow, then the weapon
@@ -145,11 +152,11 @@ const Avatar = (() => {
     result = vec4(clamp(c, 0., 1.) + (hash(gl_FragCoord.xy + 7.) - .5) / 255., 1.);
   }`;
 
-  const url = name => `doll/${name}.webp?v=4e03f4d310`;
+  const url = name => `doll/${name}.webp?v=8bb0acfc05`;
   const canvas = document.createElement('canvas'), still = matchMedia('(prefers-reduced-motion: reduce)');
   canvas.className = 'avatar';
   let gl = null, at = null, look = null, ready = {}, wanted = {}, touched = { piece: -1, from: 0 }, frame = 0, last = 0, begun = performance.now(), outline = {};
-  const TEXTURES = ['wall', 'figure', 'normals', 'masks', 'weapon', 'noise'];
+  const TEXTURES = ['wall', 'figure', 'normals', 'masks', 'weapon', 'noise', 'capeBack', 'capeFront'];
 
   function start() {
     gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
@@ -166,7 +173,7 @@ const Avatar = (() => {
       const wrap = name === 'noise' ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     });
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, clouds(256)); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.activeTexture(gl.TEXTURE0 + TEXTURES.indexOf('noise')); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, clouds(256)); gl.generateMipmap(gl.TEXTURE_2D);
     ready = {}; wanted = {};
   }
   // Four fields of drifting noise that join at their edges.
@@ -191,7 +198,7 @@ const Avatar = (() => {
     const put = image => {
       if (wanted[slot] !== name) return;
       ready[slot] = name;
-      if (slot === 'masks' || slot === 'weapon') outline[slot] = image ? trace(image, slot === 'weapon') : null;
+      if (slot === 'masks' || slot === 'weapon' || slot === 'capeBack') outline[slot] = image ? trace(image, slot !== 'masks') : null;
       if (gl && !gl.isContextLost()) {
         gl.activeTexture(gl.TEXTURE0 + TEXTURES.indexOf(slot));
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
@@ -211,19 +218,19 @@ const Avatar = (() => {
     return alpha ? { piece: get(3) } : { body: get(0), piece: get(1) };
   }
   const reachTo = (grid, u, v) => { let best = 9; if (grid) for (let i = 0; i < grid.length; i++) if (grid[i]) best = Math.min(best, Math.hypot(((i % TW + .5) / TW - u) * .6923, ((i / TW | 0) + .5) / TH - v)); return best; };
-  // What lies under a finger: 'weapon', 'ring', 'armor' or nothing. Generous, and the nearest wins.
+  // What lies under a finger: 'weapon', 'ring', 'armor', 'cloak' or nothing. Generous, and the nearest wins.
   function hit(u, v) {
     const hand = h => Math.max(0, Math.hypot((u - h[0]) * .6923, v - h[1]) - .035), o = outline;
-    const far = [['weapon', Math.min(hand(HAND.right), reachTo(o.weapon && o.weapon.piece, u, v))], ['ring', hand(HAND.left)], ['armor', .012 + reachTo(o.masks && (look && look.bare ? o.masks.body : o.masks.piece), u, v)]].sort((a, b) => a[1] - b[1]);
+    const far = [['weapon', Math.min(hand(HAND.right), reachTo(o.weapon && o.weapon.piece, u, v))], ['ring', hand(HAND.left)], ['armor', .012 + reachTo(o.masks && (look && look.bare ? o.masks.body : o.masks.piece), u, v)], ['cloak', .022 + reachTo(o.capeBack && o.capeBack.piece, u, v)]].sort((a, b) => a[1] - b[1]);
     return far[0][1] < .05 ? far[0][0] : null;
   }
 
   function paint(now) {
     if (!look || !canvas.isConnected) return;
-    if (['wall', 'figure', 'normals', 'masks', 'weapon'].some(s => ready[s] === undefined)) return;
+    if (['wall', 'figure', 'normals', 'masks', 'weapon', 'capeBack', 'capeFront'].some(s => ready[s] === undefined)) return;
     if (!gl) {                                             // no graphics chip to ask: the painting alone
       const x = canvas.getContext('2d'), W = canvas.width = 500, H = canvas.height = 722;
-      x.drawImage(pictures.wall, 0, 0, W, H); x.globalAlpha = look.seen; x.drawImage(pictures.figure, 0, 0, W, H); if (pictures.weapon) x.drawImage(pictures.weapon, 0, 0, W, H); x.globalAlpha = 1; return;
+      x.drawImage(pictures.wall, 0, 0, W, H); x.globalAlpha = look.seen; x.drawImage(pictures.figure, 0, 0, W, H); if (pictures.capeFront) x.drawImage(pictures.capeFront, 0, 0, W, H); if (pictures.weapon) x.drawImage(pictures.weapon, 0, 0, W, H); x.globalAlpha = 1; return;
     }
     const box = canvas.getBoundingClientRect(); if (!box.width || gl.isContextLost()) return;
     // As large as it is shown, and cut to fit like a picture in a frame.
@@ -262,7 +269,7 @@ const Avatar = (() => {
   canvas.addEventListener('webglcontextlost', e => e.preventDefault());
   canvas.addEventListener('webglcontextrestored', () => { start(); if (look) show(); });
   function show() {
-    load('wall', 'wall'); load('figure', 'a' + look.kind); load('normals', 'n' + look.kind); load('masks', 'm' + look.kind); load('weapon', look.held < 0 ? null : 'w' + look.held);
+    load('wall', 'wall'); load('figure', 'a' + look.kind); load('normals', 'n' + look.kind); load('masks', 'm' + look.kind); load('weapon', look.held < 0 ? null : 'w' + look.held); load('capeBack', look.cloak < 0 ? null : `k${look.cloak}b`); load('capeFront', look.cloak < 0 ? null : `k${look.cloak}f`);
     paint(true);
   }
 
@@ -270,10 +277,10 @@ const Avatar = (() => {
   function draw(you, gear, health) {
     if (!at && !gl) start();
     const has = (...names) => you.states.some(s => names.some(n => s.name.toLowerCase().startsWith(n))) ? 1 : 0;
-    const w = gear.find(g => g.slot === 'weapon'), a = gear.find(g => g.slot === 'armor'), rings = gear.filter(g => g.slot === 'ring');
+    const w = gear.find(g => g.slot === 'weapon'), a = gear.find(g => g.slot === 'armor'), over = gear.find(g => g.slot === 'cloak'), rings = gear.filter(g => g.slot === 'ring');
     const top = Math.max(1, ...you.color), ring = (r, i) => !r ? [0, 0, 0] : r.cursed ? [.4, .6, .1] : GEM[i].map(v => v * (.8 + .12 * Math.max(0, r.plus)));
     look = {
-      kind: a ? (a.legend ? 5 + a.legend : Math.min(5, a.kind)) : -1, held: w && w.legend ? 7 + w.legend : w && w.kind <= 14 ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13][w.kind] : -1, bare: !a, weapon: has('stone') ? null : glow(w, W_RUNE), armor: has('stone') ? null : glow(a, A_RUNE), famous: [w && w.legend ? 1 : 0, a && a.legend ? 1 : 0],
+      cloak: over ? over.kind : -1, kind: a ? (a.legend ? 5 + a.legend : Math.min(5, a.kind)) : -1, held: w && w.legend ? 7 + w.legend : w && w.kind <= 14 ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13][w.kind] : -1, bare: !a, weapon: has('stone') ? null : glow(w, W_RUNE), armor: has('stone') ? null : glow(a, A_RUNE), famous: [w && w.legend ? 1 : 0, a && a.legend ? 1 : 0],
       rings: [ring(rings[0], 0), ring(rings[1], 1)], seen: solid(you.stealth), torch: you.color.map(v => .55 + .6 * v / top),
       low: health <= .34 ? 1 - health / .5 : 0, haste: has('hasted'), lift: has('levit'), dark: has('dark'), poison: has('poison', 'fatal', 'lichen'), shield: has('shield'), burn: has('burning') * .62, stone: has('stone'),
     };
@@ -286,6 +293,7 @@ const Avatar = (() => {
 
   // One piece of gear by itself.
   function piece(g) {
+    if (g.slot === 'cloak') return g.kind < 0 ? '' : `<img class="gearArt worn" alt="" src="${url('ik' + g.kind)}">`;
     if (g.slot !== 'weapon' && g.slot !== 'armor') return '';
     const l = glow(g, g.slot === 'weapon' ? W_RUNE : A_RUNE), n = v => Math.round(v * 10) / 10;
     return `<img class="gearArt${g.slot === 'armor' ? ' worn' : ''}" alt="" src="${url(g.legend ? (g.slot === 'weapon' ? 'iw' + (7 + g.legend) : 'ia' + (5 + g.legend)) : g.slot === 'weapon' ? 'iw' + (g.kind > 12 ? g.kind - 1 : g.kind) : 'ia' + Math.min(5, g.kind))}"${l ? ` style="--l:${n((1.5 + l.level * .6) * (l.plain ? .5 : 1))}px;--glow:${l.color}"` : ''}>`;

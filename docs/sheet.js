@@ -121,8 +121,8 @@ const Sheet = {
     if (!d || View.page) return;
     if (only) {
       const some = d.pack.filter(i => only === 'ring' ? /^rings?$/i.test(i.group) : i.slot === only), all = el('button', '', 'Whole pack'); all.onclick = () => this.pack();
-      const none = { weapon: 'You carry no weapon.', armor: 'You carry no armor.', ring: 'You carry no rings.' }[only];
-      this.show('pack', { weapon: 'Your weapons', armor: 'Your armor', ring: 'Your rings' }[only], some.length ? this.list(some, i => this.item(i.letter, only)) : el('div', 'items', el('p', 'dim', none)), el('footer', '', all), 'tall');
+      const none = { weapon: 'You carry no weapon.', armor: 'You carry no armor.', ring: 'You carry no rings.', cloak: 'You carry no cloak.' }[only];
+      this.show('pack', { weapon: 'Your weapons', armor: 'Your armor', ring: 'Your rings', cloak: 'Your cloaks' }[only], some.length ? this.list(some, i => this.item(i.letter, only)) : el('div', 'items', el('p', 'dim', none)), el('footer', '', all), 'tall');
       return;
     }
     const foot = el('footer', 'note', el('span', 'dim', d.room > 0 ? `Room for ${plural(d.room, 'more item')}`.replace('items', 'items') : 'Your pack is full'), d.you.gold ? el('span', 'coin', d.you.gold + ' gold') : null);
@@ -234,7 +234,7 @@ const Sheet = {
     this.show('menu', 'Menu', box, null, 'tall');
   }
 };
-const ORDER = ['Weapons', 'Armor', 'Food', 'Potions', 'Scrolls', 'Staffs and wands', 'Rings', 'Charms', 'Treasures'];
+const ORDER = ['Weapons', 'Armor', 'Food', 'Potions', 'Scrolls', 'Staffs and wands', 'Cloaks', 'Rings', 'Amulets', 'Charms', 'Treasures'];
 // A window can open while the thumb that opened it is still down. When that thumb lifts, the browser calls it a tap on
 // whatever lies there now: the window's edge, which would close it, or one of its answers. Only a tap that began on it counts,
 // and a question is not answered in its first moment, by a thumb that was still walking.
