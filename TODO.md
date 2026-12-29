@@ -243,4 +243,4 @@ Ideas that are not decided yet live in [IDEAS.md](IDEAS.md). They move here only
   - Thanatos: a step every 8 turns while the giant lives (was 4), every 4 afterwards (was 2), on every level.
   - The child or wife is no longer an ally but goes with you: wanders freely within 2 squares, is put beside you if left behind, changes places instead of blocking, cannot be hurt or targeted, always takes the stairs with you.
   - Taking their hand heals you completely.
-  - Proposed by Claude, not yet agreed: above level 30, being caught by Thanatos does not send you back down to 30; they wait at the stairs you came up on that same level.
+  - Agreed too: above level 30, being caught by Thanatos does not send you back down to 30; they wait at the stairs you came up on that same level.
