@@ -1346,7 +1346,8 @@ boolean monsterAvoids(const creature *monst, pos p) {
     }
 
     // An eel keeps to the deep, and bites from there. If the deep has run dry around it, it goes where it can.
-    if (monst->info.monsterID == MK_EEL && cellHasTerrainFlag(monst->loc, T_IS_DEEP_WATER) && !cellHasTerrainFlag(p, T_IS_DEEP_WATER)) return true;
+    if (monst->info.monsterID == MK_EEL && cellHasTerrainFlag(monst->loc, T_IS_DEEP_WATER) && !cellHasTerrainFlag(p, T_IS_DEEP_WATER)
+        && !(pmapAt(p)->flags & (HAS_PLAYER | HAS_MONSTER))) return true;       // it may still go for whoever stands there
 
     // dry land
     if (monst->info.flags & MONST_RESTRICTED_TO_LIQUID
